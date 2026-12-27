@@ -3748,7 +3748,7 @@ async function scanAbrir(dest){SCAN_DEST=dest==='adm'?'adm':dest==='gym'?'gym':d
     let Z=null,R=null;if(!bd){try{Z=scanZ||(scanZ=await loadZx());R=zxReader(Z)}catch(e){Z=null}}
     const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
     const tick=async()=>{if(!scanStream)return;try{if(v.videoWidth){if(bd){const r=await bd.detect(v);if(r&&r[0]&&r[0].rawValue){scanOk(r[0].rawValue);return}}
-        else{const w=v.videoWidth,h=v.videoHeight,ch=Math.round(h*0.45);c.width=w;c.height=ch;ctx.drawImage(v,0,(h-ch)/2,w,ch,0,0,w,ch);const t=c128Gris(grisDe(c),w,ch)||(Z?zxCanvas(Z,R,c):null);if(t){scanOk(t);return}}}}catch(e){}scanT=setTimeout(tick,bd?150:220)};tick()}
+        else{const w=v.videoWidth,h=v.videoHeight,ch=Math.round(h*0.45);c.width=w;c.height=ch;ctx.drawImage(v,0,(h-ch)/2,w,ch,0,0,w,ch);const t=(Z?zxCanvas(Z,R,c):null)||c128Gris(grisDe(c),w,ch);if(t){scanOk(t);return}}}}catch(e){}scanT=setTimeout(tick,bd?150:220)};tick()}
   catch(e){scanParar();try{localStorage.setItem('datum-scanfoto','1')}catch(x){}$('scVideoW').classList.add('hide');$('scFallback').classList.remove('hide');$('scMsg').innerHTML='En este celular el sistema no puede abrir la cámara en vivo. <b>No hay que descargar nada:</b> toque «Escanear con la cámara», apunte a la credencial (frente o reverso) o al DNI, de cerca y derecha, y toque «Usar foto». Desde ahora el botón «Escanear» abre directo la cámara.'}}
 async function scanFoto(file){if(!file)return;
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
@@ -5094,6 +5094,7 @@ function credFrenteParse(t,LN){
   C=C.filter(l=>!FUN.test(l));
   let nom=C.slice(-2).join(' ').replace(/[,.]+$/,'').trim();if(C.length>=2&&C[C.length-1].split(' ').length>=3&&C[C.length-2].split(' ').length===1&&C.length>2)nom=C.slice(-2).join(' ');
   if(nom&&nom.split(' ').length<2)nom='';
+  if(dni&&cred&&(cred.includes(dni)||dni.includes(cred)))dni='';
   return {nom,empresa:empresa.replace(/[.,]+$/,'').trim(),dni:/^\d{7,8}$/.test(dni)?dni:'',puesto:catTrad(cat),cat,cred,vence}}
 async function credFrenteLeer(fuente,dest){const st=$('scMsg');try{st&&(st.textContent='Leyendo el frente de la credencial…');const T=await loadTess();
   const c=document.createElement('canvas');const w=fuente.videoWidth||fuente.naturalWidth||fuente.width,h=fuente.videoHeight||fuente.naturalHeight||fuente.height;const k=Math.min(1,1600/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(fuente,0,0,c.width,c.height);
@@ -5117,7 +5118,7 @@ async function credFrenteUsar(o,dest){const set=(id,v)=>{const el=$(id);if(el&&v
 {const _so=scanOk;scanOk=function(txt){if(SCAN_DEST!=='adm'){const d=dniParse(String(txt||''));toast442(d?'DNI leído: '+d.nom+' · '+d.dni:'Código de barras leído: '+String(txt||'').trim())}return _so.apply(this,arguments)}}
 /* Escanear = frente o reverso: sin botón aparte. Con la cámara en vivo se intenta leer el frente cada 2,5 s;
    con foto (iPhone dentro de Google), si no hay código de barras se lee el texto del frente (derecha y girada). */
-const ocrOk=o=>o&&(o.dni||o.cred||(o.nom&&(o.empresa||o.cat)));
+const ocrOk=o=>o&&(o.tipo==='dni'?!!o.dni:!!(o.cred&&(o.dni||o.nom||o.empresa))||!!(o.dni&&o.nom));
 function ocrCanvas(src,rot,max){const w0=src.videoWidth||src.naturalWidth||src.width,h0=src.videoHeight||src.naturalHeight||src.height,k=Math.min(1,max/Math.max(w0,h0)),w=Math.round(w0*k),h=Math.round(h0*k);
   const c=document.createElement('canvas');c.width=rot%180?h:w;c.height=rot%180?w:h;const x=c.getContext('2d');try{x.filter='grayscale(1) contrast(1.35)'}catch(e){}x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);x.drawImage(src,-w/2,-h/2,w,h);return c}
 async function frenteUsarOk(o){try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}try{admBeep()}catch(e){}scanCerrar();await credFrenteUsar(o,SCAN_DEST)}
@@ -5128,7 +5129,11 @@ async function frenteDeFoto(img){const st=$('scMsg');$('ovScan').classList.remov
 let OCRV=0;function ocrVivo(){clearInterval(OCRV);let busy=false;loadTess().catch(()=>{});
   OCRV=setInterval(async()=>{const v=$('scVideo');if($('ovScan').classList.contains('hide')||!scanStream){clearInterval(OCRV);return}if(busy||!v||!v.videoWidth||!window.Tesseract)return;busy=true;
     try{const r=await window.Tesseract.recognize(ocrCanvas(v,0,1600),'spa+eng');const o=credFrenteParse(r.data.text,r.data.lines);if(ocrOk(o)&&scanStream&&!$('ovScan').classList.contains('hide')){clearInterval(OCRV);await frenteUsarOk(o)}}catch(e){}busy=false},2500)}
-{const _sa=scanAbrir;scanAbrir=async function(){const r=await _sa.apply(this,arguments);if(scanStream)ocrVivo();return r}}
+/* con la cámara en vivo solo se leen códigos (rápido). Para el frente de la credencial o del DNI: botón que saca una foto nítida y lee el texto */
+{const _sa=scanAbrir;scanAbrir=async function(){const r=await _sa.apply(this,arguments);let b=$('bScFrente2');
+  if(!b){b=document.createElement('button');b.type='button';b.className='btn';b.id='bScFrente2';b.textContent='Leer el frente o el DNI (foto)';b.style.margin='10px auto 0';b.style.display='block';
+    $('scMsg').after(b);b.onclick=()=>{scanParar();$('ovScan').classList.add('hide');$('alcFoto').value='';$('alcFoto').click()}}
+  b.classList.toggle('hide',!scanStream);if(scanStream)$('scMsg').textContent='Apunte al código de barras (reverso de la credencial o DNI), dentro del recuadro. Para el frente, toque «Leer el frente o el DNI (foto)».';return r}}
 {const _sf=scanFoto;scanFoto=async function(file){const r=await _sf.apply(this,arguments);return r}}
 
 /* ---------- Chofer: inspección en 3 pasos ---------- */
@@ -5271,6 +5276,22 @@ function tapLista(inpId,ulId){const inp=$(inpId),ul=$(ulId);if(!inp||!ul||ul.dat
   if(esTactil()){inp.onblur=null;document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sug'))ul.classList.add('hide')},true);
     inp.addEventListener('focus',()=>setTimeout(()=>{try{inp.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},250))}}
 tapLista('qIns','sIns');tapLista('qMed','sMed');
+/* lector propio de código de barras: no acepta lecturas cortas (las barras del costado del código del DNI daban «2930»),
+   y con la cámara en vivo pide leer el mismo número dos veces seguidas antes de aceptarlo */
+{const _c=c128Gris;let ult='',uT=0;c128Gris=function(){const t=_c.apply(this,arguments);if(!t)return t;const v=String(t).trim();
+  if(v.replace(/\D/g,'').length<6&&v.length<6)return null;
+  if(typeof scanStream!=='undefined'&&scanStream){const now=Date.now();if(v===ult&&now-uT<2500){ult='';return v}ult=v;uT=now;return null}return v}}
+/* PDF más rápido: historial guardado 3 minutos (y una sola consulta a la vez), fotos adjuntas en paralelo,
+   y las herramientas del PDF se cargan apenas entra la persona, no al tocar «PDF» */
+const HISTP={};
+{const _ch=cargarHist;cargarHist=function(dni){if(!dni)return Promise.resolve();const c=HISTP[dni];if(c&&Date.now()-c.t<180000)return c.p;
+  const p=_ch.call(this,dni).catch(()=>{});HISTP[dni]={t:Date.now(),p};return p}}
+{const _p=put;put=async function(kind,o){const r=await _p.apply(this,arguments);if(kind==='at'&&o&&o.dni)delete HISTP[o.dni];return r}}
+{const _ap=adjPre;adjPre=async function(L){const F=(L||[]).filter(x=>adjImg(x)&&!ADJC[x.id]);if(F.length<2)return _ap.apply(this,arguments);await Promise.all(F.map(x=>_ap.call(this,[x])))}}
+{const _vp2=verPdfAt;verPdfAt=function(id,from){const a=S.at.get(id);if(a){try{loadPdf().catch(()=>{});cargarHist(a.dni);adjPre(a.adj).catch(()=>{});loadPdfJs().catch(()=>{})}catch(e){}}return _vp2.apply(this,arguments)}}
+{const _va=verAt;verAt=function(id){const r=_va.apply(this,arguments);const a=S.at.get(id);if(a){try{cargarHist(a.dni);loadPdf().catch(()=>{})}catch(e){}}return r}}
+function pdfPrecarga(){const go=()=>{try{loadPdf().catch(()=>{});loadPdfJs().catch(()=>{})}catch(e){}};('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:4000}):setTimeout(go,2500)}
+{const _p3=post442;let pc=false;post442=function(){const r=_p3.apply(this,arguments);if(!pc&&ME){pc=true;pdfPrecarga()}return r}}
 
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
