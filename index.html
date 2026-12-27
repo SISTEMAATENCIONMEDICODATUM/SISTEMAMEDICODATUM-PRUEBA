@@ -1974,7 +1974,7 @@ async function verPdfAt(id,from){const a=S.at.get(id);if(!a)return;pvId=id;pvFro
 function cerrarPv(){$('ovPdfV').classList.add('hide');$('pvBody').innerHTML='';pvBuf=null;if(pvUrl){const u=pvUrl;setTimeout(()=>URL.revokeObjectURL(u),2000);pvUrl=null}}
 $('bPvClose').onclick=cerrarPv;
 $('bPvDown').onclick=()=>{if(pvBuf){bajar(pvName||'documento.pdf',new Blob([pvBuf],{type:'application/pdf'}));flash('pvMsg','s','PDF descargado. Revise la carpeta Descargas.');return}const a=S.at.get(pvId);if(a)pdfUna(a,'pvMsg',true)};
-$('bPvMail').onclick=()=>{const id=pvId;cerrarPv();if(pvFrom==='mail')return;closeAt();openMail(id)};
+$('bPvMail').onclick=()=>{const id=pvId;cerrarPv();if(pvFrom==='mail'){$('ovMail').classList.remove('hide');setTimeout(()=>$('bMGmail').click(),60);return}closeAt();openMail(id)};
 $('bPvEdit').onclick=()=>{const a=S.at.get(pvId);cerrarPv();$('ovMail').classList.add('hide');closeAt();if(a)loadAt(a)};
 $('bVerPdfAt').onclick=()=>verPdfAt(verId,'at');
 $('bMVer').onclick=()=>verPdfAt(mailId,'mail');
@@ -3849,16 +3849,16 @@ const pdfName=a=>`${({medica:'REPORTE_ATENCION',emp:'EMP',gym:'APTO_GIMNASIO'})[
 $('bMGmail').onclick=async()=>{
   const a=S.at.get(mailId);if(!a)return;const to=$('mTo').value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
   if(!to.length||to.some(x=>!/^\S+@\S+\.\S+$/.test(x))){flash('mMsg','e','Revise el mail en «Para».');return}
-  const b=$('bMGmail');b.disabled=true;b.textContent='Enviando…';$('mMsg').innerHTML='';
-  const done=()=>{b.disabled=false;b.textContent='Enviar mail (PDF adjunto)'};
+  const b=$('bMGmail');if(b.classList.contains('isBusy'))return;b.dataset.manual='1';btnEstado(b,'busy','Enviando');$('mMsg').innerHTML='';
+  const done=(st)=>{btnEstado(b,st||'idle');delete b.dataset.manual};
   const msel=[...document.querySelectorAll('[data-madj]:checked')].map(x=>x.dataset.madj),madj=(a.adj||[]).filter(x=>msel.includes(x.id));
   let b64;try{await loadPdf();await cargarHist(a.dni);await adjPre(madj);ADJSEL=new Set(msel);const P=pdfDoc();pdfAtencion(P,a);pdfFooter(P);ADJSEL=null;b64=P.doc.output('datauristring').split(',')[1]}catch(e){ADJSEL=null;done();flash('mMsg','e','No se pudo armar el PDF. Revise la conexión e intente de nuevo.');return}
   try{
     const r=await gs('enviarMail',TK,{to:to.join(', '),cc:$('mCc').value,subject:$('mSub').value,body:$('mBody').value,b64,filename:pdfName(a),adj:madj.filter(x=>!adjImg(x)).map(x=>x.id)});
     try{await put('at',{...a,envio:{f:hoy(),h:ahora(),a:r.a,por:(ME&&ME.nom)||quien(),via:'Mail empresa'}})}catch(e){}
     cupoVer(r.quedan);
-    $('ovMail').classList.add('hide');done();flash('xMsg','s',`Mail enviado a ${r.a} con el PDF adjunto.`);
-  }catch(e){done();flash('mMsg','e','No se pudo enviar: '+e.message)}
+    done('ok');await new Promise(z=>setTimeout(z,700));$('ovMail').classList.add('hide');try{cerrarPv()}catch(x){}try{closeAt()}catch(x){}flash('xMsg','s',`Mail enviado a ${r.a} con el PDF adjunto.`);try{toast442('Mail enviado a '+r.a+' con el PDF adjunto.')}catch(x){}try{renderAll()}catch(x){}
+  }catch(e){done('err');flash('mMsg','e','No se pudo enviar: '+e.message)}
 };
 
 
@@ -4921,7 +4921,7 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 
 /* ---------- Revisión antes de finalizar (rojo no deja firmar, amarillo avisa, verde completo) ---------- */
 let REV442=false;
-function revChequeos(o){const R=[],Y=[];const e=[...valA(o),...valB(o)];e.forEach(x=>R.push(x));if(o.reg==='medica'&&derivFalta(o))R.push('Lugar de derivación (la baja fue en '+(/aero/i.test(o.baja)?'aeroevacuación':'ambulancia')+')');
+function revChequeos(o){const R=[],Y=[];const e=[...valA(o),...valB(o)];e.forEach(x=>R.push(x));if(o.reg==='medica'&&!String(o.dx||'').trim())R.push('Diagnóstico presuntivo');if(o.reg==='medica'&&derivFalta(o))R.push('Lugar de derivación (la baja fue en '+(/aero/i.test(o.baja)?'aeroevacuación':'ambulancia')+')');
   if(o.reg==='medica'){const s=o.sv||{};if(!s.ta&&!s.fc&&!s.sat)Y.push('Sin signos vitales');if(!o.examen)Y.push('Sin examen físico');if(o.dx&&!/^[A-Z]\d{2}/.test(o.dx))Y.push('El diagnóstico no tiene código CIE-10');if(/grave/i.test(o.riesgo||'')&&!o.deriv)Y.push('Riesgo grave sin derivación');if(o.alg==='Sí'&&(o.meds||[]).length)Y.push('Paciente con alergia: revise la medicación ('+(o.algT||'')+')');if(/ambulancia|aeroevac/i.test(o.baja||'')&&!adjDeriv(ADJ))Y.push('Falta la foto de la hoja de derivación (se puede subir después)')}
   return {R,Y}}
 const adjDeriv=L=>(L||[]).some(x=>/derivaci/i.test(x.t||x.tipo||x.cat||''));
@@ -5301,11 +5301,29 @@ function pdfPrecarga(){const go=()=>{try{loadPdf().catch(()=>{});loadPdfJs().cat
 function admLimpiarPac(){['pDni','pNom','pFnac','pFnacT','pTel','pFuncion','pEmpresa','pCred','pAloj','pOs','pArt'].forEach(k=>{const e=$(k);if(!e)return;if(e.tagName==='SELECT')e.selectedIndex=0;else e.value=''});
   const es=$('pEmpSel');if(es)es.selectedIndex=0;try{updEdad()}catch(e){}try{syncEmpSel()}catch(e){}document.querySelectorAll('#v-atencion .falta').forEach(e=>e.classList.remove('falta'))}
 const admOtra=(dni,cred)=>{const d=String($('pDni').value||'').trim(),c=String($('pCred')?.value||'').trim();return !!((dni&&dni!==d)||(!dni&&cred&&cred!==c)||(d&&!dni&&!cred))};
-{const _al=admLlenar;admLlenar=async function(o){if(o&&admOtra(String(o.dni||''),String(o.cred||'')))admLimpiarPac();return _al.apply(this,arguments)}}
+let _al0=null;{const _al=admLlenar;_al0=(o)=>{admLimpiarPac();return _al(o)};admLlenar=async function(o){if(o&&admOtra(String(o.dni||''),String(o.cred||'')))admLimpiarPac();return _al.apply(this,arguments)}}
 {const _bc=admBuscarCred;admBuscarCred=async function(num,leido){const n=String(num||'').replace(/\D/g,'');const r=await _bc.apply(this,arguments);
-  if(ADMC&&ADMC.nueva){admLimpiarPac();if($('pCred'))$('pCred').value=n;$('pDni').focus()}return r}}
+  if(ADMC&&ADMC.nueva){
+    /* si la credencial no está en la lista de VMOS pero esa persona ya se atendió con este N.º de credencial, se cargan sus datos */
+    const at=[...S.at.values()].filter(x=>String(x.cred||'').replace(/\D/g,'')===n&&x.dni).sort((x,y)=>((y.fecha||'')+(y.hora||'')).localeCompare((x.fecha||'')+(x.hora||'')))[0];
+    const pc=at?null:[...S.pac.values()].find(p=>String(p.cred||'').replace(/\D/g,'')===n&&p.dni);const dni=(at&&at.dni)||(pc&&pc.dni)||'';
+    if(dni){await _al0({dni,nom:(at&&at.nom)||(pc&&pc.nom)||'',cred:n,origen:'cred',leido:'Código de barras leído · ya se atendió antes'});ADMC={cred:n,nueva:true};if($('pCred'))$('pCred').value=n;return r}
+    admLimpiarPac();if($('pCred'))$('pCred').value=n;$('pDni').focus()}return r}}
 /* Padrón y credenciales: aclarar que «Actualizar / Reemplazar todo» es cómo se va a subir el Excel (no hace nada al tocarlo) */
 document.querySelectorAll('.pdopt').forEach(o=>{if(o.previousElementSibling&&o.previousElementSibling.classList&&o.previousElementSibling.classList.contains('pdoptT'))return;o.insertAdjacentHTML('beforebegin','<div class="hint pdoptT" style="margin:10px 0 4px"><b>Al tocar «Subir Excel o CSV»:</b> elija antes cómo se carga.</div>')});
+/* todos los botones que cambian solos a «Guardando…», «Enviando…», «Armando…», etc. muestran la animación de trabajo */
+(function(){const GER=/^\s*[A-ZÁÉÍÓÚ][a-záéíóúñ]+(ando|endo)\b[^]*…\s*$/;
+  const ver=b=>{if(!b||b.tagName!=='BUTTON'||b.dataset.manual)return;const t=b.textContent;
+    if(b.classList.contains('isBusy')){if(b.dataset.auto442&&!b.querySelector('.bBar')){b.classList.remove('isBusy');b.removeAttribute('aria-busy');delete b.dataset.auto442}return}
+    if(GER.test(t)){b.dataset.auto442='1';b.classList.add('isBusy');b.setAttribute('aria-busy','true');b.innerHTML=`<span class="spin"></span> <span>${esc(t.trim())}</span><i class="bBar"></i>`}};
+  new MutationObserver(M=>{const S=new Set();M.forEach(m=>{const n=m.target.nodeType===3?m.target.parentElement:m.target;const b=n&&n.closest&&n.closest('button');if(b)S.add(b)});S.forEach(ver)}).observe(document.body,{subtree:true,childList:true,characterData:true})})();
+/* SiGUS PRUEBA · Gimnasio (administrador): traer la lista real (solo lectura; se guarda en la copia de PRUEBA) */
+function gymPruebaCard(){const v=$('v-gimnasio');if(!v||!ENT.prueba||!esAdmR())return;let c=$('gyPrCard');if(!c){c=document.createElement('div');c.id='gyPrCard';c.className='card';c.style.marginBottom='12px';
+  c.innerHTML=`<h3 style="margin:0 0 4px">Lista del gimnasio en PRUEBA</h3><p class="hint" style="margin:0 0 8px">Copia la lista real del gimnasio a la planilla de PRUEBA. La real <b>no se modifica</b>: lo que cargue acá queda solo en PRUEBA. Si la vuelve a traer, lo cargado en PRUEBA se reemplaza por la lista real.</p><div id="gyPrInfo" class="hint"></div><div class="acts442"><button class="btn p" type="button" id="bGyPr">Traer la lista real del gimnasio</button></div><div id="gyPrMsg"></div>`;
+  v.prepend(c);$('bGyPr').onclick=async ev=>{const ok=await btnTrabajo(ev.currentTarget,async()=>{const r=await gs('gymPruebaTraer',TK);flash('gyPrMsg','s',`Listo: ${r.n} personas copiadas de la planilla real. Toque «Actualizar» en la lista para verlas.`);$('gyPrInfo').textContent='Última copia: '+(r.cuando||'')},'gyPrMsg');if(ok){try{GYM.l=null;GYM.t=0;renderGym&&renderGym(true)}catch(e){}}}}
+  gs('gymPruebaInfo',TK).then(r=>{const el=$('gyPrInfo');if(el)el.textContent=r&&r.cuando?'Última copia de la lista real: '+r.cuando:'Todavía no se trajo la lista real.'}).catch(()=>{})}
+addEventListener('hashchange',()=>{if(location.hash==='#gimnasio')setTimeout(gymPruebaCard,200)});
+{const _p4=post442;post442=function(){const r=_p4.apply(this,arguments);if(location.hash==='#gimnasio')setTimeout(gymPruebaCard,200);return r}}
 
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
