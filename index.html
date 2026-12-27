@@ -5045,10 +5045,12 @@ document.addEventListener('click',async e=>{const u=e.target.closest('[data-dupu
 var CAT_TRAD_ADM={};
 const CAT_TRAD={QUALITY:'Calidad','QUALITY CONTROL':'Control de calidad',SAFETY:'Seguridad',HSE:'Seguridad','HSE ADVISOR':'Asesor de seguridad',HSEQ:'Seguridad y calidad',SUPERVISOR:'Supervisor',OPERATOR:'Operador',MAINTENANCE:'Mantenimiento',DRIVER:'Chofer',ENGINEER:'Ingeniero',TECHNICIAN:'Técnico',ELECTRICIAN:'Electricista',MECHANIC:'Mecánico',WELDER:'Soldador',HELPER:'Ayudante',LABORER:'Operario',WORKER:'Operario',MANAGER:'Gerente',COORDINATOR:'Coordinador',ADMINISTRATIVE:'Administrativo',LOGISTICS:'Logística',WAREHOUSE:'Depósito',SECURITY:'Vigilancia',CLEANING:'Limpieza',COOK:'Cocinero',VISITOR:'Visitante',CONTRACTOR:'Contratista',FOREMAN:'Capataz',PAINTER:'Pintor',SCAFFOLDER:'Andamista',RIGGER:'Rigger',CRANE:'Grúa','CRANE OPERATOR':'Operador de grúa',MEDIC:'Médico',PARAMEDIC:'Paramédico',NURSE:'Enfermero',INSPECTOR:'Inspector',PLANNER:'Planificador',ANALYST:'Analista',ASSISTANT:'Asistente',DOCTOR:'Médico',PHYSICIAN:'Médico','MEDICAL DOCTOR':'Médico'};
 function catTrad(c){const k=String(c||'').trim().toUpperCase().replace(/\s+/g,' ');if(!k)return '';const A=Object.assign({},CAT_TRAD,CAT_TRAD_ADM||{});return A[k]||k.split(/\s*[\/-]\s*/).map(p=>A[p]||p).join(' / ')}
+/* un solo lector de texto que queda abierto (antes se abría y cerraba en cada foto: era lo que más tardaba). Solo inglés: alcanza para las mayúsculas y números de la credencial y el DNI, y baja la mitad */
+let TESSW=null;const tessW=()=>TESSW||(TESSW=(async()=>{const T=await loadTess();const w=await T.createWorker('eng');try{await w.setParameters({tessedit_pageseg_mode:'3'})}catch(e){}return w})().catch(e=>{TESSW=null;throw e}));
 let TESS=null;const TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';
 const loadTess=()=>window.Tesseract?Promise.resolve(window.Tesseract):(TESS||(TESS=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS_URL;s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('lib'));s.onerror=()=>{TESS=null;rej(new Error('No se pudo cargar el lector de texto (revise la conexión la primera vez).'))};document.head.appendChild(s)})));
 /* frente del DNI argentino (tarjeta): Apellido / Surname, Nombre / Name, Fecha de nacimiento, Documento */
-function dniFrente(L){const sig=re=>{const i=L.findIndex(l=>re.test(l));if(i<0)return '';let r=L[i].split(re).pop().replace(/SURNAME|NAME|DATE\s*OF\s*BIRTH|DOCUMENT/gi,'').replace(/^[^A-ZÁÉÍÓÚÑ0-9]+/i,'').trim();if(r.replace(/[^A-ZÁÉÍÓÚÑ0-9]/gi,'').length<2)r=L[i+1]||'';return r.trim()};
+function dniFrente(L){const sig=re=>{const i=L.findIndex(l=>re.test(l));if(i<0)return '';let r=L[i].split(re).pop().replace(/SURN\s*AME|N\s*AME|DATE\s*OF\s*BIRTH|DOCUMENT/gi,'').replace(/^[^A-ZÁÉÍÓÚÑ0-9]+/i,'').trim();if(r.replace(/[^A-ZÁÉÍÓÚÑ0-9]/gi,'').length<2)r=L[i+1]||'';return r.trim()};
   const lim=x=>String(x||'').replace(/[^A-ZÁÉÍÓÚÑÜ' -]/gi,' ').replace(/\s+/g,' ').trim().toLocaleUpperCase('es-AR');
   const ape=lim(sig(/APELLIDO/i)),nomb=lim(sig(/(^|\s)NOMBRE(?!.*NACIONAL)/i));
   const txt=L.join('\n').replace(/[Oo](?=\d)|(?<=\d)[Oo]/g,'0');let dni='';
@@ -5061,7 +5063,8 @@ function credFrenteParse(t,LN){
   /* credencial VMOS: CONTRATISTA = empresa · CATEGORÍA = puesto · N.º IDENTIFICATIVO = DNI · N.º CREDENCIAL = credencial · VÁLIDA HASTA.
      Los títulos van de a dos en un renglón y los datos en el renglón de abajo: se leen por posición. */
   const L=String(t||'').split(/\n+/).map(x=>x.replace(/[|_~«»"“”]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
-  if(/DOCUMENTO\s*NACIONAL|REGISTRO\s*NACIONAL\s*DE\s*LAS\s*PERSONAS|RENAPER|SURNAME|MINISTERIO\s*DEL\s*INTERIOR/i.test(L.join('\n')))return dniFrente(L);
+  {const J0=L.join('\n');const mk=[/DOCUMENTO\s*NACIONAL|REGISTRO\s*NACIONAL|RENAPER|MINISTERIO\s*DEL\s*INTERIOR/i,/SURN\s*AME|APELLIDO\s*[\/|]/i,/NATIONALITY|NACIONALIDAD/i,/DATE\s*OF\s*BIRTH|DATE\s*OF\s*(ISSUE|EXPIRY)/i,/DOCUMENTO\s*[\/|]?\s*DOCUMENT/i,/TR[AÁ]MITE/i].filter(r=>r.test(J0)).length;
+   if(mk>=2&&!/CONTRATISTA|CREDENCIAL/i.test(J0))return dniFrente(L)}
   const num=x=>String(x||'').replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/[Ss](?=\d)/g,'5');
   const idx=re=>L.findIndex(l=>re.test(l)),sig=i=>i>=0&&i+1<L.length?L[i+1]:'';
   const RC=/CONTRATISTA/i,RCAT=/CATEGOR[IÍ1]A/i,RID=/IDENTIFICA/i,RCR=/CREDENC/i,RV=/V[AÁ]LID[AO]/i;
@@ -5081,7 +5084,7 @@ function credFrenteParse(t,LN){
   {const z=(iv>=0?L[iv]+' '+sig(iv):'')+' '+(ir>=0?sig(ir):'');const m=num(z).match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})\b/);if(m)vence=m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3]}
   /* respaldo: números sueltos */
   if(!dni||!cred){const all=L.map(num).join(' ').replace(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}/g,' ');const ns=all.match(/\b\d{7,12}\b/g)||[];
-    if(!cred){const c=ns.find(n=>n.length>=9&&n[0]==='0');if(c)cred=c}if(!dni){const d=ns.find(n=>/^\d{7,8}$/.test(n)&&n!==cred);if(d)dni=d}}
+    if(!cred){const c=ns.find(n=>/^0[1-9]\d{7,8}$/.test(n));if(c)cred=c}if(!dni){const d=ns.find(n=>/^\d{7,8}$/.test(n)&&n!==cred);if(d)dni=d}}
   /* nombre: los renglones en mayúscula justo antes de CONTRATISTA (sin el puesto que a veces va debajo) */
   const esNom=l=>!lab.test(l)&&/^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ,.'-]{1,}$/.test(l)&&l.replace(/[^A-ZÁÉÍÓÚÑÜ]/g,'').length>=3&&l.split(' ').every(w=>w.length>=2||/^[YE]$/.test(w));
   const FUN=/M[EÉ]DIC|DOCTOR|ENFERMER|CHOFER|CONDUCTOR|OPERAD|SUPERVIS|INGENIER|T[EÉ]CNIC|AYUDANTE|SOLDADOR|ELECTRIC|MEC[AÁ]NIC|ADMINISTRA|GERENTE|JEFE|INSPECTOR|ANALISTA|COORDINAD|CAPATAZ|OFICIAL|VIGILAD|SEGURIDAD|CALIDAD|PARAM[EÉ]DIC/i;
@@ -5098,7 +5101,7 @@ function credFrenteParse(t,LN){
   return {nom,empresa:empresa.replace(/[.,]+$/,'').trim(),dni:/^\d{7,8}$/.test(dni)?dni:'',puesto:catTrad(cat),cat,cred,vence}}
 async function credFrenteLeer(fuente,dest){const st=$('scMsg');try{st&&(st.textContent='Leyendo el frente de la credencial…');const T=await loadTess();
   const c=document.createElement('canvas');const w=fuente.videoWidth||fuente.naturalWidth||fuente.width,h=fuente.videoHeight||fuente.naturalHeight||fuente.height;const k=Math.min(1,1600/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(fuente,0,0,c.width,c.height);
-  const r=await T.recognize(c,'spa+eng',{});const o=credFrenteParse(r.data.text,r.data.lines);if(!o.dni&&!o.cred&&!o.nom)throw new Error('No se pudo leer el frente. Acerque la credencial, con buena luz, y pruebe de nuevo.');
+  const r=await (await tessW()).recognize(c);const o=credFrenteParse(r.data.text,r.data.lines);if(!o.dni&&!o.cred&&!o.nom)throw new Error('No se pudo leer el frente. Acerque la credencial, con buena luz, y pruebe de nuevo.');
   try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}try{admBeep()}catch(e){}scanCerrar();await credFrenteUsar(o,dest||SCAN_DEST);return o}catch(e){st&&(st.textContent=e.message);throw e}}
 async function credFrenteUsar(o,dest){const set=(id,v)=>{const el=$(id);if(el&&v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}};
   if(o.tipo==='dni'){try{admBeep()}catch(e){}const dn={dni:o.dni,nom:o.nom,fnac:o.fnac};
@@ -5124,7 +5127,7 @@ function ocrCanvas(src,rot,max){const w0=src.videoWidth||src.naturalWidth||src.w
 async function frenteUsarOk(o){try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}try{admBeep()}catch(e){}scanCerrar();await credFrenteUsar(o,SCAN_DEST)}
 async function frenteDeFoto(img){const st=$('scMsg');$('ovScan').classList.remove('hide');$('scVideoW').classList.add('hide');$('scFallback').classList.add('hide');
   st.innerHTML='Leyendo la foto (frente de la credencial o DNI)… <span class="hint">(la primera vez tarda un poco más)</span>';
-  try{const T=await loadTess();for(const rot of [0,90,270]){const r=await T.recognize(ocrCanvas(img,rot,2000),'spa+eng');const o=credFrenteParse(r.data.text,r.data.lines);if(ocrOk(o)){await frenteUsarOk(o);return true}}}catch(e){}
+  try{const W=await tessW();const w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height;for(const [rot,mx] of [[0,1600],[0,2400],[90,1600],[270,1600]]){const r=await W.recognize(ocrCanvas(img,rot,mx));const o=credFrenteParse(r.data.text,r.data.lines);if(ocrOk(o)){await frenteUsarOk(o);return true}}}catch(e){}
   return false}
 let OCRV=0;function ocrVivo(){clearInterval(OCRV);let busy=false;loadTess().catch(()=>{});
   OCRV=setInterval(async()=>{const v=$('scVideo');if($('ovScan').classList.contains('hide')||!scanStream){clearInterval(OCRV);return}if(busy||!v||!v.videoWidth||!window.Tesseract)return;busy=true;
@@ -5292,6 +5295,17 @@ const HISTP={};
 {const _va=verAt;verAt=function(id){const r=_va.apply(this,arguments);const a=S.at.get(id);if(a){try{cargarHist(a.dni);loadPdf().catch(()=>{})}catch(e){}}return r}}
 function pdfPrecarga(){const go=()=>{try{loadPdf().catch(()=>{});loadPdfJs().catch(()=>{})}catch(e){}};('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:4000}):setTimeout(go,2500)}
 {const _p3=post442;let pc=false;post442=function(){const r=_p3.apply(this,arguments);if(!pc&&ME){pc=true;pdfPrecarga()}return r}}
+/* el lector de texto se prepara en segundo plano al abrir «Escanear», así el frente se lee enseguida */
+{const _sa2=scanAbrir;scanAbrir=async function(){const r=await _sa2.apply(this,arguments);setTimeout(()=>{try{tessW().catch(()=>{})}catch(e){}},1200);return r}}
+/* Admisión: al escanear otra persona se borran los datos de la anterior (antes quedaban el nombre y el DNI viejos) */
+function admLimpiarPac(){['pDni','pNom','pFnac','pFnacT','pTel','pFuncion','pEmpresa','pCred','pAloj','pOs','pArt'].forEach(k=>{const e=$(k);if(!e)return;if(e.tagName==='SELECT')e.selectedIndex=0;else e.value=''});
+  const es=$('pEmpSel');if(es)es.selectedIndex=0;try{updEdad()}catch(e){}try{syncEmpSel()}catch(e){}document.querySelectorAll('#v-atencion .falta').forEach(e=>e.classList.remove('falta'))}
+const admOtra=(dni,cred)=>{const d=String($('pDni').value||'').trim(),c=String($('pCred')?.value||'').trim();return !!((dni&&dni!==d)||(!dni&&cred&&cred!==c)||(d&&!dni&&!cred))};
+{const _al=admLlenar;admLlenar=async function(o){if(o&&admOtra(String(o.dni||''),String(o.cred||'')))admLimpiarPac();return _al.apply(this,arguments)}}
+{const _bc=admBuscarCred;admBuscarCred=async function(num,leido){const n=String(num||'').replace(/\D/g,'');const r=await _bc.apply(this,arguments);
+  if(ADMC&&ADMC.nueva){admLimpiarPac();if($('pCred'))$('pCred').value=n;$('pDni').focus()}return r}}
+/* Padrón y credenciales: aclarar que «Actualizar / Reemplazar todo» es cómo se va a subir el Excel (no hace nada al tocarlo) */
+document.querySelectorAll('.pdopt').forEach(o=>{if(o.previousElementSibling&&o.previousElementSibling.classList&&o.previousElementSibling.classList.contains('pdoptT'))return;o.insertAdjacentHTML('beforebegin','<div class="hint pdoptT" style="margin:10px 0 4px"><b>Al tocar «Subir Excel o CSV»:</b> elija antes cómo se carga.</div>')});
 
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
