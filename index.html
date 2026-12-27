@@ -4812,7 +4812,9 @@ const HEART_SVG=`<svg class="hz" viewBox="0 0 106 89" aria-hidden="true"><path c
 /* ---------- ↻ Actualizar (compu y celular) ---------- */
 async function actualizar442(){const b=$('bAct442');if(!TK||!ME||b.classList.contains('trab'))return;const antes=[...S.at.values()].filter(a=>a.estado==='espera').length;
   b.classList.add('trab');b.querySelector('.actT').textContent='Actualizando…';const t0=Date.now();
-  try{if(ME.rol==='cho'){await choCargar(true)}else{await sync(true);if(!$('v-alcohol').classList.contains('hide'))try{await alcCargar()}catch(e){}}
+  try{const tope=new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),30000));
+    /* «Actualizar» trae solo lo nuevo (rápido); la carga completa queda para cuando hace falta */
+    await Promise.race([(async()=>{if(ME.rol==='cho'){await choCargar(true)}else{await sync(false);if(!$('v-alcohol').classList.contains('hide'))try{await alcCargar()}catch(e){}}})(),tope]);
     await new Promise(r=>setTimeout(r,Math.max(0,700-(Date.now()-t0))));
     const desp=[...S.at.values()].filter(a=>a.estado==='espera').length,dif=desp-antes;
     b.classList.remove('trab');b.classList.add('ok');b.querySelector('.actT').textContent='Actualizado';if(dif>0)toast442(`${dif} paciente${dif>1?'s':''} nuevo${dif>1?'s':''} en la sala de espera`);
@@ -5326,6 +5328,8 @@ function gymPruebaCard(){const v=$('v-gimnasio');if(!v||!ENT.prueba||!esAdmR())r
   gs('gymPruebaInfo',TK).then(r=>{const el=$('gyPrInfo');if(el)el.textContent=r&&r.cuando?'Última copia de la lista real: '+r.cuando:'Todavía no se trajo la lista real.'}).catch(()=>{})}
 addEventListener('hashchange',()=>{if(location.hash==='#gimnasio')setTimeout(gymPruebaCard,200)});
 {const _p4=post442;post442=function(){const r=_p4.apply(this,arguments);if(location.hash==='#gimnasio')setTimeout(gymPruebaCard,200);return r}}
+/* si una actualización con el servidor se cuelga (mala señal), a los 45 s se libera para que la próxima pueda andar */
+{let T0=0;const _s=sync;sync=async function(){if(!syncing)T0=Date.now();return _s.apply(this,arguments)};setInterval(()=>{if(syncing&&T0&&Date.now()-T0>45000){syncing=false;T0=0}},5000)}
 
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
