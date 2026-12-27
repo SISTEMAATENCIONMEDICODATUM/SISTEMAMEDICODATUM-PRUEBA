@@ -5314,6 +5314,8 @@ document.querySelectorAll('.pdopt').forEach(o=>{if(o.previousElementSibling&&o.p
 /* todos los botones que cambian solos a «Guardando…», «Enviando…», «Armando…», etc. muestran la animación de trabajo */
 (function(){const GER=/^\s*[A-ZÁÉÍÓÚ][a-záéíóúñ]+(ando|endo)\b[^]*…\s*$/;
   const ver=b=>{if(!b||b.tagName!=='BUTTON'||b.dataset.manual)return;const t=b.textContent;
+    /* solo botones de texto simple: los que tienen íconos o partes propias (como «↻ Actualizar») ya tienen su animación */
+    if(!b.classList.contains('isBusy')&&b.children.length)return;
     if(b.classList.contains('isBusy')){if(b.dataset.auto442&&!b.querySelector('.bBar')){b.classList.remove('isBusy');b.removeAttribute('aria-busy');delete b.dataset.auto442}return}
     if(GER.test(t)){b.dataset.auto442='1';b.classList.add('isBusy');b.setAttribute('aria-busy','true');b.innerHTML=`<span class="spin"></span> <span>${esc(t.trim())}</span><i class="bBar"></i>`}};
   new MutationObserver(M=>{const S=new Set();M.forEach(m=>{const n=m.target.nodeType===3?m.target.parentElement:m.target;const b=n&&n.closest&&n.closest('button');if(b)S.add(b)});S.forEach(ver)}).observe(document.body,{subtree:true,childList:true,characterData:true})})();
