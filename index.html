@@ -1171,7 +1171,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.53</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.54</p>
   </div></div>
 </div>
 <style>
@@ -1438,7 +1438,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.53';
+const VER_CLI='4.54';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -4788,7 +4788,9 @@ function salirAnim(fin){if(!ME||reduceMov()){fin();return}const n=String(ME.nom|
 {const so=$('bSalir').onclick;let ya=false;$('bSalir').onclick=e=>{if(ya)return;const b=$('bSalir');if(COLA.length&&b.dataset.c!=='1'){so.call(b,e);return}ya=true;salirAnim(()=>{ya=false;so.call(b,e)})}}
 
 /* ---------- Bienvenida (una sola vez) y saludos de fechas especiales ---------- */
-function bienvenida(){if(!ME||PRAC.on)return;const k='sigus-bv-'+ME.id;if(lsG(k)&&!(ENT.prueba&&ENT.fecha))return;lsP(k,hoyIsoC());
+/* 4.54: la bienvenida sale una vez por persona y dispositivo, recién desde el 01/01/2027 a las 00:00 */
+const BV_DESDE='2027-01-01';
+function bienvenida(){if(!ME||PRAC.on||(SES442&&SES442.hoyIso||hoyIsoC())<BV_DESDE)return;const k='sigus-bv27-'+ME.id;if(lsG(k)&&!(ENT.prueba&&ENT.fecha))return;lsP(k,hoyIsoC());
   const H=SES442&&SES442.hoyIso||hoyIsoC(),anioNuevo=H.slice(5)==='01-01',nom=String(ME.nom).split(' ')[0];
   const o=document.createElement('div');o.className='bv442'+(anioNuevo?' an':'');
   o.innerHTML=`<canvas class="bvConf" aria-hidden="true"></canvas><div class="bvIn">${anioNuevo?`<div class="bvAnio">${H.slice(0,4)}</div><h2>¡Feliz año nuevo, ${esc(nom)}!</h2><p>Bienvenido a <b>SiGUS</b>: a partir de hoy, el nuevo Sistema de Gestión de Unidades Sanitarias de DATUM.</p>`:`<div class="bvFondo">SiGUS</div><h2>¡Bienvenido a SiGUS, ${esc(nom)}!</h2><p>El Sistema de Gestión de Unidades Sanitarias de DATUM.</p>`}
@@ -4822,7 +4824,7 @@ function saludoPintar(box){const s=saludoHoy();const prev=box.querySelector('.sa
   el.querySelector('.salX').onclick=()=>{lsP(k,'x');el.remove()}}
 
 /* ---------- Flujo al entrar: compromiso → animación → Inicio → bienvenida ---------- */
-{const _en=entrar;entrar=function(keep){compromisoAbrir(acepto=>{if(PRAC.on){_en(keep);return}splash(ME&&ME.nom);_en(keep);setTimeout(()=>{if(acepto||(SES442&&(SES442.hoyIso||'')>='2027-01-01')||!lsG('sigus-bv-'+(ME&&ME.id)))bienvenida();sesAvisoChk()},2750)})}}
+{const _en=entrar;entrar=function(keep){compromisoAbrir(acepto=>{if(PRAC.on){_en(keep);return}splash(ME&&ME.nom);_en(keep);setTimeout(()=>{bienvenida();sesAvisoChk()},2750)})}}
 {const _ce=choEntrar;choEntrar=async function(){return new Promise(res=>compromisoAbrir(async acepto=>{splash(ME&&ME.nom);const r=await _ce();setTimeout(()=>{bienvenida();sesAvisoChk()},2750);res(r)}))}}
 
 /* ================================================================== */
@@ -5885,8 +5887,11 @@ $('xTable').addEventListener('click',e=>{const b=e.target.closest('[data-rgpdf]'
 /* ===== 4.53: Inicio del administrador: todas las unidades, con «Asignar», «Editar» y «Quitar» ===== */
 guaAdmCard=function(P){const L=P.equipos,I=P.equiposInac||[],HH=P.guardiaHoras||24,n=x=>String(x||'').trim().toUpperCase();if(!L)return'<div class="card" id="guaAdm"><h3>Equipos de guardia ahora</h3><div class="ini-empty">Cargando…</div></div>';
   const U=[...(P.unidades||[])];L.forEach(e=>{if(!U.some(u=>n(u)===n(e.unidad)))U.push(e.unidad)});
+  /* 4.54: quién está conectado. 2 = lo tiene abierto, 1 = sesión abierta sin usar, 0 = sin sesión */
+  const PR=P.pres||{},gente=(id,nom,rol,e)=>{const x=PR[id]||{e:0,u:0},no=!x.u&&!x.d,nv=!!e.adm&&x.u<e.adm&&x.e===0,t=x.e===2?'Conectado':x.e===1?'Sesión abierta · última vez '+guaCuando(x.u):no?'Todavía no ingresó':(nv?'Todavía no ingresó a esta guardia':'Sin sesión')+' · última vez '+(x.u?guaCuando(x.u):fmtF(x.d));
+    return `<div class="guP454 e${x.e}"><i aria-hidden="true"></i><span><b>${esc(nom)}</b> · ${rol}<br><small>${t}</small></span></div>`};
   const fila=e=>{const am=e.sinUsoH!=null&&e.sinUsoH>=Math.round(HH/2),adm=e.adm&&(e.uso||0)<=e.adm;return `<div class="gu453"><div class="guT453"><span><b>${esc(e.unidad)}</b> · ${esc(e.lugar)}</span><span class="guaTag443 ${am?'am':'on'}">${am?'Sin uso '+guaHace(e.uso):'De guardia'}</span></div>
-    <div>${esc(e.medNom)} + ${esc(e.enfNom)}</div><div>${guaChoTxt(e)}</div><small>${adm?'Asignado por el administrador el '+guaFecha(e.adm)+' · todavía sin uso':'Último uso: '+(guaHace(e.uso)||'—')+(e.desde?' · desde el '+guaFecha(e.desde):'')}</small>
+    ${gente(e.medId,e.medNom,'Médico',e)}${gente(e.enfId,e.enfNom,'Enfermero',e)}${e.cho?gente(e.cho.id,e.cho.nom,'Chofer'+(e.cho.movil?' · Móvil '+esc(e.cho.movil):'')+(e.cho.patente?' · '+esc(e.cho.patente):''),e):'<div class="guS454">Sin chofer asignado</div>'}<small>${adm?'Asignado por el administrador el '+guaFecha(e.adm):e.desde?'De guardia desde el '+guaFecha(e.desde):''}</small>
     <div class="guB453"><button class="btn" type="button" data-guae="${esc(e.unidad)}">Editar</button><button class="btn quita" type="button" data-guaq="${esc(e.medId)}|${esc(e.enfId)}" data-gnom="${esc(e.unidad+' · '+e.medNom+' + '+e.enfNom)}">Quitar</button></div></div>`};
   const vacia=u=>`<div class="gu453"><div class="guT453"><b>${esc(u)}</b><span class="guaTag443 off">Sin equipo</span><button class="btn p" type="button" data-guae="${esc(u)}">Asignar</button></div></div>`;
   const gris=e=>`<div class="li2 guaGr443"><div class="tx"><b>${esc(e.unidad)}</b> · ${esc(e.lugar)}<br>${esc(e.medNom)} + ${esc(e.enfNom)}<br><small style="color:#6c7f7c">${e.franco?`Pasó a franco el ${guaFecha(e.franco)}${e.por?(/^el relevo/.test(e.por)?' (entró '+esc(e.por)+')':' (lo marcó '+esc(e.por)+')'):''}`:`Sin uso desde el ${guaFecha(e.uso)}`}</small></div><span class="guaTag443 off">${e.franco?'De franco':'Sin uso '+guaHace(e.uso)}</span></div>`;
@@ -5909,6 +5914,18 @@ async function guaEditar(uni,b){let D=null;const ok=await btnTrabajo(b,async()=>
     if(ok){toast442('Guardia de '+uni+' guardada');setTimeout(()=>{dlgCerrar();renderInicio()},600)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-guae]');if(b)guaEditar(b.dataset.guae,b)});
 {const _b=guaBan;guaBan=function(g){const h=_b(g);return g&&!g.activa&&/^el relevo/.test(g.por||'')?h.replace('Está de franco.','Entró '+esc(g.por)+'. Quedó de franco.'):h}}
+
+/* ===== 4.54: conectados y aviso de relevo ===== */
+function guaCuando(t){if(!t)return'—';const m=(Date.now()-t)/60000;if(m<60)return guaHace(t);const d=new Date(t),h=pad(d.getHours())+':'+pad(d.getMinutes()),k=dstr(d),ay=new Date(Date.now()-864e5);return k===dstr(new Date())?'hoy '+h:k===dstr(ay)?'ayer '+h:'el '+guaFecha(t)}
+/* el Inicio del administrador se actualiza solo cada minuto */
+setInterval(()=>{if(ME&&ME.rol==='adm'&&TK&&!document.hidden&&!V442.dlg&&!$('v-inicio').classList.contains('hide'))cargarPanel(false)},20000);
+{const _g=guaAdmCard;guaAdmCard=function(P){const ab=!!document.querySelector('#guaAdm details[open]'),h=_g(P);return ab?h.replace('<details class="guaDet443"','<details open class="guaDet443"'):h}}
+/* la unidad ya tiene equipo: pregunta antes de tomar la guardia */
+function relevoPreg(uni,eq){return new Promise(res=>{const o=dlg(`<h2 style="margin:0 0 8px">¿Es el relevo?</h2><p style="margin:0 0 6px"><b>${esc(uni)}</b> ya tiene de guardia a <b>${esc(eq)}</b>.</p><p class="hint" style="margin:0 0 12px">Si toma la guardia, ese equipo pasa a franco. Sus atenciones no se tocan.</p><div class="acts442"><button class="btn" type="button" id="bRlNo">No, elegir otra unidad</button><button class="btn p" type="button" id="bRlSi">Sí, tomar la guardia</button></div>`,440);
+  let ya=false;const fin=v=>{if(ya)return;ya=true;clearInterval(t);if(o.isConnected)dlgCerrar();res(v)},t=setInterval(()=>{if(!o.isConnected)fin(false)},300);o.querySelector('#bRlNo').onclick=()=>fin(false);o.querySelector('#bRlSi').onclick=()=>fin(true)})}
+{const _g=gs,F={elegirEquipo:4,cambiarLugar:3,guardiaEstado:2};gs=function(fn,...a){const p=_g(fn,...a);if(!F[fn])return p;
+  return p.catch(async e=>{const m=/RELEVO\|([^|]*)\|(.*)$/.exec(e&&e.message||'');if(!m)throw e;if(!await relevoPreg(m[1],m[2]))throw new Error(fn==='guardiaEstado'?'No se tomó la guardia.':'Elija otra unidad.');
+    const b=a.slice();while(b.length<F[fn])b.push(undefined);b[F[fn]]=true;return _g(fn,...b)})}}
 
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
@@ -6181,6 +6198,8 @@ body.ent442 #verAviso,body.prac442 #verAviso{top:calc(42px + env(safe-area-inset
 .gu453{padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}.gu453:last-of-type{border-bottom:0}.gu453 small{color:var(--mute)}
 .guT453{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}.guT453 .btn{margin-left:auto}.gu453 .btn{min-height:38px;padding:6px 14px;font-size:14px}
 .guB453{display:flex;gap:8px;margin-top:8px}.gu453 .btn.quita{color:#a3102b;border-color:#dba3ad}
+/* 4.54: conectado / sesión abierta / sin sesión */
+.guP454{display:flex;gap:9px;align-items:flex-start;margin-top:6px}.guP454 i{width:11px;height:11px;border-radius:50%;flex:none;margin-top:5px;box-sizing:border-box;border:2px solid #a9b8b6}.guP454.e2 i{background:#1f9d57;border-color:#1f9d57}.guP454.e1 i{background:#e0a526;border-color:#e0a526}.guP454.e2 small{color:#17703f;font-weight:700}.guS454{color:var(--mute);margin-top:6px}.gu453>small{display:block;margin-top:6px}
 
 </style>
 <style id="disenoC">
