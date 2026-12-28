@@ -5389,7 +5389,7 @@ function buscHTML(t){return `<div class="busc443" role="status"><span class="spi
 gymAdmBuscar=function(v){clearTimeout(gyAdmT);if(!ME||(ME.rol!=='med'&&ME.rol!=='enf')||!/^\d{7,8}$/.test(v)||!navigator.onLine)return;
   if($('pDni').value===v)$('dniMsg').innerHTML=buscHTML('Buscando DNI');
   gyAdmT=setTimeout(async()=>{let r=GYADM.get(v),err=false;if(r===undefined){try{r=await gs('gymAdmDatos',TK,v)}catch(e){r=null;err=true}if(!err)GYADM.set(v,r)}
-    if($('pDni').value!==v)return;if(!r){$('dniMsg').innerHTML=err?'<div class="msg w">No se pudo buscar el DNI (revise la conexión). Complete los datos.</div>':'<div class="msg w">DNI '+esc(v)+': paciente nuevo. Complete los datos.</div>';return}GYFILL={dni:v,ids:{}};const put=(id,val)=>{if(val&&!$(id).value){$(id).value=val;GYFILL.ids[id]=val;admSrc(id,'gimnasio','c');return true}return false};
+    if($('pDni').value!==v)return;if(!r){$('dniMsg').innerHTML=err?'<div class="msg w">No se pudo buscar el DNI (revise la conexión). Complete los datos.</div>':'<div class="msg w">DNI '+esc(v)+': paciente nuevo. Complete los datos.</div>';return}GYFILL={dni:v,ids:{}};PRCARG=v;const put=(id,val)=>{if(val&&!$(id).value){$(id).value=val;GYFILL.ids[id]=val;admSrc(id,'gimnasio','c');return true}return false};
     put('pNom',r.nom);if(r.fnac&&!$('pFnac').value){$('pFnac').value=r.fnac;GYFILL.ids.pFnac=r.fnac;const f=r.fnac.split('-');if($('pFnacT')){$('pFnacT').value=`${f[2]}/${f[1]}/${f[0]}`;GYFILL.ids.pFnacT=$('pFnacT').value}updEdad();admSrc($('pFnacT')?'pFnacT':'pFnac','gimnasio','c')}
     put('pTel',r.tel);if(put('pEmpresa',r.empresa))syncEmpSel();put('pFuncion',r.funcion);if(r.os&&!getSel('pOs','pOsO'))setSel('pOs','pOsO',r.os,OS);
     $('dniMsg').innerHTML=`<div class="found"><b>Datos tomados de la planilla del gimnasio</b>${r.empresa?' · '+esc(r.empresa):''} · primera atención en el sistema. Revise que sean correctos.</div>`},350)}
@@ -5412,6 +5412,51 @@ document.addEventListener('click',e=>{const b=e.target.closest('.rolb');if(!b||!
   h.innerHTML=`SiGUS PRUEBA: usuario <b>${esc(d.usuario)}</b> y clave <b>${esc(d.clave)}</b> ya cargados. Toque «Ingresar».`;$('lgBtn')&&$('lgBtn').focus()},60)});
 /* al salir no queda abierta la bienvenida */
 {const _sl=showLogin;showLogin=function(){try{document.querySelectorAll('.bv442').forEach(x=>x.remove());dlgCerrar()}catch(e){}return _sl.apply(this,arguments)}}
+/* ===== Ingreso: «← Volver» en cada paso ===== */
+{const volverIngreso=()=>{const t=TK;TK=null;try{localStorage.removeItem('datum-tk')}catch(e){}if(t)gs('salir',t).catch(()=>{});ME=null;EQ=null;try{document.body.classList.remove('r-adm','r-med','r-enf','r-cho')}catch(e){}$('lgPin').value='';lgStep(2);setTimeout(()=>$('lgPin').focus(),30)};
+  const poner=(id,fn)=>{const f=$(id);if(!f||f.querySelector('.lgback'))return;f.insertAdjacentHTML('afterbegin','<button type="button" class="lgback" data-manual="1">← Volver</button>');f.querySelector('.lgback').onclick=fn};
+  poner('lgS3',volverIngreso);poner('lgS5',volverIngreso);poner('lgS6',volverIngreso);
+  poner('lgS4',()=>{if(ME&&ME.rol==='cho')choPaso();else paso3()})}
+
+/* si se cambia o se borra el DNI de un paciente ya cargado, se borran sus datos (para que no queden los del anterior) */
+let PRCARG=null;
+function admLimpiarDatos(){const d=$('pDni').value;try{admLimpiarPac()}catch(e){}$('pDni').value=d;
+  ['pAlojL','pMod','pOsO','pArtO'].forEach(k=>{const e=$(k);if(e)e.value=''});const em=$('pEmp');if(em)em.selectedIndex=0;
+  try{updAloj()}catch(e){}try{fillSml('')}catch(e){}try{setAA({})}catch(e){}try{autofClear()}catch(e){}try{updEdad()}catch(e){}
+  document.querySelectorAll('#v-atencion .srcb').forEach(x=>x.remove());GYFILL=null}
+{const _oi=$('pDni').oninput;$('pDni').oninput=function(){const v=$('pDni').value.replace(/\D/g,'');
+  if(PRCARG&&v!==PRCARG){admLimpiarDatos();PRCARG=null;if(!v)$('dniMsg').innerHTML=''}
+  const r=_oi.apply(this,arguments);try{if(v&&$('dniMsg').querySelector('.found')&&$('pNom').value)PRCARG=v}catch(e){}return r}}
+/* ===== Admisión más rápida: el paciente pasa a la sala de espera al instante y se envía de fondo (una sola llamada) ===== */
+async function admEnviar(pac,a,credNueva){
+  const rev=()=>{S.at.delete(a.id);renderAll()};
+  if(!navigator.onLine||!TK){encolar('pac',pac);encolar('at',a);renderAll();return}
+  try{const r=await gs('guardarVarios',TK,[{kind:'pac',o:pac},{kind:'at',o:a}]);if(r&&r[0]&&r[0].id)S.pac.set(r[0].id,r[0]);if(r&&r[1]&&r[1].id)S.at.set(r[1].id,r[1]);renderAll();
+    if(credNueva)gs('admCredNueva',TK,credNueva).then(()=>credSync(undefined,true)).catch(()=>{})}
+  catch(e){if(esRed(e)){encolar('pac',pac);encolar('at',a);renderAll();return}rev();ADMFALLA=a;
+    toast442(`No se pudo cargar a ${a.nom}: ${e.message||'error'}. Toque «Recuperar» en Admisión.`,'e');
+    const m=$('m1');if(m)m.innerHTML=`<div class="msg e" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span>No se pudo cargar a <b>${esc(a.nom)}</b>: ${esc(e.message||'error')}</span><button class="btn" type="button" id="bAdmRec">Recuperar sus datos</button></div>`}}
+let ADMFALLA=null;
+document.addEventListener('click',e=>{if(!e.target.closest('#bAdmRec')||!ADMFALLA)return;const a=ADMFALLA;ADMFALLA=null;$('m1').innerHTML='';try{loadAt({...a,estado:'espera'})}catch(x){}});
+$('bEspera').onclick=async()=>{
+  const o=collect();const er=valA(o);if(er.length){errMsg('m1',er);$('m1').scrollIntoView({block:'center'});return}
+  const a={...(curAt||{}),...o,...(ADMC&&ADMC.cred?{cred:ADMC.cred}:{}),id:curId||gen(),estado:'espera',admPor:curAt?.admPor||uid||'local',ts:curAt?.ts||Date.now()};const credNueva=ADMC&&ADMC.nueva&&ADMC.cred?{cred:ADMC.cred,dni:a.dni,nom:a.nom,empresa:a.empresa,sector:a.funcion}:null;
+  const b=$('bEspera');if(b.disabled)return;b.disabled=true;const pac=pacFrom(o);
+  S.pac.set(pac.id||pac.dni,pac);S.at.set(a.id,a);renderAll();
+  try{if(a.dni)delete HISTP[a.dni]}catch(x){}try{if(PRAC.on&&ME.rol==='enf')pracMarcar('admision')}catch(x){}
+  admEnviar(pac,a,credNueva);
+  try{limpiar()}catch(x){}flash('m1','s',`${a.nom} quedó en la sala de espera.`);$('m1').scrollIntoView({block:'center'});PRCARG=null;
+  b.classList.add('bOk');b.textContent='✓ Cargado';setTimeout(()=>{b.classList.remove('bOk');b.disabled=false;b.textContent='Cargar paciente'},600)};
+/* ===== Ingreso más rápido ===== */
+/* 1) la lista de compañeros llega con el ingreso: no se pide de nuevo */
+let COMPA=null;
+{const _ds=datosSes;datosSes=function(r){try{if(r&&Array.isArray(r.companeros))COMPA={t:Date.now(),L:r.companeros}}catch(e){}return _ds.apply(this,arguments)}}
+/* 2) las cargas pesadas (padrón, credenciales, controles, logos) esperan a que termine el ingreso, para no frenarlo */
+const DEFER443=new Set(['padron','alcCredLista','alcLista','logos']);
+{const _g=gs;gs=function(fn,...a){
+  if(fn==='companeros'&&COMPA&&Date.now()-COMPA.t<120000){const L=COMPA.L;COMPA=null;return Promise.resolve(L)}
+  const ov=$('ovLogin');if(DEFER443.has(fn)&&ov&&!ov.classList.contains('hide')){const t0=Date.now();return new Promise((res,rej)=>{const t=setInterval(()=>{if(ov.classList.contains('hide')||Date.now()-t0>60000){clearInterval(t);if(a[0]&&a[0]!==TK){if(!TK){rej(new Error('cancelado'));return}a[0]=TK}_g(fn,...a).then(res,rej)}},250)})}
+  return _g.apply(this,arguments)}}
 
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
