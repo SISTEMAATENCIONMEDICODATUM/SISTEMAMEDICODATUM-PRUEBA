@@ -1171,7 +1171,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.52</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.53</p>
   </div></div>
 </div>
 <style>
@@ -1438,7 +1438,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.52';
+const VER_CLI='4.53';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -5882,6 +5882,34 @@ async function rgPdf(k){const L=filtrar('x').filter(a=>regOf(a)===k&&estado(a)!=
   const ops=[...document.querySelectorAll('input[name=plat]')].filter(r=>!r.disabled);if(D.length===1&&ops.length===1&&ops[0].value!=='sust')await $('bPlaGen').onclick()}
 $('xTable').addEventListener('click',e=>{const b=e.target.closest('[data-rgpdf]');if(b&&!b.disabled)rgPdf(b.dataset.rgpdf)});
 
+/* ===== 4.53: Inicio del administrador: todas las unidades, con «Asignar», «Editar» y «Quitar» ===== */
+guaAdmCard=function(P){const L=P.equipos,I=P.equiposInac||[],HH=P.guardiaHoras||24,n=x=>String(x||'').trim().toUpperCase();if(!L)return'<div class="card" id="guaAdm"><h3>Equipos de guardia ahora</h3><div class="ini-empty">Cargando…</div></div>';
+  const U=[...(P.unidades||[])];L.forEach(e=>{if(!U.some(u=>n(u)===n(e.unidad)))U.push(e.unidad)});
+  const fila=e=>{const am=e.sinUsoH!=null&&e.sinUsoH>=Math.round(HH/2),adm=e.adm&&(e.uso||0)<=e.adm;return `<div class="gu453"><div class="guT453"><span><b>${esc(e.unidad)}</b> · ${esc(e.lugar)}</span><span class="guaTag443 ${am?'am':'on'}">${am?'Sin uso '+guaHace(e.uso):'De guardia'}</span></div>
+    <div>${esc(e.medNom)} + ${esc(e.enfNom)}</div><div>${guaChoTxt(e)}</div><small>${adm?'Asignado por el administrador el '+guaFecha(e.adm)+' · todavía sin uso':'Último uso: '+(guaHace(e.uso)||'—')+(e.desde?' · desde el '+guaFecha(e.desde):'')}</small>
+    <div class="guB453"><button class="btn" type="button" data-guae="${esc(e.unidad)}">Editar</button><button class="btn quita" type="button" data-guaq="${esc(e.medId)}|${esc(e.enfId)}" data-gnom="${esc(e.unidad+' · '+e.medNom+' + '+e.enfNom)}">Quitar</button></div></div>`};
+  const vacia=u=>`<div class="gu453"><div class="guT453"><b>${esc(u)}</b><span class="guaTag443 off">Sin equipo</span><button class="btn p" type="button" data-guae="${esc(u)}">Asignar</button></div></div>`;
+  const gris=e=>`<div class="li2 guaGr443"><div class="tx"><b>${esc(e.unidad)}</b> · ${esc(e.lugar)}<br>${esc(e.medNom)} + ${esc(e.enfNom)}<br><small style="color:#6c7f7c">${e.franco?`Pasó a franco el ${guaFecha(e.franco)}${e.por?(/^el relevo/.test(e.por)?' (entró '+esc(e.por)+')':' (lo marcó '+esc(e.por)+')'):''}`:`Sin uso desde el ${guaFecha(e.uso)}`}</small></div><span class="guaTag443 off">${e.franco?'De franco':'Sin uso '+guaHace(e.uso)}</span></div>`;
+  return `<div class="card" id="guaAdm"><h3>Equipos de guardia ahora <small style="font-weight:400;color:#6c7f7c">· ${L.length} de ${U.length} unidad${U.length===1?'':'es'}</small></h3>${U.length?U.map(u=>{const E=L.filter(e=>n(e.unidad)===n(u));return E.length?E.map(fila).join(''):vacia(u)}).join(''):'<div class="ini-empty">No hay unidades activas en Configuración → Listas.</div>'}
+    ${I.length?`<details class="guaDet443"><summary>Sin actividad reciente · ${I.length} (no cuentan como de guardia)</summary>${I.map(gris).join('')}<div style="color:#6c7f7c;font-size:12px;margin-top:6px">Pasan acá al entrar el relevo, al marcar franco o a las ${HH} h sin uso. A los 7 días ya no aparecen.</div></details>`:''}</div>`};
+/* ventana «Asignar» / «Editar» */
+async function guaEditar(uni,b){let D=null;const ok=await btnTrabajo(b,async()=>{D=await gs('guardiaDatos',TK)});if(!ok||!D){toast442('No se pudieron cargar las personas. Revise la conexión.','e');return}
+  const n=x=>String(x||'').trim().toUpperCase(),e=D.equipos.find(x=>n(x.unidad)===n(uni))||null,c=e&&e.cho||{};
+  const op=(L,v,vac,t)=>`<option value="">${vac}</option>`+L.map(x=>`<option value="${esc(x.id)}"${x.id===v?' selected':''}>${esc(x[t||'nom'])}</option>`).join('');
+  const f=(id,l,h)=>`<div class="f"><label for="${id}">${l}</label><select id="${id}">${h}</select></div>`;
+  const o=dlg(`<h2 style="margin:0 0 10px">${e?'Editar':'Asignar'} guardia · ${esc(uni)}</h2>${f('gaLug','Lugar',D.lugares.map(x=>`<option${x===(e?e.lugar:'US móvil')?' selected':''}>${esc(x)}</option>`).join(''))}${f('gaMed','Médico',op(D.meds,e&&e.medId,'Elegir…'))}${f('gaEnf','Enfermero',op(D.enfs,e&&e.enfId,'Elegir…'))}${f('gaCho','Chofer (opcional)',op(D.chos,c.id,'Sin chofer'))}${f('gaVeh','Vehículo (opcional)',op(D.vehiculos,c.vehId,'Sin vehículo','t'))}<div id="gaAv"></div><div id="gaMsg"></div><div class="acts442"><button class="btn" type="button" data-dlgx>Cancelar</button><button class="btn p" type="button" id="bGaOk">Guardar</button></div>`,480);
+  const v=k=>o.querySelector('#'+k).value,avisos=()=>{const A=[],otra=x=>n(x.unidad)!==n(uni);if(!v('gaCho'))o.querySelector('#gaVeh').value='';o.querySelector('#gaVeh').disabled=!v('gaCho');
+    [['gaMed','medId','medNom'],['gaEnf','enfId','enfNom']].forEach(([k,i,m])=>{const x=v(k)&&D.equipos.find(y=>y[i]===v(k)&&otra(y));if(x)A.push(`${esc(x[m])} figura de guardia en <b>${esc(x.unidad)}</b>. Si guarda, ${esc(x.unidad)} queda sin equipo.`)});
+    const ch=v('gaCho')&&D.equipos.find(y=>y.cho&&y.cho.id===v('gaCho')&&otra(y));if(ch)A.push(`${esc(ch.cho.nom)} figura como chofer en <b>${esc(ch.unidad)}</b>. Si guarda, ${esc(ch.unidad)} queda sin chofer.`);
+    const ve=v('gaVeh')&&D.equipos.find(y=>y.cho&&y.cho.vehId===v('gaVeh')&&y.cho.id!==v('gaCho')&&otra(y));if(ve)A.push(`Ese vehículo lo tiene ${esc(ve.cho.nom)} en <b>${esc(ve.unidad)}</b>. Si guarda, pasa a esta unidad.`);
+    o.querySelector('#gaAv').innerHTML=[...new Set(A)].map(t=>`<div class="msg w" style="display:block;margin-top:8px">${t}</div>`).join('')};
+  ['gaMed','gaEnf','gaCho','gaVeh'].forEach(k=>o.querySelector('#'+k).onchange=avisos);avisos();
+  o.querySelector('#bGaOk').onclick=async ev=>{if(!v('gaMed')||!v('gaEnf')){flash('gaMsg','e',v('gaMed')?'Elija el enfermero.':'Elija el médico.');return}
+    const ok=await btnTrabajo(ev.currentTarget,async()=>{PANEL=await gs('guardiaAsignar',TK,{unidad:uni,lugar:v('gaLug'),medId:v('gaMed'),enfId:v('gaEnf'),choId:v('gaCho'),vehId:v('gaVeh')});panelT=Date.now()},'gaMsg');
+    if(ok){toast442('Guardia de '+uni+' guardada');setTimeout(()=>{dlgCerrar();renderInicio()},600)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-guae]');if(b)guaEditar(b.dataset.guae,b)});
+{const _b=guaBan;guaBan=function(g){const h=_b(g);return g&&!g.activa&&/^el relevo/.test(g.por||'')?h.replace('Está de franco.','Entró '+esc(g.por)+'. Quedó de franco.'):h}}
+
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
 </script>
@@ -6149,6 +6177,10 @@ body.ent442 #verAviso,body.prac442 #verAviso{top:calc(42px + env(safe-area-inset
 .rg452 .xcs{padding:12px}@media(min-width:1500px){.rg452:not([data-rg=medica]) .xAct{grid-template-columns:repeat(3,minmax(70px,auto))}}
 .rg452 .xTab .xMo{min-width:140px;overflow-wrap:anywhere}
 @media(max-width:600px){.rgH452 .btn{margin-left:0;width:100%}.rg452 .xcs{padding:10px}}
+/* 4.53: equipos de guardia, todas las unidades */
+.gu453{padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}.gu453:last-of-type{border-bottom:0}.gu453 small{color:var(--mute)}
+.guT453{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}.guT453 .btn{margin-left:auto}.gu453 .btn{min-height:38px;padding:6px 14px;font-size:14px}
+.guB453{display:flex;gap:8px;margin-top:8px}.gu453 .btn.quita{color:#a3102b;border-color:#dba3ad}
 
 </style>
 <style id="disenoC">
