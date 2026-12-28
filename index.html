@@ -924,6 +924,7 @@ main{padding:22px 0 60px}
       <label class="plaO"><input type="radio" name="plat" value="med"><span><b>Atención médica</b> · <small id="plaN_med"></small><br><small>Registro de atenciones del día (el mismo PDF de siempre).</small></span></label>
       <label class="plaO"><input type="radio" name="plat" value="trab"><span><b>EMP · Trabajos</b> · <small id="plaN_trab"></small><br><small>Altura, espacios confinados, maquinaria pesada, tareas críticas → «Registro de atenciones para controles preventivos».</small></span></label>
       <label class="plaO"><input type="radio" name="plat" value="sust"><span><b>EMP · Sustancias y alcohol</b> · <small id="plaN_sust"></small><br><small>Drogas en saliva y/o alcohol en aire expirado → «Control preventivo de alcohol / sustancias psicoactivas». Si ese día solo hubo alcohol: «Control preventivo de alcohol en aire expirado».</small></span></label>
+      <label class="plaO hide"><input type="radio" name="plat" value="gym"><span><b>Autorización uso gimnasio</b> · <small id="plaN_gym"></small><br><small>Lista del día: nombre, DNI, edad, empresa, puesto, resultado, vencimiento y código.</small></span></label>
     </div>
     <div id="plaSer" class="card hide" style="margin-top:10px;padding:12px"><b>Datos que se escriben (salen tal cual en la planilla)</b>
       <div class="row" style="margin-top:8px"><div><label for="plaAlc">Alcoholtest serie N°</label><input id="plaAlc" placeholder="Ej.: ARMN-0534"></div><div><label for="plaSot">Sotoxa serie N°</label><input id="plaSot" placeholder="Ej.: 10009113"></div></div>
@@ -1170,7 +1171,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.51</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.52</p>
   </div></div>
 </div>
 <style>
@@ -1437,7 +1438,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.51';
+const VER_CLI='4.52';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -4383,16 +4384,18 @@ const plaTrabajo=a=>{const L=exList(a.ex);return L.some(PLA_TRAB)||L.some(t=>!EX
 const plaSust=a=>exList(a.ex).some(t=>hasDrog(t)||hasAlc(t));
 let PLA={buf:null,name:'',tit:'',L:[],tipo:'',dia:'',uni:''};
 const empK=e=>String(e||'').trim().toUpperCase();
-function plaLista(tipo,dia,uni,emp){return [...S.at.values()].filter(a=>a.fecha===dia&&(!uni||a.unidad===uni)&&(!emp||empK(a.empresa)===emp)&&estado(a)!=='espera'&&(tipo==='med'?regOf(a)==='medica'&&estado(a)==='finalizada':regOf(a)==='emp'&&(tipo==='trab'?plaTrabajo(a):plaSust(a)))).sort((x,y)=>(x.hora||'').localeCompare(y.hora||''))}
+function plaLista(tipo,dia,uni,emp){return [...S.at.values()].filter(a=>a.fecha===dia&&(!uni||a.unidad===uni)&&(!emp||empK(a.empresa)===emp)&&estado(a)!=='espera'&&(tipo==='gym'?regOf(a)==='gym'&&estado(a)==='finalizada':tipo==='med'?regOf(a)==='medica'&&estado(a)==='finalizada':regOf(a)==='emp'&&(tipo==='trab'?plaTrabajo(a):plaSust(a)))).sort((x,y)=>(x.hora||'').localeCompare(y.hora||''))}
 function plaEmpOpts(){const dia=$('plaDia').value||hoy(),uni=$('plaUni').value,sel=$('plaEmp').value;
-  const E=[...new Set([...S.at.values()].filter(a=>a.fecha===dia&&(!uni||a.unidad===uni)&&estado(a)!=='espera'&&(regOf(a)==='emp'||regOf(a)==='medica')).map(a=>empK(a.empresa)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const E=[...new Set([...S.at.values()].filter(a=>a.fecha===dia&&(!uni||a.unidad===uni)&&estado(a)!=='espera'&&(PLAM==='gym'?regOf(a)==='gym':PLAM==='emp'?regOf(a)==='emp':regOf(a)==='emp'||regOf(a)==='medica')).map(a=>empK(a.empresa)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   $('plaEmp').innerHTML=`<option value="">Todas</option>`+E.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join('');$('plaEmp').value=E.includes(sel)?sel:''}
+/* 4.52: desde un grupo del Registro diario se muestran solo sus planillas ('' = botón «Generar PDF» de siempre) */
+let PLAM='';const plaVe=k=>PLAM==='emp'?(k==='trab'||k==='sust'):PLAM==='gym'?k==='gym':k!=='gym';
 function plaCuentas(){plaEmpOpts();const dia=$('plaDia').value||hoy(),uni=$('plaUni').value,emp=$('plaEmp').value;
-  [['med','Atención médica'],['trab','EMP · Trabajos'],['sust','EMP · Sustancias y alcohol']].forEach(([k])=>{const n=plaLista(k,dia,uni,emp).length,r=document.querySelector(`input[name=plat][value=${k}]`);r.disabled=!n;$('plaN_'+k).textContent=n?`${n} ${n===1?'persona':'personas'}`:'sin registros ese día';if(!n&&r.checked)r.checked=false});
+  ['med','trab','sust','gym'].forEach(k=>{const ve=plaVe(k),n=ve?plaLista(k,dia,uni,emp).length:0,r=document.querySelector(`input[name=plat][value=${k}]`);r.closest('.plaO').classList.toggle('hide',!ve);r.disabled=!n;$('plaN_'+k).textContent=n?`${n} ${n===1?'persona':'personas'}`:'sin registros ese día';if(!n&&r.checked)r.checked=false});
   if(!radio('plat')){const r=[...document.querySelectorAll('input[name=plat]')].find(z=>!z.disabled);if(r)r.checked=true}
   $('plaSer').classList.toggle('hide',radio('plat')!=='sust');
   const L=radio('plat')==='sust'?plaLista('sust',dia,uni,emp):[];$('plaSot').closest('div').classList.toggle('hide',!L.some(a=>exList(a.ex).some(hasDrog)))}
-function plaAbrir(){$('plaDia').value=$('xDesde').value||hoy();$('plaEmp').innerHTML='<option value="">Todas</option>';$('plaUni').innerHTML=opts(UNIDADES,'Todas');$('plaUni').value=$('xUni').value||'';
+function plaAbrir(){$('plaTit').textContent=PLAM?'PDF para enviar':'Generar PDF';$('plaDia').value=$('xDesde').value||hoy();$('plaEmp').innerHTML='<option value="">Todas</option>';$('plaUni').innerHTML=opts(UNIDADES,'Todas');$('plaUni').value=$('xUni').value||'';
   document.querySelectorAll('input[name=plat]').forEach(r=>r.checked=false);$('plaMsg').innerHTML='';plaPaso(1);plaCuentas();$('ovPla').classList.remove('hide')}
 function plaPaso(n){$('plaP1').classList.toggle('hide',n!==1);$('plaP2').classList.toggle('hide',n!==2);$('plaP3').classList.toggle('hide',n!==3)}
 const alojTxt=a=>[a.alojLugar||a.modulo||'',(!a.alojLugar&&!a.modulo)?a.aloj:''].filter(Boolean).join(' ')||a.aloj||'';
@@ -4408,11 +4411,12 @@ function plaFirmas(d,L,y,M){const med=[],enf=[],seen={};
 function plaPdf(tipo,dia,uni,ser,emp){const L=plaLista(tipo,dia,uni,emp);if(!L.length)throw new Error('No hay registros para ese día.');
   const d=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true}),M=10,PW=297,PH=210,W=PW-2*M;
   const alcOnly=tipo==='sust'&&!L.some(a=>exList(a.ex).some(hasDrog));
-  const tit=tipo==='med'?'REGISTRO DE ATENCIONES':tipo==='trab'?'REGISTRO DE ATENCIONES PARA CONTROLES PREVENTIVOS':alcOnly?'CONTROL PREVENTIVO DE ALCOHOL EN AIRE EXPIRADO':'CONTROL PREVENTIVO DE ALCOHOL / SUSTANCIAS PSICOACTIVAS';
+  const tit=tipo==='gym'?'AUTORIZACIONES USO DE GIMNASIO':tipo==='med'?'REGISTRO DE ATENCIONES':tipo==='trab'?'REGISTRO DE ATENCIONES PARA CONTROLES PREVENTIVOS':alcOnly?'CONTROL PREVENTIVO DE ALCOHOL EN AIRE EXPIRADO':'CONTROL PREVENTIVO DE ALCOHOL / SUSTANCIAS PSICOACTIVAS';
   const tiposDia=[...new Set(L.flatMap(a=>exList(a.ex)).filter(PLA_TRAB))].join(', ');
   const sub=[uni?'Unidad: '+uni:'Todas las unidades',emp?'Empresa: '+emp:'',tipo==='trab'&&tiposDia?'Tipo: '+tiposDia:'','Día: '+fmtF(dia),ser&&ser.nota?ser.nota:''].filter(Boolean).join('   ·   ');
   let cols,rowOf;
-  if(tipo==='med'){cols=[['Día',16],['Nombre y Apellido',42],['Empresa',32],['Diagnóstico Presuntivo',48],['Tratamiento e Insumos',100],['Nombre y apellido del Médico',39]];rowOf=a=>[diaCorto(a.fecha),a.nom,a.empresa||'',dxPlan(a),tratPlan(a),a.mnom||a.enom||''].map((v,i)=>i?String(v).toUpperCase():v)}
+  if(tipo==='gym'){cols=[['N°',9],['FECHA',18],['HORA',13],['NOMBRE Y APELLIDO',52],['DNI/PASS',23],['EDAD',12],['EMPRESA',42],['PUESTO',36],['RESULTADO',24],['VENCE',22],['CÓDIGO',26]];rowOf=(a,i)=>[String(i+1),plaF(a.fecha),a.hora,a.nom,a.dni,a.edad!=null?String(a.edad):'',a.empresa,a.funcion,(a.gym||{}).apto,(a.gym||{}).vence?fmtF(a.gym.vence):'',(a.gym||{}).codigo].map(v=>String(v||'').toUpperCase())}
+  else if(tipo==='med'){cols=[['Día',16],['Nombre y Apellido',42],['Empresa',32],['Diagnóstico Presuntivo',48],['Tratamiento e Insumos',100],['Nombre y apellido del Médico',39]];rowOf=a=>[diaCorto(a.fecha),a.nom,a.empresa||'',dxPlan(a),tratPlan(a),a.mnom||a.enom||''].map((v,i)=>i?String(v).toUpperCase():v)}
   else if(tipo==='trab'){cols=[['FECHA',14],['HORA',11],['NOMBRE Y APELLIDO',38],['DNI',18],['EDAD',10],['FECHA NAC',18],['PUESTO',22],['EMPRESA',24],['ALOJAMIENTO',24],['T/A',14],['SAT',10],['FC',10],['TEMP',11],['OBSERVACIONES',53]];
     rowOf=a=>{const s=a.sv||{},x=a.ex||{};return [plaF(a.fecha),a.hora||'',a.nom,a.dni,a.edad!=null?String(a.edad):'',fNac(a.fnac),a.funcion||'',a.empresa||'',alojTxt(a),s.ta||'',s.sat||'',s.fc||'',s.temp||'',[x.cond,x.preex,a.obs].filter(Boolean).join(' – ')].map(v=>String(v||'').toUpperCase())}}
   else{cols=alcOnly?[['N°',9],['FECHA',17],['NOMBRE Y APELLIDO',50],['DNI/PASS',22],['FECHA NAC.',20],['ALOJAMIENTO',35],['EMPRESA',35],['PUESTO',33],['RESULT. DE ALCOHOL',56]]:[['N°',9],['FECHA',17],['NOMBRE Y APELLIDO',46],['DNI/PASS',21],['FECHA NAC.',19],['ALOJAMIENTO',31],['EMPRESA',31],['PUESTO',29],['RESULT. DE ALCOHOL',28],['RESULT. DROGAS',46]];
@@ -4437,11 +4441,12 @@ function plaPdf(tipo,dia,uni,ser,emp){const L=plaLista(tipo,dia,uni,emp);if(!L.l
     let x=M;d.setDrawColor(0);d.setLineWidth(0.2);cols.forEach((c,j)=>{d.rect(x,y,c[1],h);const pos=/^POSITIVO|^NO APTO/.test(vals[j]||'');d.setTextColor(pos?176:16,pos?18:40,pos?47:43);if(pos)d.setFont('helvetica','bold');d.text(cells[j],x+0.9,y+3.5);d.setFont('helvetica','normal');x+=c[1]});y+=h});
   if(tipo!=='med'){if(y+60>PH-12){d.addPage();header()}plaFirmas(d,L,y+6,M)}
   const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(120);d.text(`SiGUS DATUM · Generado el ${fmtF(hoy())} ${ahora()}${ME?' por '+ME.nom:''}`,M,PH-6);d.text(`Página ${i} de ${n}`,PW-M,PH-6,{align:'right'})}
-  const tt=tipo==='med'?'Registro de atenciones':tipo==='trab'?'Registro de atenciones para controles preventivos':alcOnly?'Control preventivo de alcohol en aire expirado':'Control preventivo de alcohol / sustancias psicoactivas';
+  const tt=tipo==='gym'?'Autorizaciones uso de gimnasio':tipo==='med'?'Registro de atenciones':tipo==='trab'?'Registro de atenciones para controles preventivos':alcOnly?'Control preventivo de alcohol en aire expirado':'Control preventivo de alcohol / sustancias psicoactivas';
   return {buf:d.output('arraybuffer'),L,tit:tt,alcOnly,name:`${slug(tt).toUpperCase()}_${dia}${uni?'_'+slug(uni):''}${emp?'_'+slug(emp):''}.pdf`}}
 function plaMailTexto(){const {L,tit,tipo,dia,uni,emp}=PLA,n=L.length;
   const meds=[...new Set(L.map(a=>a.mnom).filter(Boolean))].join(', '),enfs=[...new Set(L.map(a=>a.insEnf||a.enom).filter(Boolean))].join(', ');
   let res='';if(tipo==='med')res=`${n} ${n===1?'atención médica':'atenciones médicas'}.`;
+  else if(tipo==='gym'){const na=L.filter(a=>/no apto/i.test(a.gym?.apto||'')).length;res=`${n} ${n===1?'autorización':'autorizaciones'} de uso de gimnasio: ${n-na} ${n-na===1?'apta':'aptas'}, ${na} no ${na===1?'apta':'aptas'}.`}
   else{const na=L.filter(a=>/no apto/i.test(a.ex?.cond||'')).length,pos=L.filter(a=>a.ex?.drog==='Positivo').length,pa=L.filter(a=>/^[1-9]|[,.]0*[1-9]/.test(String(a.ex?.alc||'').replace(/^0[,.]00.*/,''))&&!/^0[,.]00/.test(a.ex?.alc||'')&&a.ex?.alc&&!/no se/i.test(a.ex.alc)).length;
     res=`${n} ${n===1?'persona evaluada':'personas evaluadas'}: ${n-na} ${n-na===1?'apta':'aptas'}, ${na} no ${na===1?'apta':'aptas'}.`+(tipo==='sust'?` Drogas positivas: ${pos}. Alcohol positivo: ${pa}.`:'')}
   const subj=`${tit} · ${uni||'Todas las unidades'}${emp?' · '+emp:''} · ${fmtF(dia)} · ${n} ${tipo==='med'?(n===1?'atención':'atenciones'):(n===1?'persona':'personas')}`;
@@ -4453,7 +4458,7 @@ $('bPlaGen').onclick=async()=>{const tipo=radio('plat');if(!tipo){flash('plaMsg'
     try{await pdfRenderEn(r.buf,$('plaPrev'),()=>PLA.buf===r.buf)}catch(e){$('plaPrev').innerHTML=`<iframe src="${URL.createObjectURL(new Blob([r.buf],{type:'application/pdf'}))}" title="Vista del PDF" style="width:100%;height:60vh;border:0;background:#fff"></iframe>`}}
   catch(e){flash('plaMsg','e',e.message||'No se pudo generar el PDF.')}};
 $('bPlaBaja').onclick=()=>{if(PLA.buf){bajar(PLA.name,new Blob([PLA.buf],{type:'application/pdf'}));flash('plaMsg2','s','PDF descargado. Revise la carpeta Descargas.')}};
-$('bPlaMail').onclick=()=>{const t=plaMailTexto();$('plaTo').value='';$('plaCc').value='';const hay=grpSelect('plaGrp','registro','plaTo','plaCc');$('plaSub').value=t.subj;$('plaBody').value=t.body;$('plaMsg3').innerHTML='';$('plaCupo').innerHTML='';cupoPedir();plaUltPintar();plaPaso(3);if(!hay)setTimeout(()=>$('plaTo').focus(),50)};
+$('bPlaMail').onclick=()=>{const t=plaMailTexto();$('plaTo').value='';$('plaCc').value='';const hay=grpSelect('plaGrp',PLA.tipo==='gym'&&GRUPOS.some(x=>x.uso==='emp')?'emp':'registro','plaTo','plaCc');$('plaSub').value=t.subj;$('plaBody').value=t.body;$('plaMsg3').innerHTML='';$('plaCupo').innerHTML='';cupoPedir();plaUltPintar();plaPaso(3);if(!hay)setTimeout(()=>$('plaTo').focus(),50)};
 /* 4.41: últimos mails usados en planillas (en este equipo) */
 function plaUlt(){try{return JSON.parse(localStorage.getItem('datum-plaUlt')||'[]')}catch(e){return []}}
 function plaUltPintar(){const L=plaUlt();$('plaUlt').innerHTML=L.length?'Últimos usados: '+L.map(m=>`<a href="#" data-plault="${esc(m)}" style="color:var(--pri);font-weight:700">${esc(m)}</a>`).join(' · '):''}
@@ -4461,9 +4466,9 @@ $('plaUlt').addEventListener('click',e=>{const a=e.target.closest('[data-plault]
 $('bPlaEnv').onclick=async()=>{const to=$('plaTo').value.trim(),cc=$('plaCc').value.trim();if(!/^\S+@\S+\.\S+/.test(to)){flash('plaMsg3','e','Escriba el mail de destino.');return}
   const b=$('bPlaEnv');b.disabled=true;b.textContent='Enviando…';
   try{let s='';const u=new Uint8Array(PLA.buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
-    const r=await gs('enviarPlanilla',TK,{to,cc,subject:$('plaSub').value,body:$('plaBody').value,b64:btoa(s),filename:PLA.name});try{const L=plaUlt();(to+','+cc).split(/[,;\s]+/).filter(x=>/^\S+@\S+\.\S+$/.test(x)).reverse().forEach(m=>{const i=L.indexOf(m);if(i>=0)L.splice(i,1);L.unshift(m)});localStorage.setItem('datum-plaUlt',JSON.stringify(L.slice(0,6)))}catch(x){}plaUltPintar();cupoVer(r&&r.quedan);flash('plaMsg3','s','Enviado a '+to+(cc?' (CC '+cc+')':'')+'.')}
+    const r=await gs('enviarPlanilla',TK,{to,cc,subject:$('plaSub').value,body:$('plaBody').value,b64:btoa(s),filename:PLA.name,tipo:PLA.tipo,marcar:plaMarcar()});plaMarcado(r,to,cc);try{const L=plaUlt();(to+','+cc).split(/[,;\s]+/).filter(x=>/^\S+@\S+\.\S+$/.test(x)).reverse().forEach(m=>{const i=L.indexOf(m);if(i>=0)L.splice(i,1);L.unshift(m)});localStorage.setItem('datum-plaUlt',JSON.stringify(L.slice(0,6)))}catch(x){}plaUltPintar();cupoVer(r&&r.quedan);flash('plaMsg3','s','Enviado a '+to+(cc?' (CC '+cc+')':'')+'.')}
   catch(e){flash('plaMsg3','e',e.message||'No se pudo enviar. Revise la conexión.')}finally{b.disabled=false;b.textContent='Enviar'}};
-$('bGenPdf').onclick=plaAbrir;
+$('bGenPdf').onclick=()=>{PLAM='';plaAbrir()};
 ['plaDia','plaUni','plaEmp'].forEach(k=>$(k).addEventListener('change',plaCuentas));document.querySelectorAll('input[name=plat]').forEach(r=>r.addEventListener('change',plaCuentas));
 ['bPlaClose','bPlaCancel'].forEach(k=>$(k).onclick=()=>$('ovPla').classList.add('hide'));$('bPlaVolver').onclick=()=>plaPaso(1);$('bPlaVolver2').onclick=()=>plaPaso(2);
 /* ===== 4.36: los equipos trabajan con los últimos días; lo anterior se busca en el servidor ===== */
@@ -5850,6 +5855,33 @@ function entAdm(){const e=$('lFija');if(!e)return;if($('lSel').value!=='Unidades
 /* apenas firma, la caja pasa a «Entregada» sin esperar la actualización */
 {const _g=gs;gs=function(fn,...a){const p=_g(fn,...a);if(fn!=='firmarEntrega'||PRAC.on||!S.stock)return p;const k=S.stock.key;return p.then(r=>{if(r&&r.nro){[S.stock,STB,STVC].forEach(x=>{const e=x&&x.ent&&x.ent.keys.find(z=>z.k===k);if(e){e.nro=r.nro;e.f=r.f}});try{renderStock()}catch(x){}}return r})}}
 
+/* ===== 4.52: Registro diario en grupos (atención médica, EMP y autorización uso gimnasio) ===== */
+const GR452=[['medica','Atención médica'],['emp','EMP'],['gym','Autorización uso gimnasio']];
+const plaVan=a=>regOf(a)==='gym'?['gym']:[plaTrabajo(a)&&'trab',plaSust(a)&&'sust'].filter(Boolean);
+function plaMarcar(){return PLA.tipo==='med'?[]:PLA.L.map(a=>({id:a.id,van:plaVan(a)}))}
+function plaMarcado(r,to,cc){let M=(r&&r.marcados)||[];
+  if(r&&r.practica&&PLA.tipo!=='med')M=PLA.L.filter(a=>estado(a)==='finalizada').map(a=>{const P={...(a.envP||{}),[PLA.tipo]:hoy()+' '+ahora()};return {id:a.id,envP:P,envio:plaVan(a).every(k=>P[k])?{f:hoy(),h:ahora(),a:[to,cc].filter(Boolean).join(', '),por:ME.nom,via:'Lista por mail'}:a.envio}});
+  if(!M.length)return;M.forEach(m=>{const a=S.at.get(m.id);if(a)S.at.set(m.id,{...a,envP:m.envP,...(m.envio?{envio:m.envio}:{})})});renderAll()}
+/* estado corto del envío en EMP y gimnasio */
+function envLista(a){const e=a.envio;if(e)return `<span class="pill Leve" title="Enviado a ${esc(e.a||'')}${e.por?' por '+esc(e.por):''}">Enviado</span><br><small style="color:var(--mute)">${fmtF(e.f).slice(0,5)} ${esc(e.h||'')} · ${/^Lista/.test(e.via||'')?'en la lista':'PDF individual'}</small>`;
+  if(a.envP){const f=plaVan(a).filter(k=>!a.envP[k]);if(f.length)return `<span class="pill Moderado">Enviado en parte</span><br><small style="color:var(--mute)">Falta la planilla de ${f.map(k=>k==='trab'?'trabajos':'sustancias y alcohol').join(' y ')}</small>`}
+  return envCelda(a)}
+{const _r=renderTotal;renderTotal=function(){if(!ME||ME.rol==='adm')return _r.apply(this,arguments);
+  regVista();const box=$('xTable'),F=filtrar,T=F('x'),out=[];
+  try{GR452.forEach(([k,t])=>{const G=T.filter(a=>regOf(a)===k);if(!G.length)return;filtrar=()=>G;_r();out.push([k,t,G,box.innerHTML])})}finally{filtrar=F}
+  if(!out.length){filtrar=()=>[];try{_r()}finally{filtrar=F}return}
+  box.innerHTML=out.map(([k,t,G,h])=>{const n=G.filter(a=>estado(a)==='finalizada'&&!a.envio).length,m=k==='medica';
+    return `<section class="rg452" data-rg="${k}"><div class="rgH452"><h3>${t}</h3><span class="rgN452">${G.length}</span>${n?`<small>${n} sin enviar</small>`:''}${m?'':`<button class="btn p" type="button" data-rgpdf="${k}"${G.some(a=>estado(a)==='finalizada')?'':' disabled title="Todavía no hay registros finalizados"'}>Generar PDF para enviar</button>`}</div>${h}</section>`}).join('');
+  box.querySelectorAll('.rg452:not([data-rg=medica])').forEach(g=>{g.querySelectorAll('[data-mail]').forEach(b=>b.remove());
+    g.querySelectorAll('.xEnvC,.xcE').forEach(c=>{const b=(c.closest('.xc')||c.closest('tr')).querySelector('[data-v]'),a=b&&S.at.get(b.dataset.v);if(a&&estado(a)==='finalizada')c.innerHTML=envLista(a)})});
+  try{typeof apilar==='function'&&apilar()}catch(e){}}}
+['xDesde','xHasta','xUni','xReg','xEnvF','xLug'].forEach(k=>{const e=$(k);if(e)e.onchange=()=>renderTotal()});$('xQ').oninput=()=>renderTotal();
+/* «Generar PDF para enviar»: EMP pide los números de serie si hay alcohol o drogas; gimnasio abre la lista directamente */
+async function rgPdf(k){const L=filtrar('x').filter(a=>regOf(a)===k&&estado(a)!=='espera'),D=[...new Set(L.map(a=>a.fecha))].sort().reverse();
+  PLAM=k;plaAbrir();$('plaDia').value=D.includes(hoy())?hoy():D[0]||hoy();document.querySelectorAll('input[name=plat]').forEach(r=>r.checked=false);plaCuentas();
+  const ops=[...document.querySelectorAll('input[name=plat]')].filter(r=>!r.disabled);if(D.length===1&&ops.length===1&&ops[0].value!=='sust')await $('bPlaGen').onclick()}
+$('xTable').addEventListener('click',e=>{const b=e.target.closest('[data-rgpdf]');if(b&&!b.disabled)rgPdf(b.dataset.rgpdf)});
+
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
 </script>
@@ -6111,6 +6143,12 @@ body.hjAb{overflow:hidden}.hjE{display:flex;justify-content:space-between;gap:12
 .w .t{flex-wrap:wrap}.w .t>b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.w .t>.enatB{margin-left:0}.w .t>.min{margin-left:auto}
 /* 4.50: el aviso de versión nueva va debajo de las franjas */
 body.ent442 #verAviso,body.prac442 #verAviso{top:calc(42px + env(safe-area-inset-top))!important}body.ent442.prac442 #verAviso{top:calc(72px + env(safe-area-inset-top))!important}
+/* 4.52: grupos del Registro diario */
+.rg452{border:1px solid var(--line,#d3e0de);border-radius:14px;margin-bottom:16px;overflow:hidden}.rg452:last-child{margin-bottom:0}
+.rgH452{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:12px 16px;background:var(--soft,rgba(0,137,123,.08));border-bottom:1px solid var(--line,#d3e0de)}.rgH452 h3{margin:0;font-size:17px}.rgH452 small{color:var(--mute);font-size:13px}.rgN452{background:var(--pri);color:#fff;border-radius:999px;font-size:13px;font-weight:700;padding:2px 9px}.rgH452 .btn{margin-left:auto}
+.rg452 .xcs{padding:12px}@media(min-width:1500px){.rg452:not([data-rg=medica]) .xAct{grid-template-columns:repeat(3,minmax(70px,auto))}}
+.rg452 .xTab .xMo{min-width:140px;overflow-wrap:anywhere}
+@media(max-width:600px){.rgH452 .btn{margin-left:0;width:100%}.rg452 .xcs{padding:10px}}
 
 </style>
 <style id="disenoC">
