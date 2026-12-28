@@ -1170,7 +1170,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.42</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.43</p>
   </div></div>
 </div>
 <style>
@@ -3472,7 +3472,7 @@ function alcUlt(w){const k=credN(w.cred);return ALC.L.find(a=>!a.anulado&&((k&&c
 /* 4.24: testeo por DNI escaneado (para quien no tiene la credencial registrada) */
 async function alcPorDni(dn){if(CRED.v<0)await credSync(undefined,true);const r=CRED.bd.get(dn.dni);
   if(r){$('alcMsg').innerHTML='';const w=credW(r);w.ult=alcUlt(w);alcSel(w);return}
-  flash('alcMsg','s','Buscando…');let pad=null,L=[];try{const x=await gs('alcBuscar',TK,dn.dni);L=(x.L||[]).filter(w=>String(w.dni||'').replace(/\D/g,'')===dn.dni);pad=x.pad}catch(e){}
+  flash('alcMsg','s','Buscando DNI…');let pad=null,L=[];try{const x=await gs('alcBuscar',TK,dn.dni);L=(x.L||[]).filter(w=>String(w.dni||'').replace(/\D/g,'')===dn.dni);pad=x.pad}catch(e){}
   $('alcMsg').innerHTML='';if(L.length){alcSel({...L[0]});return}
   alcSel({cred:'',dni:dn.dni,nom:dn.nom,empresa:pad&&pad.empresa||'',sector:'',nuevo:true,porDni:true,deDni:true})}
 async function alcBuscar(q){q=String(q??$('alcQ').value).trim();if(!q){$('alcQ').focus();return}
@@ -3480,7 +3480,7 @@ async function alcBuscar(q){q=String(q??$('alcQ').value).trim();if(!q){$('alcQ')
   {const dig=q.replace(/[\s.]/g,''),L=/^\d+$/.test(dig)?[CRED.bc.get(credN(dig))||CRED.bd.get(dig)].filter(Boolean):(()=>{const n=nk(q);return CRED.rows.filter(r=>nk(r[2]+' '+r[3]).includes(n)).slice(0,15)})();
     if(L.length===1){$('alcMsg').innerHTML='';const w=credW(L[0]);w.ult=alcUlt(w);alcSel(w);return}
     if(L.length>1){$('alcMsg').innerHTML='';ALC._opts=L.map(credW);$('alcWk').innerHTML=`<div class="hint" style="margin:8px 0">Se encontraron ${L.length}. Elija:</div>`+ALC._opts.map((w,i)=>`<button class="btn alopt" type="button" data-alw="${i}"><b>${esc(w.nom)}</b> · cred. ${esc(w.cred)} · ${esc(w.empresa||'')}</button>`).join('');return}}
-  flash('alcMsg','s','Buscando…');try{const r=await gs('alcBuscar',TK,q);$('alcMsg').innerHTML='';
+  flash('alcMsg','s',/^\d{9,}$/.test(q.replace(/[\s.]/g,''))?'Buscando credencial…':/^\d{6,8}$/.test(q.replace(/[\s.]/g,''))?'Buscando DNI…':'Buscando…');try{const r=await gs('alcBuscar',TK,q);$('alcMsg').innerHTML='';
     if(r.L.length===1)alcSel({...r.L[0]});
     else if(r.L.length>1){$('alcWk').innerHTML=`<div class="hint" style="margin:8px 0">Se encontraron ${r.L.length}. Elija:</div>`+r.L.map((w,i)=>`<button class="btn alopt" type="button" data-alw="${i}"><b>${esc(w.nom)}</b> · cred. ${esc(w.cred)} · ${esc(w.empresa||'')}</button>`).join('');ALC._opts=r.L}
     else alcSel({cred:r.credBuscada&&!r.pad?r.credBuscada:'',dni:r.pad?r.pad.dni:'',nom:r.pad?r.pad.nom:'',empresa:r.pad?r.pad.empresa:'',sector:'',nuevo:true,porDni:!!r.pad})}
@@ -4205,7 +4205,7 @@ function gyLlenar(p){$('gyDni').value=p.dni||'';$('gyNom').value=p.nombre||'';$(
   $('gyTal').value=p.talla||'';$('gyPes').value=p.peso||'';$('gyPa').value=p.pa||'';$('gyFc').value=p.fc||'';$('gySat').value=p.sat||'';$('gyTemp').value=p.temp||'';$('gyMed').value=p.medico||'';$('gyVence').value=p.vence||gyMas(6);$('gyMail').value=p.mail||'';
   GYM.tri={estudios:p.estudios==='Sí'?'Sí':'No',ergo:p.ergo==='Sí'?'Sí':'No',apto:p.apto==='Sí'?'Sí':'No'};GYM.acc=p.acceso==='Autorizado'?'Autorizado':'No Autorizado';$('gyCod').value=p.codigo||'Se asigna al guardar';GYM.p=p;gyToggles();gyCalc()}
 async function gyBuscar(extra){const d=$('gyDni').value.replace(/\D/g,'');if(d.length<6){flash('gyFMsg','e','Escriba un DNI válido.');return}
-  flash('gyFMsg','s','Buscando…');let p=null;try{p=await gs('gymBuscar',TK,d)}catch(e){flash('gyFMsg','e',e.message);return}
+  flash('gyFMsg','s','Buscando DNI…');let p=null;try{p=await gs('gymBuscar',TK,d)}catch(e){flash('gyFMsg','e',e.message);return}
   if(p){gyLlenar(p);flash('gyFMsg','s',`Ya registrado: ${p.codigo||'sin código'}${p.vence?' · vence '+fmtF(p.vence):''} · ${p.estado}. Actualice solo lo que cambió.`)}
   else{gyLimpiar(true);const pc=S.pac.get(d)||{},x=extra||{};$('gyNom').value=x.nom||pc.nom||'';$('gyNac').value=gyISONac(x.fnac||pc.fnac||'');$('gyTel').value=pc.tel||'';$('gyEmp').value=x.empresa||pc.empresa||'';$('gyPue').value=x.funcion||pc.funcion||'';$('gyOs').value=pc.os||'';
     $('gyCod').value='Se asigna al guardar';gyCalc();flash('gyFMsg','w',pc.nom||x.nom?'No está en la planilla del gimnasio: se completaron los datos que ya tiene SiGUS. Complete el resto.':'Persona nueva: complete los datos.')}}
@@ -5383,6 +5383,36 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-guaq]');if
     b.onclick=async()=>{const id=verId,ok=await btnTrabajo(b,async()=>{await gs('pruebaEliminarAt',TK,id)});if(ok){S.at.delete(id);try{HISTP&&HISTP.clear&&HISTP.clear()}catch(e){}setTimeout(()=>{$('ovAt').classList.add('hide');try{cerrarPv()}catch(e){}renderAll();toast442('Atención eliminada (PRUEBA)')},500)}else toast442('No se pudo eliminar.','e')}}
   b.classList.remove('hide')}catch(e){}return r}}
 
+/* ===== 4.43: «Buscando…» con animación al escribir un DNI o una credencial ===== */
+function buscHTML(t){return `<div class="busc443" role="status"><span class="spin"></span> ${esc(t)}…</div>`}
+{const _fl=flash;flash=function(id,t,m){if(t==='s'&&/^Buscando/.test(String(m||''))){const e=$(id);if(e)e.innerHTML=buscHTML(String(m).replace(/…$/,''));return}return _fl.apply(this,arguments)}}
+gymAdmBuscar=function(v){clearTimeout(gyAdmT);if(!ME||(ME.rol!=='med'&&ME.rol!=='enf')||!/^\d{7,8}$/.test(v)||!navigator.onLine)return;
+  if($('pDni').value===v)$('dniMsg').innerHTML=buscHTML('Buscando DNI');
+  gyAdmT=setTimeout(async()=>{let r=GYADM.get(v),err=false;if(r===undefined){try{r=await gs('gymAdmDatos',TK,v)}catch(e){r=null;err=true}if(!err)GYADM.set(v,r)}
+    if($('pDni').value!==v)return;if(!r){$('dniMsg').innerHTML=err?'<div class="msg w">No se pudo buscar el DNI (revise la conexión). Complete los datos.</div>':'<div class="msg w">DNI '+esc(v)+': paciente nuevo. Complete los datos.</div>';return}GYFILL={dni:v,ids:{}};const put=(id,val)=>{if(val&&!$(id).value){$(id).value=val;GYFILL.ids[id]=val;admSrc(id,'gimnasio','c');return true}return false};
+    put('pNom',r.nom);if(r.fnac&&!$('pFnac').value){$('pFnac').value=r.fnac;GYFILL.ids.pFnac=r.fnac;const f=r.fnac.split('-');if($('pFnacT')){$('pFnacT').value=`${f[2]}/${f[1]}/${f[0]}`;GYFILL.ids.pFnacT=$('pFnacT').value}updEdad();admSrc($('pFnacT')?'pFnacT':'pFnac','gimnasio','c')}
+    put('pTel',r.tel);if(put('pEmpresa',r.empresa))syncEmpSel();put('pFuncion',r.funcion);if(r.os&&!getSel('pOs','pOsO'))setSel('pOs','pOsO',r.os,OS);
+    $('dniMsg').innerHTML=`<div class="found"><b>Datos tomados de la planilla del gimnasio</b>${r.empresa?' · '+esc(r.empresa):''} · primera atención en el sistema. Revise que sean correctos.</div>`},350)}
+
+{const _bc=admBuscarCred;admBuscarCred=async function(num){const n=String(num||'').replace(/\D/g,'');if(n)$('admScMsg').innerHTML=buscHTML('Buscando credencial');return _bc.apply(this,arguments)}}
+/* gimnasio: busca solo al terminar de escribir el DNI (7 u 8 números) */
+{let T=null;$('gyDni').addEventListener('input',()=>{clearTimeout(T);const d=$('gyDni').value.replace(/\D/g,'');if(!/^\d{7,8}$/.test(d))return;T=setTimeout(()=>{if($('gyDni').value.replace(/\D/g,'')===d&&(!GYM.p||GYM.p.dni!==d))gyBuscar()},700)})}
+
+/* si se cambia el DNI, se borran los datos que había traído el gimnasio para el DNI anterior */
+let GYFILL=null;
+{const _oi=$('pDni').oninput;$('pDni').oninput=function(){try{const v=$('pDni').value.replace(/\D/g,'');if(GYFILL&&v!==GYFILL.dni){Object.entries(GYFILL.ids).forEach(([id,val])=>{const e=$(id);if(e&&e.value===val){e.value='';const lb=document.querySelector(`label[for="${id}"]`)||e.closest('div')?.querySelector('label');lb?.querySelector('.srcb')?.remove()}});
+  if(GYFILL.ids.pEmpresa)try{syncEmpSel()}catch(e){}if(GYFILL.ids.pFnac)try{updEdad()}catch(e){}GYFILL=null}}catch(e){}return _oi.apply(this,arguments)}}
+/* ===== SiGUS PRUEBA: entrar sin acordarse de claves (medico/medico, enfermero/enfermero, chofer/chofer) ===== */
+let PRDEMO=null;
+function prDemoCargar(){if(!ENT.prueba)return Promise.resolve(null);if(PRDEMO)return Promise.resolve(PRDEMO);return gs('pruebaDemo').then(d=>{PRDEMO=d||null;return PRDEMO}).catch(()=>null)}
+{let n=0;const t=setInterval(()=>{if(ENT.prueba){clearInterval(t);prDemoCargar()}else if(++n>40)clearInterval(t)},500)}
+document.addEventListener('click',e=>{const b=e.target.closest('.rolb');if(!b||!ENT.prueba)return;setTimeout(async()=>{await prDemoCargar();const d=(PRDEMO||[]).find(x=>x.rol===b.dataset.rol);let h=$('prDemoH');
+  if(!d){if(h)h.remove();return}$('lgUsr').value=d.usuario;$('lgPin').value=d.clave;
+  if(!h){$('lgPin').closest('div,label').insertAdjacentHTML('afterend','<div id="prDemoH" class="prDemo443"></div>');h=$('prDemoH')}
+  h.innerHTML=`SiGUS PRUEBA: usuario <b>${esc(d.usuario)}</b> y clave <b>${esc(d.clave)}</b> ya cargados. Toque «Ingresar».`;$('lgBtn')&&$('lgBtn').focus()},60)});
+/* al salir no queda abierta la bienvenida */
+{const _sl=showLogin;showLogin=function(){try{document.querySelectorAll('.bv442').forEach(x=>x.remove());dlgCerrar()}catch(e){}return _sl.apply(this,arguments)}}
+
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
 </script>
@@ -5573,6 +5603,11 @@ td:has(>[data-ficha]){white-space:normal!important}
 .guaGr443{opacity:.8}
 .guaCho443{margin-bottom:10px}.guaCho443 .gua443{align-items:stretch}.guaCho443 .guaT{display:flex}.guaCho443 .guaT button{flex:1}
 @media (max-width:700px){.guaWrap443{align-items:stretch;width:100%;margin-left:0}.gua443{align-items:stretch}.guaT{display:flex}.guaT button{flex:1;padding:11px}.guaWrap443 #iniFecha{text-align:left!important}}
+.busc443{display:flex;align-items:center;gap:8px;background:#eaf4f3;border:1px solid #cfe3e0;color:#0b5b54;border-radius:10px;padding:9px 12px;margin:6px 0;font-weight:600}
+.busc443 .spin{border-color:rgba(11,107,98,.25);border-top-color:#0b6b62;flex:none}
+.prDemo443{background:#e8f1fb;border:1px solid #c6dbf2;color:#174a7c;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:13.5px}
+/* títulos de los campos de la atención en negrita, para que no se pasen */
+#v-atencion label:not(:has(input)):not(.srcb){font-weight:700!important;color:#10282b}
 
 </style>
 <style id="disenoC">
