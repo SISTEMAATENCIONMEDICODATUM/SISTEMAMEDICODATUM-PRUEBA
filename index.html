@@ -1437,7 +1437,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.42';
+const VER_CLI='4.43';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -5331,6 +5331,58 @@ addEventListener('hashchange',()=>{if(location.hash==='#gimnasio')setTimeout(gym
 /* si una actualización con el servidor se cuelga (mala señal), a los 45 s se libera para que la próxima pueda andar */
 {let T0=0;const _s=sync;sync=async function(){if(!syncing)T0=Date.now();return _s.apply(this,arguments)};setInterval(()=>{if(syncing&&T0&&Date.now()-T0>45000){syncing=false;T0=0}},5000)}
 
+/* ===== 4.43: Guardia activa / Franco ===== */
+const guaDe=()=>EQ&&EQ.guardia?EQ.guardia:null;
+const guaFecha=t=>{if(!t)return'';const d=new Date(t);return d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false})};
+function guaHTML(g){const act=g.activa;return `<div class="gua443"><div class="guaL">Mi estado · ${act?'de guardia desde el '+guaFecha(g.desde):(g.franco?'de franco desde el '+guaFecha(g.franco):'sin uso en las últimas horas')}</div>
+  <div class="guaT" role="group" aria-label="Mi estado"><button type="button" class="${act?'on':''}" data-gua="1" aria-pressed="${act}">Guardia activa</button><button type="button" class="${act?'':'fr'}" data-gua="0" aria-pressed="${!act}">Franco</button></div></div>`}
+function guaBan(g){return g&&!g.activa?`<div class="guaBan443"><b>${g.franco?'Está de franco.':'Sin uso en las últimas horas.'}</b> El administrador no lo ve de guardia. Puede seguir mirando el historial y el registro. Para volver a guardia, toque «Guardia activa».</div>`:''}
+async function guaCambiar(activa,b){
+  const ir=async()=>{let g;const ok=await btnTrabajo(b,async()=>{g=await gs('guardiaEstado',TK,activa)});if(!ok){toast442('No se pudo cambiar el estado. Revise la conexión.','e');return false}
+    if(EQ)EQ.guardia=g;if(CH&&CH.d&&CH.d.eq)CH.d.eq.guardia=g;toast442(activa?'Guardia activa':'Quedó de franco. El administrador ya no lo ve de guardia.');setTimeout(()=>{try{renderTeam()}catch(e){}try{ME.rol==='cho'?choRender():renderInicio()}catch(e){}},950);return true};
+  if(activa)return ir();
+  const esp=[...S.at.values()].filter(a=>a.estado==='espera'&&(!EQ||!a.unidad||a.unidad===EQ.unidad)).length;
+  const o=dlg(`<h2 style="margin:0 0 8px">¿Pasar a franco?</h2><p style="margin:0 0 10px">Se termina la guardia de todo el equipo (médico, enfermero y chofer). El administrador deja de verlos de guardia.</p>
+    ${esp?`<div class="guaAv443">Quedan ${esp} paciente${esp>1?'s':''} en sala de espera: siguen esperando al próximo equipo.</div>`:''}
+    <div class="acts442"><button class="btn" type="button" data-dlgx>Cancelar</button><button class="btn p" type="button" id="bGuaSi">Sí, pasar a franco</button></div>`,420);
+  o.querySelector('#bGuaSi').onclick=async e=>{const ok=await ir();if(ok)setTimeout(dlgCerrar,700)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gua]');if(!b)return;const activa=b.dataset.gua==='1',g=guaDe()||(CH&&CH.d&&CH.d.eq&&CH.d.eq.guardia);if(g&&g.activa===activa)return;guaCambiar(activa,b)});
+/* Inicio del médico y del enfermero: el botón a la derecha del saludo, y el aviso gris si está de franco */
+{const _ri=renderInicio;renderInicio=function(){const r=_ri.apply(this,arguments);try{
+  const f=$('iniFecha');let w=$('guaWrap');
+  if(!w){w=document.createElement('div');w.id='guaWrap';w.className='guaWrap443';f.parentNode.insertBefore(w,f);w.appendChild(f);const x=document.createElement('div');x.id='guaBox';w.appendChild(x)}
+  const ban=$('guaBan')||(()=>{const d=document.createElement('div');d.id='guaBan';const hd=w.closest('.ini-hd');hd.parentNode.insertBefore(d,hd);return d})();
+  const g=(ME&&(ME.rol==='med'||ME.rol==='enf'))?guaDe():null;$('guaBox').innerHTML=g?guaHTML(g):'';ban.innerHTML=guaBan(g);
+}catch(e){}return r}}
+/* barra de arriba: estado al lado de la unidad */
+{const _rt=renderTeam;renderTeam=function(){const r=_rt.apply(this,arguments);try{const b=$('bLugar'),g=guaDe();document.querySelectorAll('.guaTag443').forEach(x=>x.remove());
+  if(b&&g)b.insertAdjacentHTML('afterend',`<span class="guaTag443 ${g.activa?'on':'off'}">${g.activa?'Guardia activa':'De franco'}</span>`)}catch(e){}return r}}
+/* chofer: arriba de todo en su pantalla */
+{const _ci=choIni;choIni=function(){const r=_ci.apply(this,arguments);try{const g=CH.d&&CH.d.eq&&CH.d.eq.medId&&CH.d.eq.guardia,B=$('choBody');if(B&&g){B.insertAdjacentHTML('afterbegin',`<div class="card guaCho443">${guaHTML(g)}</div>${guaBan(g)}`)}}catch(e){}return r}}
+/* de franco y quiere admitir un paciente: se ofrece volver a guardia activa */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-iv="atencion"],[data-v="atencion"]');if(!t||!ME||(ME.rol!=='med'&&ME.rol!=='enf'))return;const g=guaDe();if(!g||g.activa)return;
+  e.preventDefault();e.stopPropagation();const o=dlg(`<h2 style="margin:0 0 8px">Está de franco</h2><p style="margin:0 0 12px">Para atender pacientes, pase a «Guardia activa».</p><div class="acts442"><button class="btn" type="button" id="bGuaMirar">Solo mirar</button><button class="btn p" type="button" id="bGuaAct">Pasar a guardia activa</button></div>`,400);
+  o.querySelector('#bGuaMirar').onclick=()=>{dlgCerrar();location.hash='atencion'};
+  o.querySelector('#bGuaAct').onclick=async ev=>{const ok=await guaCambiar(true,ev.currentTarget);if(ok)setTimeout(()=>{dlgCerrar();location.hash='atencion'},700)}},true);
+/* administrador: equipos de guardia, último uso, «Quitar de guardia» y la lista gris */
+function guaHace(t){if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<60?`hace ${Math.max(1,m)} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} día${Math.round(m/1440)>1?'s':''}`}
+function guaChoTxt(e){return e.cho?`<span style="color:#8a5a00;font-weight:700">Chofer: ${esc(e.cho.nom)}</span>${e.cho.movil?' · Móvil '+esc(e.cho.movil):''}${e.cho.patente?' · '+esc(e.cho.patente):''}`:'<span style="color:#9aabad">Sin chofer asignado</span>'}
+function guaAdmCard(P){const L=P.equipos,I=P.equiposInac||[],HH=P.guardiaHoras||24;if(!L)return'<div class="card" id="guaAdm"><h3>Equipos de guardia ahora</h3><div class="ini-empty">Cargando…</div></div>';
+  const fila=e=>{const am=e.sinUsoH!=null&&e.sinUsoH>=Math.round(HH/2);return `<div class="li2"><div class="tx"><b>${esc(e.unidad)}</b> · ${esc(e.lugar)}<br>${esc(e.medNom)} + ${esc(e.enfNom)}<br>${guaChoTxt(e)}<br><small style="color:#6c7f7c">Último uso: ${guaHace(e.uso)||'—'}${e.desde?' · desde el '+guaFecha(e.desde):''}</small></div>
+    <div class="guaAc443"><span class="guaTag443 ${am?'am':'on'}">${am?'Sin uso '+guaHace(e.uso):'De guardia'}</span><button class="btn" type="button" data-guaq="${esc(e.medId)}|${esc(e.enfId)}" data-gnom="${esc(e.unidad+' · '+e.medNom+' + '+e.enfNom)}">Quitar de guardia</button></div></div>`};
+  const gris=e=>`<div class="li2 guaGr443"><div class="tx"><b>${esc(e.unidad)}</b> · ${esc(e.lugar)}<br>${esc(e.medNom)} + ${esc(e.enfNom)}<br><small style="color:#6c7f7c">${e.franco?`Pasó a franco el ${guaFecha(e.franco)}${e.por?' (lo marcó '+esc(e.por)+')':''}`:`Sin uso desde el ${guaFecha(e.uso)}`}</small></div><span class="guaTag443 off">${e.franco?'De franco':'Sin uso '+guaHace(e.uso)}</span></div>`;
+  return `<div class="card" id="guaAdm"><h3>Equipos de guardia ahora <small style="font-weight:400;color:#6c7f7c">· ${L.length} equipo${L.length===1?'':'s'}</small></h3>${L.length?L.map(fila).join(''):'<div class="ini-empty">No hay equipos de guardia.</div>'}
+    ${I.length?`<details class="guaDet443"><summary>Sin actividad reciente · ${I.length} (no cuentan como de guardia)</summary>${I.map(gris).join('')}<div style="color:#6c7f7c;font-size:12px;margin-top:6px">Pasan acá a las ${HH} h sin uso o al marcar franco. A los 7 días ya no aparecen.</div></details>`:''}</div>`}
+{const _ri=renderInicio;renderInicio=function(){const r=_ri.apply(this,arguments);try{if(ME&&ME.rol==='adm'){const P=PANEL||{},C=$('iniCols');const h=[...C.querySelectorAll('.card>h3')].find(x=>/^Equipos de guardia ahora/.test(x.textContent));if(h)h.parentNode.outerHTML=guaAdmCard(P)}}catch(e){}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-guaq]');if(!b)return;const [m,n]=b.dataset.guaq.split('|');
+  const o=dlg(`<h2 style="margin:0 0 8px">Quitar de guardia</h2><p style="margin:0 0 12px">${esc(b.dataset.gnom)}<br>El equipo pasa a franco y queda anotado que lo quitó el administrador.</p><div class="acts442"><button class="btn" type="button" data-dlgx>Cancelar</button><button class="btn p" type="button" id="bGuaQ">Quitar de guardia</button></div>`,420);
+  o.querySelector('#bGuaQ').onclick=async ev=>{const ok=await btnTrabajo(ev.currentTarget,async()=>{await gs('guardiaQuitar',TK,m,n)});if(ok){toast442('Equipo quitado de guardia');setTimeout(()=>{dlgCerrar();try{cargarPanel(true)}catch(x){}},700)}else toast442('No se pudo quitar. Revise la conexión.','e')}});
+/* ===== SiGUS PRUEBA: eliminar una atención directo, sin preguntas ===== */
+{const _va=verAt;verAt=function(id){const r=_va.apply(this,arguments);try{let b=$('bPrElim');if(!ENT.prueba){if(b)b.remove();return r}
+  if(!b){$('bBorrarAt').insertAdjacentHTML('afterend','<button class="btn d" id="bPrElim" type="button" data-manual="1">Eliminar (solo PRUEBA)</button>');b=$('bPrElim');
+    b.onclick=async()=>{const id=verId,ok=await btnTrabajo(b,async()=>{await gs('pruebaEliminarAt',TK,id)});if(ok){S.at.delete(id);try{HISTP&&HISTP.clear&&HISTP.clear()}catch(e){}setTimeout(()=>{$('ovAt').classList.add('hide');try{cerrarPv()}catch(e){}renderAll();toast442('Atención eliminada (PRUEBA)')},500)}else toast442('No se pudo eliminar.','e')}}
+  b.classList.remove('hide')}catch(e){}return r}}
+
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
 </script>
@@ -5504,6 +5556,23 @@ td:has(>[data-ficha]){white-space:normal!important}
 /* Insumos utilizados en el celular: nombre · cantidad · ✕ chico en el mismo renglón */
 @media (max-width:760px){#insList .med{grid-template-columns:minmax(0,1fr) 84px 44px!important;align-items:center}#insList .med>[data-rm]{width:44px;min-width:44px;padding:0;justify-content:center}
   .sug ul{max-height:42vh}.sug li{min-height:44px;display:flex;align-items:center}}
+/* 4.43 guardia activa / franco */
+.guaWrap443{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto}
+.gua443{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.guaL{font-size:12px;color:#5b716e}
+.guaT{display:inline-flex;border:1px solid #cfe0dd;border-radius:24px;overflow:hidden;background:#fff}
+.guaT button{border:0;background:transparent;padding:8px 16px;font:inherit;font-weight:700;font-size:13px;color:#5d6b69;cursor:pointer;min-height:38px}
+.guaT button.on{background:#17703f;color:#fff}.guaT button.fr{background:#5d6b69;color:#fff}
+.guaT button.isBusy{color:#fff;background:#0b6b62}
+.guaBan443{background:#eef1f1;border:1px solid #cdd6d5;border-radius:10px;padding:10px 14px;margin-bottom:12px;color:#4a5856}
+.guaAv443{background:#fff1d6;border-radius:8px;padding:8px 10px;color:#8a5a00;margin-bottom:12px}
+.guaTag443{display:inline-block;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap;align-self:center}
+.guaTag443.on{background:#dff3e8;color:#17703f}.guaTag443.off{background:#eef1f1;color:#5d6b69}.guaTag443.am{background:#fff1d6;color:#8a5a00}
+.guaAc443{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.guaDet443{margin-top:10px;border-top:1px solid #e3eceb;padding-top:8px}.guaDet443 summary{cursor:pointer;font-weight:700;color:#5d6b69}
+.guaGr443{opacity:.8}
+.guaCho443{margin-bottom:10px}.guaCho443 .gua443{align-items:stretch}.guaCho443 .guaT{display:flex}.guaCho443 .guaT button{flex:1}
+@media (max-width:700px){.guaWrap443{align-items:stretch;width:100%;margin-left:0}.gua443{align-items:stretch}.guaT{display:flex}.guaT button{flex:1;padding:11px}.guaWrap443 #iniFecha{text-align:left!important}}
 
 </style>
 <style id="disenoC">
