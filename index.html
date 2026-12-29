@@ -267,7 +267,7 @@ main{padding:22px 0 60px}
       <div class="card" id="cSml">
         <h2 style="margin-bottom:12px">Servicio médico laboral</h2>
         <div class="row">
-          <div><label for="pEmp">Servicio médico laboral al que pertenece</label><select id="pEmp"></select></div>
+          <div><label for="pEmp">Servicio médico laboral al que pertenece</label><select id="pEmp"></select><div id="smlHint"></div></div>
           <div><label for="pSml">Médico / responsable</label><select id="pSml"><option value="">Elija primero el servicio</option></select></div>
         </div>
       </div>
@@ -495,7 +495,7 @@ main{padding:22px 0 60px}
   </div>
 <div class="card adm" id="cardPedList" style="margin-top:18px">    <h3 style="margin:0 0 4px;font-size:16px">Pedidos enviados</h3>
     <p style="margin:0 0 10px;color:var(--mute);font-size:14px">«Anular pedido» sirve si un pedido se envió mal: sus atenciones dejan de figurar como pedidas y vuelven a entrar en el próximo pedido. El pedido queda en la lista como «Anulado», con su PDF.</p>
-    <div id="pedList" style="overflow-x:auto;max-height:420px;overflow-y:auto"></div><div id="plMsg"></div></div>
+    <div id="pedList" style="overflow-x:auto;max-height:420px;overflow-y:auto"></div><div id="pplMsg"></div></div>
 </section>
 <style>
 .stk-kp{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:12px 0}.stk-kp button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:13px;color:var(--mute)}.stk-kp button b{display:block;font-size:22px}.stk-kp button.on{outline:2px solid var(--pri)}
@@ -656,6 +656,7 @@ main{padding:22px 0 60px}
       <div class="acts"><button class="btn d" id="bGrDel" type="button">Eliminar grupo</button><button class="btn" id="bGrCan" type="button">Cancelar</button><button class="btn p" id="bGrSave" type="button">Guardar grupo</button></div>
     </div>
     <div class="acts" style="justify-content:flex-start"><button class="btn" id="bGrNew" type="button">＋ Crear grupo</button></div><div id="grMsg"></div>
+    <div id="mlBox"></div>
     <div class="hide">
     <h3 style="margin:10px 0 4px;font-size:16px">Destinos del mail</h3>
     <p style="margin:0 0 10px;color:var(--mute);font-size:14px">El de «Para» aparece elegido al enviar el pedido y los de «CC siempre» van en copia. Enfermería igual los puede cambiar o escribir otro en cada envío.</p>
@@ -693,7 +694,7 @@ main{padding:22px 0 60px}
       <div class="pdopt"><label><input type="radio" name="pdModo" value="actualizar" checked><span><b>Actualizar</b><br>Agrega los nuevos y cambia solo lo que cambió. Los que no están en el Excel quedan igual.</span></label><label><input type="radio" name="pdModo" value="reemplazar"><span><b>Reemplazar todo</b><br>El padrón queda igual al Excel. Los que no están se quitan del padrón (no se eliminan sus atenciones).</span></label></div>
       <div class="row" style="align-items:end;margin-top:10px"><div style="flex:2"><label for="pdQ">Buscar en el padrón</label><input id="pdQ" placeholder="DNI, nombre o empresa…" autocomplete="off"></div><div><label for="pdEmp">Empresa</label><select id="pdEmp"></select></div><div style="flex:none"><button class="btn" id="bPdNew" type="button">＋ Agregar trabajador</button></div></div>
       <div id="pdForm" class="hide" style="margin:10px 0;border:2px solid var(--pri);border-radius:12px;padding:12px"><h3 id="pdFTit" style="margin:0 0 8px"></h3><div class="pdgrid" id="pdFGrid"></div><div id="pdFMsg"></div><div class="acts"><button class="btn" id="bPdFCan" type="button">Cancelar</button><button class="btn p" id="bPdFSave" type="button">Guardar paciente</button></div></div>
-      <div id="pdMsg"></div>
+      <div id="pdrMsg"></div>
       <div id="pdList" style="overflow:auto;max-height:520px;margin-top:8px"></div>
     </div>
   </div>
@@ -701,7 +702,7 @@ main{padding:22px 0 60px}
     <p class="hint">Excel con N.º de credencial, DNI, nombre, empresa, sector y habilitada (pedirlo a Seguridad de VMOS). Las credenciales que no están se agregan solas la primera vez que se escanean.</p>
     <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="bCrModelo" type="button">Planilla modelo</button><button class="btn" id="bCrBajar" type="button">Descargar credenciales</button><button class="btn p" id="bCrSubir" type="button">Subir Excel o CSV</button><input type="file" id="crFile" accept=".xlsx,.csv" class="hide"></div>
     <div class="pdopt"><label><input type="radio" name="crModo" value="actualizar" checked><span><b>Actualizar</b><br>Agrega las nuevas y cambia lo que cambió.</span></label><label><input type="radio" name="crModo" value="reemplazar"><span><b>Reemplazar todo</b><br>Quedan solo las del Excel.</span></label></div>
-    <div id="crRev"></div><div id="crMsg"></div>
+    <div id="crRev"></div><div id="credMsg"></div>
   </div>
   <div class="card adm" id="cardAlc" style="margin-bottom:16px">
     <div class="sec"><div><h2>Control de ingreso (alcoholemia) y testeo completo</h2><p class="hint" style="margin:4px 0 0">Sorteo de testeo completo (alcohol + drogas), panel de drogas, turnos, aviso de positivos y credenciales VMOS.</p></div></div>
@@ -1047,22 +1048,22 @@ main{padding:22px 0 60px}
   <div id="plMsg"></div>
   <div id="plBody" style="margin-top:12px"></div>
 </div></div>
-<div class="ov hide" id="ovPlM" style="z-index:31"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pmTit" style="max-width:600px">
-  <div class="sec"><div><h2 id="pmTit">Enviar planilla por mail</h2><p class="hint" id="pmSub" style="margin:4px 0 0"></p></div><button class="btn" id="bPmClose" type="button" aria-label="Cerrar">✕</button></div>
-  <div class="f"><label for="pmGrp">Grupo de mail</label><select id="pmGrp"></select></div>
-  <div class="f"><label for="pmTo">Para</label><input id="pmTo" type="email" inputmode="email" list="dlDest" placeholder="mail@empresa.com (varios separados por coma)"></div>
+<div class="ov hide" id="ovPlM" style="z-index:31"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pzTit" style="max-width:600px">
+  <div class="sec"><div><h2 id="pzTit">Enviar planilla por mail</h2><p class="hint" id="pzSub" style="margin:4px 0 0"></p></div><button class="btn" id="bPzClose" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="f"><label for="pzGrp">Grupo de mail</label><select id="pzGrp"></select></div>
+  <div class="f"><label for="pzTo">Para</label><input id="pzTo" type="email" inputmode="email" list="dlDest" placeholder="mail@empresa.com (varios separados por coma)"></div>
   <datalist id="dlDest"></datalist>
-  <div class="f"><label for="pmCc">Con copia (CC)</label><input id="pmCc" inputmode="email" list="dlDest" placeholder="Opcional (varios separados por coma)"></div>
-  <div class="f"><label for="pmSubj">Asunto</label><input id="pmSubj"></div>
-  <div class="f"><label for="pmBody">Mensaje <small style="font-weight:400;color:var(--mute)">(lo que va entre ** ** sale en negrita)</small></label><textarea id="pmBody" style="min-height:110px;font-size:14px"></textarea></div>
-  <div class="hint" id="pmAtt"></div>
-  <div id="pmMsg"></div>
-  <div class="acts"><button class="btn" id="bPmCancel" type="button">Cancelar</button><button class="btn p" id="bPmGo" type="button">Enviar</button></div>
+  <div class="f"><label for="pzCc">Con copia (CC)</label><input id="pzCc" inputmode="email" list="dlDest" placeholder="Opcional (varios separados por coma)"></div>
+  <div class="f"><label for="pzSubj">Asunto</label><input id="pzSubj"></div>
+  <div class="f"><label for="pzBody">Mensaje <small style="font-weight:400;color:var(--mute)">(lo que va entre ** ** sale en negrita)</small></label><textarea id="pzBody" style="min-height:110px;font-size:14px"></textarea></div>
+  <div class="hint" id="pzAtt"></div>
+  <div id="pzMsg"></div>
+  <div class="acts"><button class="btn" id="bPzCancel" type="button">Cancelar</button><button class="btn p" id="bPzGo" type="button">Enviar</button></div>
 </div></div>
 <div class="ov hide" id="ovMail"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mTit">
   <div class="sec"><h2 id="mTit">Enviar atención por mail</h2><button class="btn" id="bMClose" type="button" aria-label="Cerrar">✕</button></div>
   <div class="f"><label for="mGrp">Grupo de mail</label><select id="mGrp"></select></div>
-  <div class="f"><label for="mTo">Para</label><input id="mTo" type="email" inputmode="email" placeholder="mail@empresa.com (varios separados por coma)"></div>
+  <div class="f"><label for="mTo">Para</label><input id="mTo" type="email" inputmode="email" placeholder="mail@empresa.com (varios separados por coma)"><div id="mMl"></div></div>
   <div class="f"><label for="mCc">Con copia (CC)</label><input id="mCc" inputmode="email" placeholder="Opcional (varios separados por coma)"></div>
   <div class="f"><label for="mSub">Asunto</label><input id="mSub"></div>
   <div class="f"><label for="mBody">Mensaje <small style="font-weight:400;color:var(--mute)">(lo que va entre ** ** sale en negrita)</small></label><textarea id="mBody" style="min-height:220px;font-size:14px"></textarea></div>
@@ -1171,7 +1172,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.54</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.60</p>
   </div></div>
 </div>
 <style>
@@ -1294,7 +1295,7 @@ const addDays=(s,n)=>{const p=pd(s);return dstr(new Date(p.y,p.m-1,p.d+n))};
 const diffDays=(a,b)=>{const x=pd(a),y=pd(b);return Math.round((new Date(y.y,y.m-1,y.d)-new Date(x.y,x.m-1,x.d))/864e5)};
 const gen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const OTRA='Otra (escribir)';
-let UNIDADES=['TPC 1','TPC 2','US TN 1'],EMPRESAS=[],EMP_ART={};
+let MLAB=[],UNIDADES=['TPC 1','TPC 2','US TN 1'],EMPRESAS=[],EMP_ART={};
 const ROLES=['Médico/a','Enfermero/a','Administrativo/a','Coordinador/a'];
 const VIAS=['IM','EV','VO','SC','SL','Tópica','Inhalatoria','Oftálmica','Otra'];
 let OS=['Sin obra social','OSPe – Obra Social de Petroleros','OSPECON – Personal de la Construcción (UOCRA)','OSCHOCA – Camioneros','OSUOMRA – Obreros Metalúrgicos','OSMATA – Mecánicos (SMATA)','OSFATLYF – Luz y Fuerza','OSECAC – Empleados de Comercio','OSPRERA – Personal Rural','OSUTHGRA – Gastronómicos','OSPIA – Industria de la Alimentación','OSPIM – Industria Maderera','OSBA – Bancaria Argentina','OSSEG – Seguros','OSPLAD – Docentes','PAMI (INSSJP)','IOSFA – Fuerzas Armadas y de Seguridad','Incluir Salud','ISSN – Neuquén','IPROSS – Río Negro','SEROS – Chubut','CSS – Caja de Servicios Sociales Santa Cruz','OSEF – Tierra del Fuego','IOMA – Buenos Aires','ObSBA – Ciudad de Buenos Aires','APROSS – Córdoba','IAPOS – Santa Fe','OSEP – Mendoza','OSER – Entre Ríos','DOSEP – San Luis','IPS – Salta','ISJ – Jujuy','IPSST – Tucumán','INSSSEP – Chaco','IOSCOR – Corrientes','IPS – Misiones','OSEP – Catamarca','APOS – La Rioja','IOSEP – Santiago del Estero','Obra Social Provincia – San Juan','SEMPRE – La Pampa','OSDE','Swiss Medical','Galeno','Medifé','OMINT','Sancor Salud','Prevención Salud','Medicus','Avalian','Hospital Italiano – Plan de Salud','Hospital Británico – Plan de Salud','Accord Salud','Jerárquicos Salud','Federada Salud','Luis Pasteur','William Hope','Medicina Esencial'];
@@ -1311,7 +1312,7 @@ const lugarN=v=>/m[oó]vil/i.test(v||'')?'US móvil':'US FIJA TPC';
 function setLugar(id,v){v=v||'';if(/m[oó]vil/i.test(v))v='US móvil';else v='US FIJA TPC';$(id).value=v}
 $('pOs').innerHTML=opts([...OS,OTRA],'Seleccionar…');
 $('pArt').innerHTML=opts([...ART,OTRA],'Seleccionar…');
-$('pEmp').innerHTML=opts(Object.keys(SML),'Seleccionar…');
+$('pEmp').innerHTML=opts(Object.keys(SML),'Elegir servicio…');
 const toggleOtra=(s,i)=>{const o=$(s).value===OTRA;$(i).classList.toggle('hide',!o);if(o)$(i).focus()};
 $('pOs').onchange=()=>toggleOtra('pOs','pOsO');$('pArt').onchange=()=>toggleOtra('pArt','pArtO');
 function fillSml(sel){const e=$('pEmp').value;const l=SML[e]||[];$('pSml').innerHTML=e?opts(l,l.length>1?'Seleccionar…':null):'<option value="">Elija primero el servicio</option>';if(sel)$('pSml').value=sel;else if(l.length===1)$('pSml').value=l[0]}
@@ -1337,8 +1338,10 @@ $('pEmpSel').onchange=()=>{const v=$('pEmpSel').value;if(v===OTRA){$('pEmpresa')
 fillEmpSel();
 $('pArt').addEventListener('change',()=>{artAuto=false});$('pArtO').addEventListener('input',()=>{artAuto=false});
 let DEST=[],FIRMAS={},GRUPOS=[],PLANT={};let WIN=null,ARCH=null;
-const USOS=[['vehiculos','Inspección vehicular (choferes)'],['pedido','Pedido YPF (medicación e insumos)'],['interno','Pedido interno (DATUM)'],['inc_emp','Incidente · no salud (PDF sin datos médicos)'],['inc_sal','Incidente · salud (PDF con datos médicos)'],['incidente','Atención: Incidente (los cargados antes de la 4.44)'],['inculpable','Atención: Enfermedad inculpable'],['emp','EMP y apto gimnasio'],['stock','Planillas de stock'],['registro','Registro diario (planillas)'],['otro','Otro (se elige a mano)']];
+const USOS=[['vehiculos','Inspección vehicular (choferes)'],['pedido','Pedido YPF (medicación e insumos)'],['interno','Pedido interno (DATUM)'],['inc_emp','Incidente · no salud (PDF sin datos médicos)'],['inc_sal','Incidente · salud (PDF con datos médicos)'],['incidente','Atención: Incidente (los cargados antes de la 4.44)'],['inculpable','Atención: Enfermedad inculpable'],['emp','EMP · PDF total'],['gym','Autorizaciones uso gimnasio · PDF total'],['stock','Planillas de stock'],['registro','Atención médica · PDF total del día (con diagnósticos)'],['otro','Otro (se elige a mano)']];
 /* Select de grupo: elige solo el grupo según lo que se envía y completa Para y CC */
+/* el primer uso que tenga un grupo cargado */
+const usoHay=(...u)=>u.find(k=>GRUPOS.some(x=>x.uso===k))||u[0];
 function grpSelect(sel,uso,to,cc){const g=GRUPOS.find(x=>x.uso===uso);
   $(sel).innerHTML=GRUPOS.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('')+'<option value="">— Sin grupo (escribir) —</option>';
   $(sel).value=g?String(GRUPOS.indexOf(g)):'';const fill=()=>{const x=GRUPOS[+$(sel).value];if($(sel).value!==''&&x){$(to).value=x.para;$(cc).value=x.cc}};fill();$(sel).onchange=()=>{fill();if($(sel).value==='')$(to).focus()};return !!g}
@@ -1356,16 +1359,19 @@ function pdfFirma(d,x,y,w,rol,txt,cuando){/* recuadro azul punteado + línea + r
 function applyListas(L){if(!L)return;const j=JSON.stringify(L);if(j===LISTAS_JSON)return;LISTAS_JSON=j;const act=k=>(L[k]||[]).filter(x=>x.a!==false);
   if(L['Obras sociales'])OS=act('Obras sociales').map(x=>x.n);if(L['ART'])ART=act('ART').map(x=>x.n);EMPRESAS=act('Empresas').map(x=>x.n).sort((a,b)=>a.localeCompare(b,'es'));EMP_ART={};act('Empresas').forEach(x=>{const l=String(x.d||'').split('/').map(t=>t.trim()).filter(Boolean);if(l.length){EMP_ART[normE(x.n)]=l;if(x.n.includes('/'))x.n.split('/').forEach(p=>{const k=normE(p);if(k&&!EMP_ART[k])EMP_ART[k]=l})}});
   DEST=act('Destinos del pedido').map(x=>{const q=String(x.d||'').split('|');return {n:x.n,mail:(q[0]||'').trim(),uso:(q[1]||'Opcional').trim()}}).filter(x=>x.mail);
+  MLAB=act('Médicos laborales por empresa').map(x=>{let j={};try{j=JSON.parse(x.d||'{}')}catch(e){}return {n:x.n,med:j.med||'',para:j.para||'',al:j.al||''}});
   GRUPOS=act('Grupos de mail').map(x=>{let j={};try{j=JSON.parse(x.d||'{}')}catch(e){}return {n:x.n,uso:j.uso||'otro',para:j.para||'',cc:j.cc||''}});
   if(L['Unidades sanitarias']&&act('Unidades sanitarias').length)UNIDADES=act('Unidades sanitarias').map(x=>x.n);
   if(L['Servicios médicos laborales']){SML={};act('Servicios médicos laborales').forEach(x=>{SML[x.n]=String(x.d||'').split(/[,;·]/).map(t=>t.trim()).filter(Boolean);if(!SML[x.n].length)SML[x.n]=['Servicio médico']})}
+  /* 4.58: si están cargados los servicios por empresa, esa es la lista que se usa */
+  if(MLAB.length){SML={};MLAB.slice().sort((a,b)=>a.n.localeCompare(b.n,'es')).forEach(x=>{SML[x.n]=[x.med||'Servicio médico']})}
   keepSel('aUnidad',opts(UNIDADES,'Seleccionar…'));['tUni','xUni','eUni','iUni'].forEach(k=>keepSel(k,opts(UNIDADES,'Todas')));keepSel('pdUni',opts(UNIDADES));
-  fillEmpSel();if($('pEmpresa').value&&$('pEmpSel').value!==OTRA)syncEmpSel();keepSel('pOs',opts([...OS,OTRA],'Seleccionar…'));keepSel('pArt',opts([...ART,OTRA],'Seleccionar…'));const ps=$('pSml').value;keepSel('pEmp',opts(Object.keys(SML),'Seleccionar…'));if($('pEmp').value)fillSml(ps);
+  fillEmpSel();if($('pEmpresa').value&&$('pEmpSel').value!==OTRA)syncEmpSel();keepSel('pOs',opts([...OS,OTRA],'Seleccionar…'));keepSel('pArt',opts([...ART,OTRA],'Seleccionar…'));const ps=$('pSml').value;keepSel('pEmp',opts(Object.keys(SML),'Elegir servicio…'));if($('pEmp').value)fillSml(ps);
   try{if(typeof renderListEd==='function'&&!LDdirty)renderListEd()}catch(e){}}
 const updAloj=()=>{const v=$('pAloj').value;$('fAlojL').classList.toggle('hide',v!=='Alojamiento empresa');$('fMod').classList.toggle('hide',v!=='Campamento')};$('pAloj').onchange=updAloj;
 const getSel=(s,i)=>$(s).value===OTRA?$(i).value.trim():$(s).value;
 const setSel=(s,i,v,list)=>{if(!v){$(s).value='';$(i).value=''}else if(list.includes(v)){$(s).value=v;$(i).value=''}else{$(s).value=OTRA;$(i).value=v}$(i).classList.toggle('hide',$(s).value!==OTRA)};
-function flash(id,t,m){$(id).innerHTML=`<div class="msg ${t}">${esc(m)}</div>`;if(t==='s')setTimeout(()=>{if($(id).textContent===m)$(id).innerHTML=''},5000)}
+function flash(id,t,m){const e=$(id);if(!e)return;e.innerHTML=`<div class="msg ${t}">${esc(m)}</div>`;if(t==='s')setTimeout(()=>{const x=$(id);if(x&&x.textContent===m)x.innerHTML=''},5000)}
 
 /* ---------- Almacenamiento ---------- */
 const S={pac:new Map(),at:new Map(),eq:new Map(),meds:null,perfilLocal:null};
@@ -1438,7 +1444,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.54';
+const VER_CLI='4.60';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -1588,7 +1594,7 @@ $('v-atencion').addEventListener('input',()=>{dirty=true});
 $('pDni').oninput=()=>{
   const v=$('pDni').value.replace(/\D/g,'');if(v!==$('pDni').value)$('pDni').value=v;const p0=S.pac.get(v),q=padObj(PAD.map.get(v));autofClear();
   if(p0||q){const lim=Object.fromEntries(Object.entries(p0||{}).filter(([k,x])=>x!==''&&x!=null)),p={...(q||{}),...lim};
-    $('pNom').value=p.nom||'';$('pFnac').value=p.fnac||'';$('pTel').value=p.tel||'';$('pEmpresa').value=p.empresa||'';syncEmpSel();$('pFuncion').value=p.funcion||'';if($('pCred')&&p.cred)$('pCred').value=p.cred;$('pAloj').value=p.aloj||'';$('pAlojL').value=p.alojLugar||'';$('pMod').value=p.modulo||'';updAloj();setSel('pOs','pOsO',p.os,OS);setSel('pArt','pArtO',p.art,ART);setAA(p);$('pEmp').value=p.emp||'';fillSml(p.sml);updEdad();
+    $('pNom').value=p.nom||'';$('pFnac').value=p.fnac||'';$('pTel').value=p.tel||'';$('pEmpresa').value=p.empresa||'';syncEmpSel();$('pFuncion').value=p.funcion||'';if($('pCred')&&p.cred)$('pCred').value=p.cred;$('pAloj').value=p.aloj||'';$('pAlojL').value=p.alojLugar||'';$('pMod').value=p.modulo||'';updAloj();setSel('pOs','pOsO',p.os,OS);setSel('pArt','pArtO',p.art,ART);setAA(p);$('pEmp').value=p.emp||'';fillSml(p.sml);smlAplica(1);updEdad();
     if(q)Object.keys(AUTOF).forEach(k=>{if(q[k]&&!(k in lim))AUTOF[k].forEach(id=>{const e=$(id);if(e&&!e.classList.contains('hide'))e.classList.add('autof')})});
     const L=[...S.at.values()].filter(a=>a.dni===v);
     if(p0){const dif=q?Object.keys(PAD_DIF).filter(k=>q[k]&&lim[k]&&nk(q[k])!==nk(lim[k])).map(k=>`${PAD_DIF[k]} <b>${esc(q[k])}</b>`):[];
@@ -1729,7 +1735,7 @@ function loadAt(a){setTimeout(()=>{adjRender('at');adjPre(ADJ).then(()=>adjRende
   limpiar();ADJ=(a.adj||[]).slice();curId=a.id;curAt=a;fechaTocada=horaTocada=true;
   $('aFecha').value=a.fecha;$('aHora').value=a.hora;$('aUnidad').value=a.unidad||'';setLugar('aLugar',a.lugar);setRadio('tipo',a.tipo);
   $('pDni').value=a.dni||'';$('pNom').value=a.nom||'';$('pFnac').value=a.fnac||'';$('pTel').value=a.tel||'';$('pFuncion').value=a.funcion||'';if($('pCred'))$('pCred').value=a.cred||'';$('pEmpresa').value=a.empresa||'';syncEmpSel();$('pAloj').value=a.aloj||'';$('pAlojL').value=a.alojLugar||'';$('pMod').value=a.modulo||'';updAloj();
-  setSel('pOs','pOsO',a.os,OS);setSel('pArt','pArtO',a.art,ART);setAA(a);$('pEmp').value=a.emp||'';fillSml(a.sml);
+  setSel('pOs','pOsO',a.os,OS);setSel('pArt','pArtO',a.art,ART);setAA(a);smlPon(a);
   $('aMotivo').value=a.motivo||'';$('aEvento').value=a.evento||'';const s=a.sv||{};$('sTa').value=s.ta||'';$('sFc').value=s.fc||'';$('sFr').value=s.fr||'';$('sTemp').value=s.temp||'';$('sSat').value=s.sat||'';$('sHgt').value=s.hgt||'';
   $('aAnam').value=a.anam||'';$('aExamen').value=a.examen||'';$('aDx').value=a.dx||'';setRadio('riesgo',a.riesgo||'');$('aTrat').value=a.trat||'';medSel=(a.meds||[]).map(m=>({...m}));renderMedSel();
   setRadio('baja',a.baja||'');$('aDeriv').value=a.deriv||'';
@@ -2076,8 +2082,8 @@ if($('bDemo'))$('bDemo').onclick=async()=>{
   const t=hoy(),now=Date.now(),gg=guardia(),pf={nom:gg.mnom,mat:gg.mmat};
   const base=o=>({fecha:t,lugar:'US FIJA TPC',tel:'',sml:SML[o.emp][0],enom:'Laura Gómez',emat:'14500',obs:'Registro de ejemplo (datos ficticios)',admPor:uid||'local',edad:edad(o.fnac,t),...o});
   const A=[
-    base({id:gen(),estado:'finalizada',hora:'08:10',horaFin:'08:35',ts:now-3*36e5,tsFin:now-3*36e5+25*6e4,unidad:'TPC 1',tipo:'Incidente',dni:'30111222',nom:'Martín Ezequiel Sosa',fnac:'1984-05-12',funcion:'Oficial montador',empresa:'Montajes del Sur SRL',os:'OSPECON – Personal de la Construcción (UOCRA)',art:'Provincia ART',emp:'TECHINT',motivo:'Herida cortante en mano izquierda',evento:'Al manipular chapa en frente de obra se produce corte en palma izquierda.',anam:'Dolor en la herida, sin parestesias.',sv:{ta:'130/80',fc:'88',fr:'16',temp:'36.5',sat:'98',hgt:''},examen:'Herida lineal de 3 cm en palma izquierda, bordes netos, sin compromiso tendinoso.',dx:'Herida cortante en mano',riesgo:'Leve',meds:[{n:'Iodopovidona',p:'solución',dosis:'c/n',via:'Tópica'}],trat:'Lavado, antisepsia, steri-strip y vendaje.',baja:'No',deriv:'No aplica',mnom:pf.nom||'Dr. Sergio Figueroa',mmat:pf.mat||'10020'}),
-    base({id:gen(),estado:'finalizada',hora:'09:40',horaFin:'10:20',ts:now-2*36e5,tsFin:now-2*36e5+40*6e4,unidad:'US TN 1',tipo:'Enfermedad inculpable',dni:'35444555',nom:'Carlos Daniel Paredes',fnac:'1990-09-30',funcion:'Chofer',empresa:'Transportes Patagónicos SA',os:'OSPe – Obra Social de Petroleros',art:'Experta ART',emp:'YPF',motivo:'Cefalea y mareos',evento:'Refiere cefalea frontal desde la mañana.',anam:'Cefalea opresiva, sin vómitos. Hipertenso sin tratamiento.',sv:{ta:'165/100',fc:'92',fr:'18',temp:'36.8',sat:'97',hgt:'110'},examen:'Lúcido, orientado, sin foco neurológico.',dx:'Crisis hipertensiva',riesgo:'Moderado',meds:[{n:'Enalapril',p:'10 mg comprimido',dosis:'1 comprimido',via:'VO'}],trat:'Reposo y control de TA a los 30 min.',baja:'Sí, en vehículo de empresa',deriv:'Centro de salud',mnom:pf.nom||'Dr. Sergio Figueroa',mmat:pf.mat||'10020'})];
+    base({id:gen(),estado:'finalizada',hora:'08:10',horaFin:'08:35',ts:now-3*36e5,tsFin:now-3*36e5+25*6e4,unidad:'TPC 1',tipo:'Incidente',dni:'30111222',nom:'Martín Ezequiel Sosa',fnac:'1984-05-12',funcion:'Oficial montador',empresa:'Montajes del Sur SRL',os:'OSPECON – Personal de la Construcción (UOCRA)',art:'Provincia ART',emp:'TECHINT',motivo:'Herida cortante en mano izquierda',evento:'Al manipular chapa en frente de obra se produce corte en palma izquierda.',anam:'Dolor en la herida, sin parestesias.',sv:{ta:'130/80',fc:'88',fr:'16',temp:'36.5',sat:'98',hgt:''},examen:'Herida lineal de 3 cm en palma izquierda, bordes netos, sin compromiso tendinoso.',dx:'Herida cortante en mano',riesgo:'Leve',meds:[{n:'Iodopovidona',p:'solución',dosis:'c/n',via:'Tópica'}],trat:'Lavado, antisepsia, steri-strip y vendaje.',baja:'No',deriv:'No aplica',mnom:pf.nom||'Sergio Figueroa',mmat:pf.mat||'10020'}),
+    base({id:gen(),estado:'finalizada',hora:'09:40',horaFin:'10:20',ts:now-2*36e5,tsFin:now-2*36e5+40*6e4,unidad:'US TN 1',tipo:'Enfermedad inculpable',dni:'35444555',nom:'Carlos Daniel Paredes',fnac:'1990-09-30',funcion:'Chofer',empresa:'Transportes Patagónicos SA',os:'OSPe – Obra Social de Petroleros',art:'Experta ART',emp:'YPF',motivo:'Cefalea y mareos',evento:'Refiere cefalea frontal desde la mañana.',anam:'Cefalea opresiva, sin vómitos. Hipertenso sin tratamiento.',sv:{ta:'165/100',fc:'92',fr:'18',temp:'36.8',sat:'97',hgt:'110'},examen:'Lúcido, orientado, sin foco neurológico.',dx:'Crisis hipertensiva',riesgo:'Moderado',meds:[{n:'Enalapril',p:'10 mg comprimido',dosis:'1 comprimido',via:'VO'}],trat:'Reposo y control de TA a los 30 min.',baja:'Sí, en vehículo de empresa',deriv:'Centro de salud',mnom:pf.nom||'Sergio Figueroa',mmat:pf.mat||'10020'})];
   for(const a of A){await put('pac',pacFrom(a));await put('at',a)}
   flash('jMsg','s','Se cargaron 2 atenciones de ejemplo.');
 };
@@ -2521,9 +2527,9 @@ $('bGrDel').onclick=e=>{const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b
 function renderPedList(){const L=[...(S.ped||[])].sort((a,b)=>(b.f||'').localeCompare(a.f||''));
   $('pedList').innerHTML=L.length?`<table><thead><tr><th>Código</th><th>Unidad</th><th>Período</th><th>Enviado</th><th>Para</th><th>Atenciones</th><th></th></tr></thead><tbody>${L.map(p=>`<tr class="${pedAnul(p)?'lib':''}"><td><b>${esc(p.cod)}</b></td><td>${esc(p.ul)}</td><td>${fmtF(p.d)} – ${fmtF(p.h)}</td><td>${fCorta(p.f)}<br><small>${esc(p.por)}</small></td><td>${esc(p.para)}${p.cc?`<br><small>CC ${esc(p.cc)}</small>`:''}</td><td>${p.n}</td><td style="white-space:nowrap"><button class="btn" type="button" data-plpdf="${esc(p.cod)}" style="min-height:36px;padding:4px 10px">PDF</button> ${pedAnul(p)?'<span class="tg y">Anulado</span>':`<button class="btn d" type="button" data-pllib="${esc(p.cod)}" style="min-height:36px;padding:4px 10px">Anular pedido</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="hint">Todavía no se envió ningún pedido.</div>'}
 $('pedList').onclick=async e=>{const a=e.target.closest('[data-plpdf]'),l=e.target.closest('[data-pllib]');
-  if(a)bajarPedEnviado(a.dataset.plpdf,'plMsg');
+  if(a)bajarPedEnviado(a.dataset.plpdf,'pplMsg');
   if(l){if(l.dataset.c!=='1'){l.dataset.c='1';l.textContent='¿Anular? Sus atenciones vuelven al próximo pedido';return}
-    l.disabled=true;try{S.ped=await gs('liberarPedido',TK,l.dataset.pllib);renderPedList();flash('plMsg','s','Pedido anulado: sus atenciones vuelven a entrar en el próximo pedido.')}catch(x){flash('plMsg','e',x.message);l.disabled=false}}};
+    l.disabled=true;try{S.ped=await gs('liberarPedido',TK,l.dataset.pllib);renderPedList();flash('pplMsg','s','Pedido anulado: sus atenciones vuelven a entrar en el próximo pedido.')}catch(x){flash('pplMsg','e',x.message);l.disabled=false}}};
 function pedBanner(){if(!EQ||lugarN(EQ.lugar)!=='US FIJA TPC')return null;const a=tpcAlerta();return a}
 
 
@@ -2581,7 +2587,7 @@ function renderStock(nav){
   const pasa=x=>{const e=stEst(x,mes);if(stTipo&&x.tipo!==stTipo)return false;if(q&&!norm(x.n+' '+(x.p||'')).includes(q))return false;if(stFil==='todo')return true;if(stFil==='b')return e.bajo;if(stFil==='g')return e.k==='g';return e.k===stFil};
   const tabla=L=>`<table class="stk-t"><thead><tr><th>Ítem</th><th style="text-align:center">Cant.</th><th>Vence</th><th>Estado</th></tr></thead><tbody>${L.map(x=>{const e=stEst(x,mes);return `<tr class="${e.k}" data-si="${esc(x.n)}" tabindex="0"><td>${esc(nb(x.n,x.p))}${x.nv?` <span class="nvb">Nuevo</span>${adm?` <small style="color:var(--mute)">cargó ${esc(x.nv.por||'enfermería')}${x.nv.f?' · '+esc(fTxt(x.nv.f)):''}</small>`:''}`:''}${x.min?` <small style="color:var(--mute)">mín. ${x.min}</small>`:''}${x.p?`<br><small style="color:var(--mute)">${esc(x.p)}</small>`:''}</td><td class="n">${esc(stCant(x))||'<span style="color:#b5c0c2">_</span>'}</td><td>${esc(stVence(x))||(x.c===''?'<span style="color:#b5c0c2">completar</span>':'—')}</td><td><span class="sdot ${e.k}">${esc(e.t)}</span>${e.bajo&&e.k!=='b'?' <span class="sdot b">Bajo</span>':''}</td></tr>`}).join('')}</tbody></table>`;
   const secs=TIPOS.map(t=>{const L=D.items.filter(x=>x.tipo===t&&pasa(x)).sort((a,b)=>(b.nv?1:0)-(a.nv?1:0));if(!L.length)return '';const k=Math.ceil(L.length/2);return `<div class="stk-sec">${t.toUpperCase()} (${L.length})</div><div class="stk-g">${tabla(L.slice(0,k))}${L.length>1?tabla(L.slice(k)):'<div></div>'}</div>`}).join('')||'<div class="empty">No hay ítems con este filtro.</div>';
-  $('stBody').innerHTML=`<div class="sec${enf||adm?' st448':''}" style="flex-wrap:nowrap;align-items:flex-start;gap:16px"><div style="flex:1;min-width:0"><h2>Stock de la unidad sanitaria · ${esc(D.key)}</h2><p class="hint" style="margin:4px 0 0">${adm?'Vista del administrador: toque un ítem para corregir cantidad, vencimientos, nombre, tipo (medicación / insumo / equipamiento) o mínimo.':enf?'Toque un renglón para cargar cantidad y vencimientos. Cuando esté todo controlado, firme y entregue.':'Solo lectura: lo controla enfermería.'}</p></div>${enf?entCajas(D):''}<div class="ped-acts"><button class="btn" type="button" id="bStPdf">Descargar planilla</button>${enf?'<button class="btn" type="button" id="bStNuevo">+ Agregar ítem nuevo</button><button class="btn" type="button" id="bStHoja">+ Agregar ítems por foto de hoja de entrega</button><button class="btn" type="button" id="bStPI" style="border-color:#b7791f;color:#7a4a00">Pedido interno</button><button class="btn p" type="button" id="bStFirmar">Firmar y entregar</button>':adm?'<button class="btn" type="button" id="bStHoja">+ Agregar ítems por foto de hoja de entrega</button>':''}</div></div>
+  $('stBody').innerHTML=`<div class="sec${enf||adm?' st448':''}" style="flex-wrap:nowrap;align-items:flex-start;gap:16px"><div style="flex:1;min-width:0"><h2>Stock de la unidad sanitaria · ${esc(D.key)}</h2><p class="hint" style="margin:4px 0 0">${adm?'Vista del administrador: toque un ítem para corregir cantidad, vencimientos, nombre, tipo (medicación / insumo / equipamiento) o mínimo.':enf?'Toque un renglón para cargar cantidad y vencimientos. Cuando esté todo controlado, firme y entregue.':'Solo lectura: lo controla enfermería.'}</p></div>${enf?entCajas(D):''}<div class="ped-acts"><button class="btn" type="button" id="bStPdf">Descargar planilla</button>${enf?'<button class="btn" type="button" id="bStNuevo">+ Agregar ítem nuevo</button><button class="btn" type="button" id="bStHoja">+ Agregar ítems por foto de hoja de entrega</button><button class="btn" type="button" id="bStXE">+ Agregar ítems por planilla Excel</button><button class="btn" type="button" id="bStPI" style="border-color:#b7791f;color:#7a4a00">Pedido interno</button><button class="btn p" type="button" id="bStFirmar">Firmar y entregar</button>':adm?'<button class="btn" type="button" id="bStHoja">+ Agregar ítems por foto de hoja de entrega</button>':''}</div></div>
   <div class="stk-cab">${cab}<div><label>Unidad sanitaria</label><div class="v">${esc(D.key)}</div></div>${adm?'':`<div><label>Médico</label><div class="v">${esc(D.med||'—')}</div></div><div><label>Enfermero</label><div class="v">${esc(D.enf||'—')}</div></div>`}<div><label>Último control</label><div class="v">${esc(ult)}</div></div></div>
   <div class="stk-kp">${kp.map(([k,t,c])=>`<button type="button" data-sf="${k}" class="${stFil===k?'on':''}"><b style="color:${c}">${C[k]}</b>${t}</button>`).join('')}</div>
   <div class="stk-fl">${[['','Todo'],...TIPOS.map(t=>[t,t==='Insumo'?'Insumos':t])].map(([v,t])=>`<button type="button" data-st="${esc(v)}" class="${stTipo===v?'on':''}">${t}</button>`).join('')}${stFil!=='todo'?'<button type="button" data-sf="todo">✕ Quitar filtro de estado</button>':''}<span style="flex:1"></span><input id="stQ" placeholder="Buscar medicamento o insumo…" value="${esc(stQ)}" style="max-width:300px"></div>
@@ -2687,17 +2693,17 @@ $('bPlClose').onclick=()=>$('ovPl').classList.add('hide');
 $('bPlPdf').onclick=()=>{if(PLC)savePdf(P=>pdfStock(P,PLC),`PLANILLA_STOCK_${nroTxt(PLC.nro)}_${slug(PLC.key)}.pdf`,'plMsg')};
 $('bPlMail').onclick=()=>{if(!PLC)return;const c=PLC,N=nroTxt(c.nro);
   $('dlDest').innerHTML=DEST.map(x=>`<option value="${esc(x.mail)}">${esc(x.n)}</option>`).join('');
-  $('pmTo').value='';$('pmCc').value='';grpSelect('pmGrp','stock','pmTo','pmCc');
-  $('pmSub').textContent=`${c.key} · ${c.est}`;
+  $('pzTo').value='';$('pzCc').value='';grpSelect('pzGrp','stock','pzTo','pzCc');
+  $('pzSub').textContent=`${c.key} · ${c.est}`;
   const fbS=`Buenos días:\n\nSe adjunta la planilla de control de stock N.º ${N} de ${c.key}${c.dominio?' (móvil '+c.dominio+')':''}.\nEntregó: ${c.entrega}${c.recibe?'\nRecibió: '+c.recibe:''}\nEstado: ${c.est}${c.obsR?'\nObservaciones de recepción: '+c.obsR:''}\n\nSaludos,\n${ME?.nom||''}`;
-  {const T=tplDe('stock',{numero:N,unidad:c.key,movil:c.dominio?'(móvil '+c.dominio+')':'',entrega:c.entrega,recibe:c.recibe,estado:c.est,observaciones:[c.obsE,c.obsR].filter(Boolean).join(' · '),usuario:ME?.nom||''},{asunto:`Planilla de stock N.º ${N} – ${c.key} – ${c.est}`,cuerpo:fbS});$('pmSubj').value=T.asunto;$('pmBody').value=T.cuerpo}
-  $('pmAtt').textContent=''+`PLANILLA_STOCK_${N}_${slug(c.key)}.pdf`;$('pmMsg').innerHTML='';$('bPmGo').disabled=false;$('ovPlM').classList.remove('hide');setTimeout(()=>$('pmTo').focus(),30)};
-['bPmClose','bPmCancel'].forEach(k=>$(k).onclick=()=>$('ovPlM').classList.add('hide'));
-$('bPmGo').onclick=async()=>{const c=PLC;if(!c)return;const b=$('bPmGo');b.disabled=true;flash('pmMsg','s','Armando el PDF…');
-  let b64;try{await loadPdf();const P=pdfDoc();pdfStock(P,c);pdfFooter(P);b64=P.doc.output('datauristring').split(',')[1]}catch(e){b.disabled=false;flash('pmMsg','e','No se pudo armar el PDF. Revise la conexión.');return}
-  flash('pmMsg','s','Enviando…');
-  try{const r=await gs('enviarPlanillaStock',TK,c.nro,{para:$('pmTo').value,cc:$('pmCc').value,asunto:$('pmSubj').value,cuerpo:$('pmBody').value,b64,filename:`PLANILLA_STOCK_${nroTxt(c.nro)}_${slug(c.key)}.pdf`});
-    $('ovPlM').classList.add('hide');flash('plMsg','s',`Planilla enviada a ${r.a}.`)}catch(e){b.disabled=false;flash('pmMsg','e',e.message||'No se pudo enviar.')}};
+  {const T=tplDe('stock',{numero:N,unidad:c.key,movil:c.dominio?'(móvil '+c.dominio+')':'',entrega:c.entrega,recibe:c.recibe,estado:c.est,observaciones:[c.obsE,c.obsR].filter(Boolean).join(' · '),usuario:ME?.nom||''},{asunto:`Planilla de stock N.º ${N} – ${c.key} – ${c.est}`,cuerpo:fbS});$('pzSubj').value=T.asunto;$('pzBody').value=T.cuerpo}
+  $('pzAtt').textContent=''+`PLANILLA_STOCK_${N}_${slug(c.key)}.pdf`;$('pzMsg').innerHTML='';$('bPzGo').disabled=false;$('ovPlM').classList.remove('hide');setTimeout(()=>$('pzTo').focus(),30)};
+['bPzClose','bPzCancel'].forEach(k=>$(k).onclick=()=>$('ovPlM').classList.add('hide'));
+$('bPzGo').onclick=async()=>{const c=PLC;if(!c)return;const b=$('bPzGo');b.disabled=true;flash('pzMsg','s','Armando el PDF…');
+  let b64;try{await loadPdf();const P=pdfDoc();pdfStock(P,c);pdfFooter(P);b64=P.doc.output('datauristring').split(',')[1]}catch(e){b.disabled=false;flash('pzMsg','e','No se pudo armar el PDF. Revise la conexión.');return}
+  flash('pzMsg','s','Enviando…');
+  try{const r=await gs('enviarPlanillaStock',TK,c.nro,{para:$('pzTo').value,cc:$('pzCc').value,asunto:$('pzSubj').value,cuerpo:$('pzBody').value,b64,filename:`PLANILLA_STOCK_${nroTxt(c.nro)}_${slug(c.key)}.pdf`});
+    $('ovPlM').classList.add('hide');flash('plMsg','s',`Planilla enviada a ${r.a}.`)}catch(e){b.disabled=false;flash('pzMsg','e',e.message||'No se pudo enviar.')}};
 /* PDF de la planilla (mismo formato que los demás PDF) */
 async function pdfCtl(nro,msg){flash(msg,'s','Buscando la planilla…');try{const c=await gs('controlStock',TK,nro);c.movil=/móvil/.test(c.key);savePdf(P=>pdfStock(P,c),`PLANILLA_STOCK_${c.nro}_${slug(c.key)}.pdf`,msg)}catch(e){flash(msg,'e',e.message||'No se pudo armar la planilla.')}}
 function pdfStock(P,c){const d=P.doc,M=P.M,W=P.W,ink=()=>d.setTextColor(16,40,43),font=(st,sz)=>{d.setFont('helvetica',st);d.setFontSize(sz)};
@@ -2791,7 +2797,7 @@ const XL={
 };
 /* Planilla de stock: descargar (stock actual de todas las unidades) */
 const STK_COLS_X=['Unidad','Tipo','Ítem','Presentación / dosis','Cantidad','Vence (MM/AAAA)','Mínimo'];
-async function stockExcelBajar(msg){flash(msg,'s','Armando la planilla con el stock de todas las unidades…');let U;try{U=await gs('stockExport',TK)}catch(e){flash(msg,'e',e.message);return}
+async function stockExcelBajar(msg,una){flash(msg,'s',una?'Armando la planilla con el stock de su unidad…':'Armando la planilla con el stock de todas las unidades…');let U;try{U=await gs(una?'stockEnfExport':'stockExport',TK)}catch(e){flash(msg,'e',e.message);return}
   const R=[STK_COLS_X.map(v=>({v,s:1}))],I={s:2};
   U.forEach(u=>u.items.forEach(x=>{const L=(x.lotes||[]).filter(l=>+l.c>0);const base=[{v:u.key,s:3},{v:x.tipo,s:3},{v:nb(x.n,x.p),s:3},{v:x.p||'',s:2}];
     if(L.length)L.forEach((l,i)=>R.push([...base,{v:+l.c,s:2},{v:l.v?l.v.slice(5,7)+'/'+l.v.slice(0,4):'',s:2},{v:i===0&&x.min?x.min:'',s:2}]));
@@ -2799,7 +2805,7 @@ async function stockExcelBajar(msg){flash(msg,'s','Armando la planilla con el st
   const UN=[['Unidad','Área / lugar','Móvil – dominio'].map(v=>({v,s:1})),...U.map(u=>[{v:u.key,s:3},{v:u.cab.area||'',s:2},{v:u.movil?(u.cab.dominio||''):'(no corresponde)',s:u.movil?2:3}])];
   const INS=[[{v:'Planilla de stock – SiGUS DATUM',s:4}],[''],['Cómo usarla'],['1. En la hoja «Stock» complete las celdas amarillas: Presentación / dosis, Cantidad, Vence (MM/AAAA) y Mínimo.'],['   Si un ítem tiene dos presentaciones (por ejemplo HIDROCORTISONA 100 mg y 500 mg), va en filas separadas y queda como dos ítems distintos.'],['2. Una fila por cada vencimiento: si un medicamento tiene 1 que vence 11/2026 y 9 que vencen 07/2027, van dos filas con el mismo ítem.'],['3. Cantidad 0 = sin stock. Cantidad vacía = no se cambia lo que ya está cargado.'],['4. Para agregar un ítem nuevo, agregue una fila con la unidad, el tipo (Medicación, Insumo o Equipamiento) y el nombre.'],['5. No cambie los nombres de la columna «Unidad» (ej.: «US FIJA TPC», «TPC 1 · US móvil»).'],['6. En la hoja «Unidades» puede cargar el área/lugar y el dominio de cada ambulancia.'],['7. En el sistema: Stock de la unidad → «Cargar planilla Excel». Primero muestra una vista previa y después se aplica.'],[''],['Los ítems que no figuran en la planilla quedan como están.']];
   const buf=XL.escribir([{name:'Stock',rows:R,widths:[22,15,40,26,11,17,10],freeze:true},{name:'Unidades',rows:UN,widths:[22,30,20],freeze:true},{name:'Instrucciones',rows:INS,widths:[120]}]);
-  await saveFile(`STOCK_UNIDADES_${hoy()}.xlsx`,buf,msg,'Planilla Excel descargada.')}
+  await saveFile(una?`STOCK_${slug(U[0].key)}_${hoy()}.xlsx`:`STOCK_UNIDADES_${hoy()}.xlsx`,buf,msg,'Planilla Excel descargada.')}
 /* Planilla de stock: cargar */
 let IMP=null;
 ['bImpClose','bImpCancel'].forEach(k=>document.addEventListener('click',e=>{if(e.target.id===k)$('ovImp').classList.add('hide')}));
@@ -2887,10 +2893,10 @@ function padForm(dni){const r=dni?PAD.map.get(dni):null;PDED=dni||'';$('pdFTit')
 $('bPdNew').onclick=()=>padForm('');$('bPdFCan').onclick=()=>$('pdForm').classList.add('hide');
 $('bPdFSave').onclick=async()=>{const o={};PAD_K.forEach(k=>o[k]=$('pdf_'+k).value.trim());o.dni=o.dni.replace(/\D/g,'');
   if(!o.dni){flash('pdFMsg','e','Falta el DNI.');return}if(o.fnac){const f=padFecha(o.fnac);if(f.err){flash('pdFMsg','e','Fecha de nacimiento: use dd/mm/aaaa.');return}o.fnac=f.v}
-  const b=$('bPdFSave');b.disabled=true;try{await gs('padronEditar',TK,o,PDED);$('pdForm').classList.add('hide');await padSync(0,true);flash('pdMsg','s','Trabajador guardado en el padrón.')}catch(e){flash('pdFMsg','e',e.message)}finally{b.disabled=false}};
+  const b=$('bPdFSave');b.disabled=true;try{await gs('padronEditar',TK,o,PDED);$('pdForm').classList.add('hide');await padSync(0,true);flash('pdrMsg','s','Trabajador guardado en el padrón.')}catch(e){flash('pdFMsg','e',e.message)}finally{b.disabled=false}};
 $('pdList').onclick=async e=>{const ed=e.target.closest('[data-pde]');if(ed){padForm(ed.dataset.pde);$('pdForm').scrollIntoView({block:'center'});return}
   const q=e.target.closest('[data-pdq]');if(!q)return;if(q.dataset.c!=='1'){q.dataset.c='1';q.textContent='¿Quitar?';setTimeout(()=>{if(q.isConnected){q.dataset.c='';q.textContent='Quitar'}},5000);return}
-  q.disabled=true;try{await gs('padronQuitar',TK,q.dataset.pdq);await padSync(0,true);flash('pdMsg','s','Trabajador quitado del padrón (sus atenciones no se tocan).')}catch(x){flash('pdMsg','e',x.message)}};
+  q.disabled=true;try{await gs('padronQuitar',TK,q.dataset.pdq);await padSync(0,true);flash('pdrMsg','s','Trabajador quitado del padrón (sus atenciones no se tocan).')}catch(x){flash('pdrMsg','e',x.message)}};
 
 /* Cambios para revisar */
 async function padCambiosCargar(){if(ME?.rol!=='adm')return;try{PDCAMB=await gs('padronCambios',TK);PADP=PDCAMB.length;renderPadCamb();padPendUI()}catch(e){}}
@@ -2902,7 +2908,7 @@ function renderPadCamb(){const L=PDCAMB||[];if(!L.length){$('pdCamb').innerHTML=
       <td style="white-space:nowrap"><button class="btn p" type="button" data-pda="${esc(c.id)}">Aceptar</button> <button class="btn" type="button" data-pdd="${esc(c.id)}">Descartar</button></td></tr>`).join('')}</tbody></table>
     ${L.length>1?'<div class="acts"><button class="btn" type="button" data-pdd="*">Descartar todos</button><button class="btn p" type="button" data-pda="*">Aceptar todos</button></div>':''}<div id="pdCMsg"></div></div>`}
 $('pdCamb').onclick=async e=>{const b=e.target.closest('[data-pda],[data-pdd]');if(!b)return;const ac=b.hasAttribute('data-pda'),id=b.dataset.pda||b.dataset.pdd;
-  b.disabled=true;try{const n=await gs('padronResolver',TK,id==='*'?[]:[id],ac);if(ac)await padSync(0,true);await padCambiosCargar();flash('pdMsg','s',`${n} cambio${n>1?'s':''} ${ac?'pasado'+(n>1?'s':'')+' al padrón':'descartado'+(n>1?'s':'')}.`);if(!$('v-inicio').classList.contains('hide'))renderInicio()}catch(x){b.disabled=false;flash('pdMsg','e',x.message)}};
+  b.disabled=true;try{const n=await gs('padronResolver',TK,id==='*'?[]:[id],ac);if(ac)await padSync(0,true);await padCambiosCargar();flash('pdrMsg','s',`${n} cambio${n>1?'s':''} ${ac?'pasado'+(n>1?'s':'')+' al padrón':'descartado'+(n>1?'s':'')}.`);if(!$('v-inicio').classList.contains('hide'))renderInicio()}catch(x){b.disabled=false;flash('pdrMsg','e',x.message)}};
 document.addEventListener('click',e=>{if(!e.target.closest('[data-padrev]'))return;location.hash='config';setTimeout(padAbrir,150)});
 
 /* Excel: planilla modelo, padrón actual y carga */
@@ -2922,8 +2928,8 @@ function padLibro(rows){const R=[PAD_L.map(v=>({v,s:1})),...rows.map(r=>PAD_K.ma
   const cols=[['Empresa',EMPRESAS],['Obra social',OS],['ART',ART],['Servicio médico laboral',Object.keys(SML)],['Médico SML',[...new Set(Object.values(SML).flat())]],['Alojamiento',PAD_ALOJ]];
   const mx=Math.max(...cols.map(c=>c[1].length)),LS=[cols.map(c=>({v:c[0],s:1}))];for(let i=0;i<mx;i++)LS.push(cols.map(c=>c[1][i]?{v:c[1][i],s:3}:''));
   return XL.escribir([{name:'Padrón',rows:R,widths:[12,28,14,15,16,16,20,20,10,26,18,18,16,20,20,22],freeze:true},{name:'Instrucciones',rows:INS,widths:[14,28,14,15,16,16,20,20,10,26,18,18,16,20,20,22]},{name:'Listas',rows:LS,widths:[22,40,32,24,26,22],freeze:true}])}
-$('bPdModelo').onclick=()=>saveFile('PADRON_PERSONAL_planilla_modelo.xlsx',padLibro([]),'pdMsg','Planilla modelo descargada.');
-$('bPdBajar').onclick=async()=>{await padSync(0,true);if(!PAD.n){flash('pdMsg','e','El padrón está vacío: descargue la planilla modelo.');return}saveFile(`PADRON_PERSONAL_${hoy()}.xlsx`,padLibro([...PAD.rows].sort((a,b)=>(a[1]||'').localeCompare(b[1]||''))),'pdMsg','Padrón descargado.')};
+$('bPdModelo').onclick=()=>saveFile('PADRON_PERSONAL_planilla_modelo.xlsx',padLibro([]),'pdrMsg','Planilla modelo descargada.');
+$('bPdBajar').onclick=async()=>{await padSync(0,true);if(!PAD.n){flash('pdrMsg','e','El padrón está vacío: descargue la planilla modelo.');return}saveFile(`PADRON_PERSONAL_${hoy()}.xlsx`,padLibro([...PAD.rows].sort((a,b)=>(a[1]||'').localeCompare(b[1]||''))),'pdrMsg','Padrón descargado.')};
 $('bPdSubir').onclick=()=>{$('pdFile').value='';$('pdFile').click()};
 $('pdFile').onchange=()=>padLeerExcel($('pdFile').files[0]);
 function padFecha(x){if(x===''||x==null)return {v:''};
@@ -2934,11 +2940,11 @@ function padFecha(x){if(x===''||x==null)return {v:''};
   if(m=/^(\d{8})$/.exec(t)){const d=+t.slice(0,2),mo=+t.slice(2,4);if(d>=1&&d<=31&&mo>=1&&mo<=12)return {v:t.slice(0,2)+'/'+t.slice(2,4)+'/'+t.slice(4)}}
   return {err:true}}
 const PAD_HDR=[['dni',/^(dni|documento|nro documento|n documento|numero de documento|legajo)/],['sml',/^medico( del)? (sml|servicio)/],['emp',/(servicio medico|^sml$|serv medico)/],['nom',/(apellido|nombre)/],['fnac',/(nacim|^fecha nac|^f nac)/],['tel',/(telefono|celular|^tel)/],['empresa',/^empresa/],['funcion',/(funcion|puesto|cargo|tarea)/],['alojLugar',/^lugar/],['modulo',/modulo/],['aloj',/^aloj/],['os',/(obra social|^os$)/],['art',/^art\b/],['alg',/alerg/],['app',/(^app\b|antecedentes)/],['mh',/medicacion/]];
-async function padLeerExcel(file){if(!file)return;flash('pdMsg','s','Leyendo el Excel…');let H;
-  try{H=await XL.leer(await file.arrayBuffer());await padSync(0,true)}catch(e){flash('pdMsg','e',e.message);return}
+async function padLeerExcel(file){if(!file)return;flash('pdrMsg','s','Leyendo el Excel…');let H;
+  try{H=await XL.leer(await file.arrayBuffer());await padSync(0,true)}catch(e){flash('pdrMsg','e',e.message);return}
   const nombres=Object.keys(H);let R=null,hi=-1;
   for(const n of [nombres.find(x=>/padron/.test(nk(x))),...nombres].filter(Boolean)){const S0=H[n]||[];const i=S0.findIndex(r=>r.some(c=>PAD_HDR[0][1].test(nk(c))));if(i>=0){R=S0;hi=i;break}}
-  if(!R){flash('pdMsg','e','No se encontró la columna «DNI». Use la planilla modelo o agregue una columna con ese título.');return}
+  if(!R){flash('pdrMsg','e','No se encontró la columna «DNI». Use la planilla modelo o agregue una columna con ese título.');return}
   const C={},usada=new Set();R[hi].forEach((c,ci)=>{const h=nk(c);if(!h)return;const m=PAD_HDR.find(([k,re])=>!(k in C)&&re.test(h));if(m){C[m[0]]=ci;usada.add(ci)}});
   const filas=[],err=[],av=[],visto={};
   R.slice(hi+1).forEach((r,i)=>{const fila=hi+i+2,get=k=>k in C?r[C[k]]:'';const txt=k=>{const v=get(k);return v==null?'':typeof v==='number'?String(v):String(v).trim()};
@@ -2957,7 +2963,7 @@ async function padLeerExcel(file){if(!file)return;flash('pdMsg','s','Leyendo el 
   const nuevos=[],camb=[];let igual=0;
   filas.forEach(o=>{const r=PAD.map.get(o.dni);if(!r){nuevos.push(o);return}const ch=PAD_K.slice(1).filter((k,j)=>o[k]&&o[k]!==String(r[j+1]||'').trim()).map(k=>[k,String(r[PAD_K.indexOf(k)]||''),o[k]]);if(ch.length)camb.push({o,ch});else igual++});
   const quitar=modo==='reemplazar'?PAD.rows.filter(r=>!visto[r[0]]).length:0;
-  PADIMP={filas:filas.map(o=>{const x={...o};delete x.fila;return x}),err,modo,file:file.name,n:nuevos.length+camb.length};$('pdMsg').innerHTML='';
+  PADIMP={filas:filas.map(o=>{const x={...o};delete x.fila;return x}),err,modo,file:file.name,n:nuevos.length+camb.length};$('pdrMsg').innerHTML='';
   const det=[...err.map(e=>`<tr style="cursor:default"><td>${e.fila}</td><td>${esc(e.dni)}</td><td>${esc(e.nom||'—')}</td><td><span class="pdtg e">Error</span> ${esc(e.m)}</td></tr>`),
     ...nuevos.slice(0,150).map(o=>`<tr style="cursor:default"><td>${o.fila}</td><td>${esc(o.dni)}</td><td>${esc(o.nom||'(sin nombre)')}</td><td><span class="pdtg n">Nuevo</span> ${esc([o.empresa,o.funcion,o.os].filter(Boolean).join(' · ')||'Solo DNI: se acepta igual')}</td></tr>`),
     ...camb.slice(0,150).map(({o,ch})=>`<tr style="cursor:default"><td>${o.fila}</td><td>${esc(o.dni)}</td><td>${esc(o.nom||PAD.map.get(o.dni)[1]||'—')}</td><td><span class="pdtg c">Cambia</span> ${ch.map(([k,a,b])=>`${esc(PAD_L[PAD_K.indexOf(k)])}: ${a?`<span class="pdold">${esc(a)}</span> → `:''}<b class="pdnew">${esc(b)}</b>`).join(' · ')}</td></tr>`)];
@@ -2972,7 +2978,7 @@ async function padLeerExcel(file){if(!file)return;flash('pdMsg','s','Leyendo el 
 $('bPadErr').onclick=()=>{if(!PADIMP)return;saveFile('PADRON_errores.xlsx',XL.escribir([{name:'Errores',rows:[['Fila','DNI','Apellido y nombre','Motivo'].map(v=>({v,s:1})),...PADIMP.err.map(e=>[{v:e.fila,s:3},{v:String(e.dni||''),s:3},{v:e.nom||'',s:3},{v:e.m,s:3}])],widths:[8,14,30,50],freeze:true}]),'padMsg','Errores descargados.')};
 $('bPadGo').onclick=async()=>{if(!PADIMP)return;const b=$('bPadGo');b.disabled=true;flash('padMsg','s','Guardando el padrón…');
   try{const r=await gs('padronAplicar',TK,PADIMP.filas,PADIMP.modo);$('ovPad').classList.add('hide');await padSync(0,true);
-    flash('pdMsg','s',`Padrón actualizado: ${r.nuevos} nuevos, ${r.cambios} con cambios${r.quitados?`, ${r.quitados} quitados`:''}. Total: ${r.total} trabajadores.`)}catch(e){b.disabled=false;flash('padMsg','e',e.message)}};
+    flash('pdrMsg','s',`Padrón actualizado: ${r.nuevos} nuevos, ${r.cambios} con cambios${r.quitados?`, ${r.quitados} quitados`:''}. Total: ${r.total} trabajadores.`)}catch(e){b.disabled=false;flash('padMsg','e',e.message)}};
 
 /* ---------- Pedido interno (DATUM) desde Stock U.S. ---------- */
 const PI_MOT=['Vencimiento','Rotura','Faltante','Recambio','Otro'];let PI=null,PIREC=null;
@@ -3156,8 +3162,10 @@ function chS5(){const W=CH.W,v=chVeh(),R=CH.d.receptores||[],base=(W.momento||'r
 async function choEnviarInsp(){const W=CH.W,b=$('bChEnviar'),base=(W.momento||'relevo')!=='relevo';if(!base&&!W.recibeId){flash('choMsg','e','Elija a quién entrega el vehículo.');return}if(!$('chClave').value){flash('choMsg','e','Escriba su clave para firmar.');$('chClave').focus();return}
   b.disabled=true;b.textContent='Enviando…';try{const it={};Object.keys(W.items).forEach(k=>{const o=W.items[k];if(o&&o.r&&o.r!=='B')it[k]={r:o.r,obs:o.obs||'',fotos:o.fotos||[]}});
     const r=await gs('choEntregar',TK,{nro:W.nro,vehId:W.vehId,km:W.km,doc:W.doc,items:it,comb:W.comb,obs:W.obs,recibeId:base?'':W.recibeId,momento:W.momento||'relevo',clave:$('chClave').value});
-    let env='';if(r.final){b.textContent='Armando el PDF…';try{const x=await gs('choDetalle',TK,r.nro),buf=await chPdfBuf(x);const o=await gs('choEnviar',TK,x.nro,b64buf(buf),`INSPECCION_VEHICULAR_${x.nro}.pdf`);env=o.a}catch(y){env='!'}}
-    CH.W=null;CH.view='ini';await choCargar();flash('choMsg','s',r.final?`Planilla ${r.nro} firmada.${env&&env!=='!'?' PDF enviado a '+env+'.':env==='!'?' No se pudo enviar el mail: el administrador la ve en Inspecciones.':' El PDF quedó guardado.'}`:`Planilla ${r.nro} enviada a ${r.recibe}. Cuando la acepte, se envía el PDF.`);try{$('choMsg').scrollIntoView({block:'center'})}catch(e){}}
+    /* 4.55: apenas se guarda, se confirma; la lista y el PDF (si es en la base) se actualizan solos */
+    const nr=r.nro,ms=t=>{flash('choMsg','s',t);try{$('choMsg').scrollIntoView({block:'center'})}catch(e){}};let tx=r.final?`Planilla ${nr} firmada. Enviando el PDF…`:`Planilla ${nr} enviada a ${r.recibe}. Cuando la acepte, se envía el PDF.`;
+    CH.W=null;CH.view='ini';choRender();ms(tx);choCargar(true).then(()=>{if(CH.view==='ini'&&$('choMsg'))flash('choMsg','s',tx)});
+    if(r.final)gs('choDetalle',TK,nr).then(x=>chPdfSale(x).fin).catch(()=>'!').then(e=>{tx=chEnvTxt(nr,e);if(CH.view==='ini'&&$('choMsg'))flash('choMsg',e[0]==='!'?'w':'s',tx);else toast442(tx)})}
   catch(e){b.disabled=false;b.textContent='Enviar para que acepte';flash('choMsg','e',e.message)}}
 /* Fotos: se achican en el celular (unos 150-200 KB) y se suben al Drive */
 async function chFotoSubir(file,nombre){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
@@ -3220,20 +3228,34 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!REC)retur
 document.addEventListener('input',e=>{const t=e.target;if(REC&&t.dataset&&t.dataset.crobs!=null&&REC.difs[t.dataset.crobs])REC.difs[t.dataset.crobs].obs=t.value});
 document.addEventListener('change',async e=>{const t=e.target;if(!(REC&&t.dataset&&t.dataset.crfoto))return;const o=REC.difs[t.dataset.crfoto];const fs=[...t.files].slice(0,3-(o.fotos||[]).length);if(!fs.length)return;flash('crMsg','s','Subiendo foto…');
   try{for(const f of fs){const id=await chFotoSubir(f,'Recepcion '+REC.x.movil+' '+t.dataset.crfoto);o.fotos=[...(o.fotos||[]),id]}$('crMsg').innerHTML='';recRender()}catch(x){flash('crMsg','e','No se pudo subir la foto.')}});
+/* ---------- 4.55: el PDF de la inspección se arma y se envía en segundo plano. Si se cierra SiGUS antes, sale al volver a entrar ---------- */
+const chPendL=()=>{try{return JSON.parse(localStorage.getItem('sigus-chpdf')||'[]')}catch(e){return []}},chPendG=L=>{try{localStorage.setItem('sigus-chpdf',JSON.stringify(L.slice(-10)))}catch(e){}};
+const CHSAL=new Set();
+function chPdfSale(x,auto){CHSAL.add(x.nro);const uid=ME&&ME.id;chPendG([...chPendL().filter(p=>p.n!==x.nro),{n:x.nro,u:uid,t:Date.now()}]);const buf=chPdfBuf(x);buf.catch(()=>{});
+  const fin=(async()=>{try{const b=await buf,o=await gs('choEnviar',TK,x.nro,b64buf(b),`INSPECCION_VEHICULAR_${x.nro}${x.movil?'_MOVIL_'+slug(x.movil):x.patente?'_'+slug(x.patente):''}.pdf`,!!auto);chPendG(chPendL().filter(p=>p.n!==x.nro));return o.a||''}
+    catch(e){const red=typeof esRed==='function'&&esRed(e);if(!red&&!/SESION/.test(e.message||''))chPendG(chPendL().filter(p=>p.n!==x.nro));return '!'+(red?'sin conexión: sale solo al volver a entrar':(e.message||'error'))}finally{CHSAL.delete(x.nro)}})();return {buf,fin}}
+const chErrMail=t=>/MailApp|send_mail|permis|authoriz/i.test(t)?'falta autorizar el envío de mails: avísele al administrador':String(t).slice(0,160);
+const chEnvTxt=(n,e)=>e===''?`Planilla ${n}: el PDF quedó guardado.`:e[0]==='!'?`Planilla ${n} guardada. No se pudo enviar el mail (${chErrMail(e.slice(1))}).`:`Planilla ${n}: PDF enviado a ${e}.`;
+function chEnvHtml(e){if(e===undefined)return '<div class="msg s" style="display:flex;gap:8px;align-items:center"><span class="spin"></span><span>La firma ya quedó guardada. Enviando el PDF… Puede tocar «Listo».</span></div>';
+  return `<div class="msg ${e&&e[0]!=='!'?'s':'w'}" style="overflow-wrap:anywhere">${e===''?'No hay grupo de mail «Inspección vehicular»: el PDF quedó guardado en el Drive. El administrador lo configura en Configuración → Grupos de mail.':e[0]==='!'?'La planilla quedó firmada y guardada, pero no se pudo enviar el mail ('+esc(chErrMail(e.slice(1)))+').':'PDF enviado a '+esc(e)+'.'}</div>`}
+async function chPdfPend(){if(!TK||!ME||(typeof PRAC!=='undefined'&&PRAC.on))return;for(const p of chPendL().filter(p=>p.u===ME.id&&!CHSAL.has(p.n)&&Date.now()-p.t>60000)){if(Date.now()-p.t>3*864e5){chPendG(chPendL().filter(q=>q.n!==p.n));continue}
+  try{const x=await gs('choDetalle',TK,p.n);await chPdfSale(x,true).fin}catch(e){if(!/SESION/.test(e.message||'')&&!(typeof esRed==='function'&&esRed(e)))chPendG(chPendL().filter(q=>q.n!==p.n))}}}
+setTimeout(function rev(){chPdfPend().catch(()=>{});setTimeout(rev,120000)},25000);
 async function recFirmar(acepta){const cl=$('crClave').value;if(!cl){flash('crMsg','e','Escriba su clave para firmar.');$('crClave').focus();return}
   if(!acepta&&!String(REC.mot||'').trim()){flash('crMsg','e','Escriba el motivo.');return}
   const fal=Object.keys(REC.difs).filter(k=>CH_FOTO_OBL.includes(REC.difs[k].r)&&!(REC.difs[k].fotos||[]).length);if(acepta&&fal.length){flash('crMsg','e','Falta la foto de: '+fal.join(', ')+'.');return}
   const b=$(acepta?'bCrOk':'bCrNo2');b.disabled=true;b.textContent='Firmando…';
   try{const r=await gs('choRecibir',TK,REC.x.nro,{acepta,clave:cl,difs:REC.difs,sol:REC.sol||'',motivo:REC.mot||''});
     if(!acepta){$('ovChRec').classList.add('hide');REC=null;if(ME.rol==='cho')await choCargar();else sync(true);flash(ME.rol==='cho'?'choMsg':'iniChoMsg','s','Listo: la planilla vuelve al que la entregó para corregir.');return}
-    flash('crMsg','s','Firmado. Armando el PDF y enviándolo…');const x=await gs('choDetalle',TK,REC.x.nro),buf=await chPdfBuf(x);let env='';
-    try{const o=await gs('choEnviar',TK,x.nro,b64buf(buf),`INSPECCION_VEHICULAR_${x.nro}_MOVIL_${slug(x.movil)}.pdf`);env=o.a}catch(y){env='!'+y.message}
+    /* 4.55: la firma ya quedó guardada: se confirma en el momento y el PDF sale solo */
+    const x=r.x||await gs('choDetalle',TK,REC.x.nro),T0=chPdfSale(x);
     $('crBody').innerHTML=`<div style="text-align:center;padding:10px 0"><div class="chokk">Recibido</div><h3 style="margin:8px 0">${esc(r.est)}</h3><p>Planilla N.º ${esc(x.nro)}</p></div>
       <div class="fe"><small>Firmado electrónicamente por:</small><b>${esc(String(x.firmaE).split('|')[0])}</b><small>${esc(String(x.firmaE).split('|')[1]||'')}</small></div><div class="fel">Entregó: ${esc(String(x.firmaE).split('|')[0])}</div>
       <div class="fe" style="margin-top:10px"><small>Firmado electrónicamente por:</small><b>${esc(String(x.firmaR).split('|')[0])}</b><small>${esc(String(x.firmaR).split('|')[1]||'')}</small></div><div class="fel">Recibió: ${esc(String(x.firmaR).split('|')[0])}</div>
-      <div class="msg ${env&&env[0]!=='!'?'s':'w'}">${env&&env[0]!=='!'?'PDF enviado a '+esc(env)+'.':env[0]==='!'?'No se pudo enviar el mail ('+esc(env.slice(1))+'). El PDF quedó guardado.':'No hay grupo de mail «Inspección vehicular»: el PDF quedó guardado en el Drive. El administrador lo configura en Configuración → Grupos de mail.'}</div>
+      <div id="crEnvE">${chEnvHtml()}</div>
       <div class="acts"><button class="btn" type="button" id="bCrPdf">Ver PDF</button><button class="btn p" type="button" id="bCrFin">Listo</button></div>`;
-    $('bCrPdf').onclick=()=>verPdfBuf(`INSPECCION_VEHICULAR_${x.nro}.pdf`,buf);$('bCrFin').onclick=async()=>{$('ovChRec').classList.add('hide');REC=null;if(ME.rol==='cho')await choCargar();else sync(true)};$('crMsg').innerHTML=''}
+    T0.fin.then(e=>{const o=$('crEnvE');if(o)o.innerHTML=chEnvHtml(e);else toast442(chEnvTxt(x.nro,e),e[0]==='!'?'e':'s')});
+    $('bCrPdf').onclick=async()=>{const b=$('bCrPdf');b.disabled=true;try{verPdfBuf(`INSPECCION_VEHICULAR_${x.nro}.pdf`,await T0.buf)}catch(e){flash('crMsg','e','No se pudo armar el PDF. Está en «Mis planillas».')}finally{b.disabled=false}};$('bCrFin').onclick=async()=>{$('ovChRec').classList.add('hide');REC=null;if(ME.rol==='cho')choCargar(true);else sync(true)};$('crMsg').innerHTML='';if(ME.rol==='cho')choCargar(true);else sync(true)}
   catch(e){b.disabled=false;b.textContent=acepta?'Aceptar y firmar':'Confirmar: no acepto';flash('crMsg','e',e.message)}}
 $('bCrClose').onclick=()=>{$('ovChRec').classList.add('hide');REC=null};
 function b64buf(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
@@ -3299,7 +3321,7 @@ async function renderFlota(){$('flBody').innerHTML='<div class="empty">Cargando�
 function flRender(){const F=FLOTA,k=F.kpi;const st=(t,c)=>`<span class="vst ${c}">${esc(t)}</span>`;
   const card=v=>{const rojo=v.sinInsp||v.docs.some(d=>d.k==='r')||(v.kmProx&&v.km&&+v.kmProx-+v.km<=0),amar=!rojo&&(v.prob.length||v.docs.length||v.pend.length);const kmF=v.kmProx&&v.km?(+v.kmProx-+v.km):null;
     return `<div class="vcard ${!v.eq?'libre':rojo?'rojo':amar?'amar':''}"><div class="vh"><b>${esc(v.unidad||'Sin unidad')} · ${esc(vTxt(v.movil,v.patente))}</b><span>${!v.activo?st('Inactivo','g'):v.eq?st('En uso','v'):st('Libre','g')}${v.sinInsp?' '+st(v.horas==null?'Nunca inspeccionado':'Sin inspección hace '+v.horas+' h','r'):''}</span></div>
-    <div class="vg"><div><small>Equipo</small>${v.eq?`Chofer <b>${esc(v.eq.cho)}</b>${v.eq.desde?' desde '+esc(new Date(v.eq.desde).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):''}<br><span class="hint">Médico ${esc(v.eq.med||'—')} · Enf. ${esc(v.eq.enf||'—')}</span>`:'<span class="hint">Sin chofer asignado</span>'}</div>
+    <div class="vg"><div><small>Equipo</small>${v.eq?`Chofer <b>${esc(v.eq.cho)}</b>${v.eq.desde?' desde '+esc(new Date(v.eq.desde).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):''}<br><span class="hint">Médico ${esc(v.eq.med||'—')} · Enfermero ${esc(v.eq.enf||'—')}</span>`:'<span class="hint">Sin chofer asignado</span>'}</div>
     <div><small>Última inspección</small>${v.ult?`${esc(fmtF(v.ult.fecha).slice(0,5))} ${esc(v.ult.hora)} · N.º ${esc(String(v.ult.nro).slice(-4))} · ${esc(v.ult.cho)}`:'—'}<br>${v.prob.length?st(v.prob.length+' problema'+(v.prob.length>1?'s':'')+' abierto'+(v.prob.length>1?'s':'')+': '+v.prob.join(', '),'a'):st('sin problemas abiertos','v')}${v.pend.length?'<br>'+st('Entrega esperando a '+v.pend[0].recibe+' desde '+v.pend[0].hora,'a'):''}</div>
     <div><small>Vehículo</small>${v.km?'KM '+esc(kmTxt(v.km)):'KM —'}${kmF!=null?' · '+(kmF<=0?st('service pasado','r'):kmF<=1500?st('service en '+kmTxt(kmF)+' km','a'):'service en '+esc(kmTxt(kmF))+' km'):''}<br>${v.docs.length?v.docs.map(d=>st(d.n+' '+d.t,d.k==='r'?'r':'a')).join(' '):st('documentación al día','v')}</div></div>
     <div class="va">${v.ult?`<button class="btn" type="button" data-chpdf="${esc(v.ult.nro)}">Última planilla</button>`:''}${v.eq?`<button class="btn" type="button" data-flib="${esc(v.id)}">Liberar</button>`:''}<button class="btn" type="button" data-fasg="${esc(v.id)}">${v.eq?'Asignar a otro chofer':'Asignar a un chofer'}</button></div>
@@ -3806,13 +3828,13 @@ const CRED_L=['N.º de credencial','DNI','Apellido y nombre','Empresa','Sector /
 const CRED_HDR=[['cred',/(credencial|tarjeta|n tarjeta|codigo de barras|^codigo$|^legajo$)/],['dni',/^(dni|documento|nro documento|n documento)/],['nom',/(apellido|nombre)/],['empresa',/^(empresa|contratista)/],['sector',/(sector|area)/],['hab',/(habilit|estado)/],['alta',/(alta|desde)/],['vence',/(vence|baja|hasta|vencimiento)/]];
 function credLibro(rows){const R=[CRED_L.map(v=>({v,s:1})),...rows.map(r=>CRED_K.map((k,j)=>({v:String(r[j]||''),s:3})))];if(!rows.length)for(let i=0;i<60;i++)R.push(CRED_K.map(()=>({v:'',s:2})));
   return XL.escribir([{name:'Credenciales',rows:R,widths:[18,13,30,26,18,20,14,14],freeze:true},{name:'Instrucciones',rows:[[{v:'Credenciales VMOS – control de alcoholemia',s:4}],[''],['1. Una fila por trabajador. Obligatorio: N.º de credencial (el número debajo del código de barras, con los ceros de adelante).'],['2. Muy recomendado: DNI, apellido y nombre y empresa. Credencial habilitada: Sí o No. Fechas: dd/mm/aaaa.'],['3. Sirve también un Excel con otras columnas: el sistema reconoce los títulos (credencial, DNI, nombre, empresa, sector).'],['4. Una celda vacía no elimina el dato que ya estaba cargado.']],widths:[110]}])}
-$('bCrModelo').onclick=()=>saveFile('CREDENCIALES_planilla_modelo.xlsx',credLibro([]),'crMsg','Planilla modelo descargada.');
-$('bCrBajar').onclick=async()=>{try{const r=await gs('credenciales',TK);if(!r.rows.length){flash('crMsg','e','Todavía no hay credenciales cargadas.');return}saveFile(`CREDENCIALES_${hoy()}.xlsx`,credLibro(r.rows),'crMsg','Credenciales descargadas.')}catch(e){flash('crMsg','e',e.message)}};
+$('bCrModelo').onclick=()=>saveFile('CREDENCIALES_planilla_modelo.xlsx',credLibro([]),'credMsg','Planilla modelo descargada.');
+$('bCrBajar').onclick=async()=>{try{const r=await gs('credenciales',TK);if(!r.rows.length){flash('credMsg','e','Todavía no hay credenciales cargadas.');return}saveFile(`CREDENCIALES_${hoy()}.xlsx`,credLibro(r.rows),'credMsg','Credenciales descargadas.')}catch(e){flash('credMsg','e',e.message)}};
 $('bCrSubir').onclick=()=>{$('crFile').value='';$('crFile').click()};
-$('crFile').onchange=async()=>{const f=$('crFile').files[0];if(!f)return;flash('crMsg','s','Leyendo el Excel…');let H,act;
-  try{if(/\.csv$/i.test(f.name)){const t=await f.text(),sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',';H={CSV:t.split(/\r?\n/).map(l=>l.split(sep).map(x=>x.replace(/^"|"$/g,'').trim()))}}else H=await XL.leer(await f.arrayBuffer());act=await gs('credenciales',TK)}catch(e){flash('crMsg','e',e.message);return}
+$('crFile').onchange=async()=>{const f=$('crFile').files[0];if(!f)return;flash('credMsg','s','Leyendo el Excel…');let H,act;
+  try{if(/\.csv$/i.test(f.name)){const t=await f.text(),sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',';H={CSV:t.split(/\r?\n/).map(l=>l.split(sep).map(x=>x.replace(/^"|"$/g,'').trim()))}}else H=await XL.leer(await f.arrayBuffer());act=await gs('credenciales',TK)}catch(e){flash('credMsg','e',e.message);return}
   let R=null,hi=-1;for(const n of Object.keys(H)){const i=(H[n]||[]).findIndex(r=>r.some(c=>CRED_HDR[0][1].test(nk(c))));if(i>=0){R=H[n];hi=i;break}}
-  if(!R){flash('crMsg','e','No se encontró la columna del N.º de credencial. Use la planilla modelo.');return}
+  if(!R){flash('credMsg','e','No se encontró la columna del N.º de credencial. Use la planilla modelo.');return}
   const C={};R[hi].forEach((c,ci)=>{const h=nk(c);if(!h)return;const m=CRED_HDR.find(([k,re])=>!(k in C)&&re.test(h));if(m)C[m[0]]=ci});
   const filas=[],err=[],visto={},M=new Map((act.rows||[]).map(r=>[credN(r[0]),r]));let nuevos=0,camb=0;
   R.slice(hi+1).forEach((r,i)=>{const fila=hi+i+2,g=k=>k in C?String(r[C[k]]??'').trim():'';if(!CRED_K.some(k=>g(k)))return;
@@ -3821,10 +3843,10 @@ $('crFile').onchange=async()=>{const f=$('crFile').files[0];if(!f)return;flash('
     const o={cred:cr,dni:g('dni').replace(/\.0+$/,'').replace(/\D/g,''),nom:g('nom'),empresa:g('empresa'),sector:g('sector'),hab:/^(si|sí|s|habilitada|activo|activa)$/i.test(g('hab'))?'Sí':/^(no|n|inhabilitada|baja|inactivo)$/i.test(g('hab'))?'No':g('hab'),alta:g('alta')?padFecha(r[C.alta]).v||g('alta'):'',vence:g('vence')?padFecha(r[C.vence]).v||g('vence'):''};
     const a=M.get(k);if(!a)nuevos++;else if(CRED_K.slice(1).some((kk,j)=>o[kk]&&o[kk]!==a[j+1]))camb++;filas.push(o)});
   const modo=document.querySelector('input[name=crModo]:checked')?.value||'actualizar';CRIMP={filas,modo};
-  $('crRev').innerHTML=`<div class="pdcb" style="border-color:var(--pri);background:#f4fbf9"><b>${esc(f.name)}</b> · ${filas.length} filas válidas<div class="pdk" style="margin-top:6px"><div><b style="color:var(--pri)">${nuevos}</b>nuevas</div><div><b style="color:#b7791f">${camb}</b>con cambios</div><div><b>${filas.length-nuevos-camb}</b>sin cambios</div><div><b style="color:#c8163c">${err.length}</b>con errores (no se suben)</div></div>${err.length?`<div class="msg w" style="display:block">${err.slice(0,15).map(esc).join('<br>')}${err.length>15?`<br>… y ${err.length-15} más`:''}</div>`:''}<div class="acts"><button class="btn" type="button" id="bCrCan">Cancelar</button><button class="btn p" type="button" id="bCrGo" ${nuevos+camb||modo==='reemplazar'?'':'disabled'}>Confirmar y guardar</button></div></div>`;$('crMsg').innerHTML=''};
+  $('crRev').innerHTML=`<div class="pdcb" style="border-color:var(--pri);background:#f4fbf9"><b>${esc(f.name)}</b> · ${filas.length} filas válidas<div class="pdk" style="margin-top:6px"><div><b style="color:var(--pri)">${nuevos}</b>nuevas</div><div><b style="color:#b7791f">${camb}</b>con cambios</div><div><b>${filas.length-nuevos-camb}</b>sin cambios</div><div><b style="color:#c8163c">${err.length}</b>con errores (no se suben)</div></div>${err.length?`<div class="msg w" style="display:block">${err.slice(0,15).map(esc).join('<br>')}${err.length>15?`<br>… y ${err.length-15} más`:''}</div>`:''}<div class="acts"><button class="btn" type="button" id="bCrCan">Cancelar</button><button class="btn p" type="button" id="bCrGo" ${nuevos+camb||modo==='reemplazar'?'':'disabled'}>Confirmar y guardar</button></div></div>`;$('credMsg').innerHTML=''};
 let CRIMP=null;
 $('crRev').addEventListener('click',async e=>{if(e.target.closest('#bCrCan')){$('crRev').innerHTML='';CRIMP=null;return}const b=e.target.closest('#bCrGo');if(!b||!CRIMP)return;b.disabled=true;
-  try{const r=await gs('credAplicar',TK,CRIMP.filas,CRIMP.modo);$('crRev').innerHTML='';flash('crMsg','s',`Credenciales actualizadas: ${r.nuevos} nuevas, ${r.cambios} con cambios${r.quitados?`, ${r.quitados} quitadas`:''}. Total: ${r.total}.`)}catch(x){b.disabled=false;flash('crMsg','e',x.message)}});
+  try{const r=await gs('credAplicar',TK,CRIMP.filas,CRIMP.modo);$('crRev').innerHTML='';flash('credMsg','s',`Credenciales actualizadas: ${r.nuevos} nuevas, ${r.cambios} con cambios${r.quitados?`, ${r.quitados} quitadas`:''}. Total: ${r.total}.`)}catch(x){b.disabled=false;flash('credMsg','e',x.message)}});
 
 function tabOpen(on){$('tabWrap').classList.toggle('hide',!on);$('bTab').textContent=on?'Ocultar tablero estadístico':'Ver tablero estadístico';$('bTab').setAttribute('aria-expanded',on);if(on){renderTablero();requestAnimationFrame(drawChart);$('tabWrap').scrollIntoView({behavior:'smooth'})}}
 $('bTab').onclick=()=>tabOpen($('tabWrap').classList.contains('hide'));
@@ -3852,7 +3874,7 @@ let mailId=null;
 function mailTxt(a){return atRows(a).filter(([k])=>k!=='Estado'&&k!=='Enviado por mail').map(([k,v])=>`${k}: ${String(v).replace(/\n/g,'; ')}`).join('\n')+`\n\n— SiGUS DATUM`}
 function updMailLink(){const to=$('mTo').value.trim(),sub=$('mSub').value,body=$('mBody').value;$('bMOpen').href=`mailto:${encodeURIComponent(to).replace(/%2C/gi,',').replace(/%40/g,'@')}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`}
 function openMail(id){const a=S.at.get(id);if(!a)return;mailId=id;{const L=a.adj||[];$('mAdj').innerHTML=L.length?`<div class="f"><label>Adjuntos (marque los que quiera enviar)</label>${L.map(x=>`<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0"><input type="checkbox" data-madj="${esc(x.id)}" style="width:auto;height:auto"> ${esc(x.tipo)}${x.desc?' · '+esc(x.desc):''} <small style="color:var(--mute)">(${adjImg(x)?'foto: va en el anexo del PDF':'PDF: va aparte'})</small></label>`).join('')}</div>`:''}
-  $('mCupo').innerHTML='';cupoPedir();$('mTo').value=a.envio?.a||S.gen.mail||'';$('mCc').value='';grpSelect('mGrp',regOf(a)!=='medica'?'emp':a.tipo==='Incidente'?'incidente':a.tipo==='Enfermedad inculpable'?'inculpable':'otro','mTo','mCc');{const T=tplDe(({medica:'atencion',emp:'emp',gym:'gym'})[regOf(a)]||'atencion',datosAt(a),{asunto:`${REGL[regOf(a)]} – ${a.nom} – DNI ${a.dni} – ${fmtF(a.fecha)} ${a.hora||''}`,cuerpo:mailTxt(a)});$('mSub').value=T.asunto;$('mBody').value=T.cuerpo}
+  $('mCupo').innerHTML='';cupoPedir();$('mTo').value=a.envio?.a||S.gen.mail||'';$('mCc').value='';grpSelect('mGrp',regOf(a)==='gym'?usoHay('gym','emp'):regOf(a)!=='medica'?'emp':a.tipo==='Incidente'?'incidente':a.tipo==='Enfermedad inculpable'?'inculpable':'otro','mTo','mCc');{const T=tplDe(({medica:'atencion',emp:'emp',gym:'gym'})[regOf(a)]||'atencion',datosAt(a),{asunto:`${REGL[regOf(a)]} – ${a.nom} – DNI ${a.dni} – ${fmtF(a.fecha)} ${a.hora||''}`,cuerpo:mailTxt(a)});$('mSub').value=T.asunto;$('mBody').value=T.cuerpo}
   $('mMsg').innerHTML='';$('mDone').classList.add('hide');$('bMGmail').disabled=false;$('mAtt').textContent='Adjunto: '+pdfName(a);updMailLink();$('ovMail').classList.remove('hide');setTimeout(()=>$('mTo').focus(),30)}
 ['mTo','mSub','mBody'].forEach(k=>$(k).addEventListener('input',updMailLink));
 $('bMClose').onclick=()=>$('ovMail').classList.add('hide');
@@ -4458,7 +4480,7 @@ $('bPlaGen').onclick=async()=>{const tipo=radio('plat');if(!tipo){flash('plaMsg'
     try{await pdfRenderEn(r.buf,$('plaPrev'),()=>PLA.buf===r.buf)}catch(e){$('plaPrev').innerHTML=`<iframe src="${URL.createObjectURL(new Blob([r.buf],{type:'application/pdf'}))}" title="Vista del PDF" style="width:100%;height:60vh;border:0;background:#fff"></iframe>`}}
   catch(e){flash('plaMsg','e',e.message||'No se pudo generar el PDF.')}};
 $('bPlaBaja').onclick=()=>{if(PLA.buf){bajar(PLA.name,new Blob([PLA.buf],{type:'application/pdf'}));flash('plaMsg2','s','PDF descargado. Revise la carpeta Descargas.')}};
-$('bPlaMail').onclick=()=>{const t=plaMailTexto();$('plaTo').value='';$('plaCc').value='';const hay=grpSelect('plaGrp',PLA.tipo==='gym'&&GRUPOS.some(x=>x.uso==='emp')?'emp':'registro','plaTo','plaCc');$('plaSub').value=t.subj;$('plaBody').value=t.body;$('plaMsg3').innerHTML='';$('plaCupo').innerHTML='';cupoPedir();plaUltPintar();plaPaso(3);if(!hay)setTimeout(()=>$('plaTo').focus(),50)};
+$('bPlaMail').onclick=()=>{const t=plaMailTexto();$('plaTo').value='';$('plaCc').value='';const hay=grpSelect('plaGrp',PLA.tipo==='med'?'registro':PLA.tipo==='gym'?usoHay('gym','emp','registro'):usoHay('emp','registro'),'plaTo','plaCc');$('plaSub').value=t.subj;$('plaBody').value=t.body;$('plaMsg3').innerHTML='';$('plaCupo').innerHTML='';cupoPedir();plaUltPintar();plaPaso(3);if(!hay)setTimeout(()=>$('plaTo').focus(),50)};
 /* 4.41: últimos mails usados en planillas (en este equipo) */
 function plaUlt(){try{return JSON.parse(localStorage.getItem('datum-plaUlt')||'[]')}catch(e){return []}}
 function plaUltPintar(){const L=plaUlt();$('plaUlt').innerHTML=L.length?'Últimos usados: '+L.map(m=>`<a href="#" data-plault="${esc(m)}" style="color:var(--pri);font-weight:700">${esc(m)}</a>`).join(' · '):''}
@@ -5430,12 +5452,17 @@ let GYFILL=null;
   if(GYFILL.ids.pEmpresa)try{syncEmpSel()}catch(e){}if(GYFILL.ids.pFnac)try{updEdad()}catch(e){}GYFILL=null}}catch(e){}return _oi.apply(this,arguments)}}
 /* ===== SiGUS PRUEBA: entrar sin acordarse de claves (medico/medico, enfermero/enfermero, chofer/chofer) ===== */
 let PRDEMO=null;
+/* 4.60: el administrador de prueba queda guardado solo en el equipo donde ya entró un administrador */
+function prAdmLeer(){try{const d=JSON.parse(lsG('sigus-pr-adm')||'null');return d&&d.usuario&&d.clave?d:null}catch(e){return null}}
+{const _g=gs;gs=function(fn,...a){const p=_g(fn,...a);if(fn==='ingresar'||fn==='sesion'||fn==='cambiarClave')p.then(()=>setTimeout(()=>{if(ENT.prueba&&TK&&ME&&ME.rol==='adm'&&!prAdmLeer0())gs('pruebaDemoAdm',TK).then(d=>{if(d){PRADM_OK=true;lsP('sigus-pr-adm',JSON.stringify(d))}}).catch(()=>{})},2500)).catch(()=>{});return p}}
+let PRADM_OK=false;const prAdmLeer0=()=>PRADM_OK;
 function prDemoCargar(){if(!ENT.prueba)return Promise.resolve(null);if(PRDEMO)return Promise.resolve(PRDEMO);return gs('pruebaDemo').then(d=>{PRDEMO=d||null;return PRDEMO}).catch(()=>null)}
 {let n=0;const t=setInterval(()=>{if(ENT.prueba){clearInterval(t);prDemoCargar()}else if(++n>40)clearInterval(t)},500)}
-document.addEventListener('click',e=>{const b=e.target.closest('.rolb');if(!b||!ENT.prueba)return;setTimeout(async()=>{await prDemoCargar();const d=(PRDEMO||[]).find(x=>x.rol===b.dataset.rol);let h=$('prDemoH');
-  if(!d){if(h)h.remove();return}$('lgUsr').value=d.usuario;$('lgPin').value=d.clave;
+document.addEventListener('click',e=>{const b=e.target.closest('.rolb');if(!b||!ENT.prueba)return;setTimeout(async()=>{await prDemoCargar();const ad=b.dataset.rol==='adm',d=ad?prAdmLeer():(PRDEMO||[]).find(x=>x.rol===b.dataset.rol);let h=$('prDemoH');
+  if(!d&&!ad){if(h)h.remove();return}if(d){$('lgUsr').value=d.usuario;$('lgPin').value=d.clave}
   if(!h){$('lgPin').closest('div,label').insertAdjacentHTML('afterend','<div id="prDemoH" class="prDemo443"></div>');h=$('prDemoH')}
-  h.innerHTML=`SiGUS PRUEBA: usuario <b>${esc(d.usuario)}</b> y clave <b>${esc(d.clave)}</b> ya cargados. Toque «Ingresar».`;$('lgBtn')&&$('lgBtn').focus()},60)});
+  if(!d){h.textContent='SiGUS PRUEBA: ingrese esta vez con su clave. La próxima, en este equipo, ya sale cargada.';return}
+  h.innerHTML=ad?'SiGUS PRUEBA: usuario y clave ya cargados. Toque «Ingresar».':`SiGUS PRUEBA: usuario <b>${esc(d.usuario)}</b> y clave <b>${esc(d.clave)}</b> ya cargados. Toque «Ingresar».`;$('lgBtn')&&$('lgBtn').focus()},60)});
 /* al salir no queda abierta la bienvenida */
 {const _sl=showLogin;showLogin=function(){try{document.querySelectorAll('.bv442').forEach(x=>x.remove());dlgCerrar()}catch(e){}return _sl.apply(this,arguments)}}
 /* ===== Ingreso: «← Volver» en cada paso ===== */
@@ -5601,13 +5628,15 @@ async function inVerEmpresa(a,b){if(!a)return;await btnTrabajo(b,async()=>{const
 const inGrupo=u=>{const g=(GRUPOS||[]).find(x=>x.uso===u);return g&&String(g.para||'').trim()?g:null};
 const inMails=t=>String(t||'').split(/[,;\s]+/).filter(Boolean);
 {const _om=openMail;openMail=function(id){const a=S.at.get(id);if(!inTiene(a))return _om.apply(this,arguments);inEnviar(a)}}
+/* 4.57: el de salud va también al médico laboral de la empresa del paciente */
+function inDest(u,a){const G=inGrupo(u);if(u!=='inc_sal')return G;const m=mlDe(a);if(!m)return G;return G?{...G,gp:G.para,para:mlJunta(m.para,G.para)}:{n:'Médico laboral',para:m.para,cc:'',solo:1}}
 function inEnviar(a){const E=a.envInc||{},P=[['emp','inc_emp','Sin datos médicos','Incidente · no salud',inPdfNom(a),'e'],['sal','inc_sal','Con datos médicos','Incidente · salud',pdfName(a),'s']];
-  const box=([k,u,t,g,f,c])=>{const G=inGrupo(u),x=E[k];return `<div class="inB444 ${c}"><b>${t}</b><small>${esc(f)}</small><span>Grupo <b>${esc(G?G.n:g)}</b></span>${G?`<small>${esc(G.para)}${G.cc?' · copia: '+esc(G.cc):''}</small>`:`<em>Este grupo no está cargado: este PDF no se envía.${esAdmR()?' Cárguelo en Configuración → Mails y mensajes.':' Avise al administrador.'}</em>`}${x?`<small>Ya enviado el ${esc(fmtF(x.f))} a las ${esc(x.h)}</small>`:''}</div>`};
-  const hay=P.filter(p=>inGrupo(p[1])),pend=hay.filter(p=>!E[p[0]]),van=pend.length?pend:hay,ad=(a.adj||[]);
+  const box=([k,u,t,g,f,c])=>{const G=inDest(u,a),x=E[k];return `<div class="inB444 ${c}"><b>${t}</b><small>${esc(f)}</small>${u==='inc_sal'?mlTxt(a):''}<span>Grupo <b>${esc(G&&!G.solo?G.n:g)}</b></span>${G&&G.solo?`<em>El grupo no está cargado: va solo al médico laboral.</em>`:G?`<small>${esc(G.gp||G.para)}${G.cc?' · copia: '+esc(G.cc):''}</small>`:`<em>Este grupo no está cargado: este PDF no se envía.${esAdmR()?' Cárguelo en Configuración → Mails y mensajes.':' Avise al administrador.'}</em>`}${x?`<small>Ya enviado el ${esc(fmtF(x.f))} a las ${esc(x.h)}</small>`:''}</div>`};
+  const hay=P.filter(p=>inDest(p[1],a)),pend=hay.filter(p=>!E[p[0]]),van=pend.length?pend:hay,ad=(a.adj||[]);
   const o=dlg(`<h3>Enviar incidente</h3><p class="hint" style="margin:0 0 8px">${esc(a.nom)} · cada PDF va solo a su grupo.</p>${P.map(box).join('')}${ad.length&&van.some(p=>p[0]==='sal')?`<div class="f"><label>Adjuntos (solo para salud)</label>${ad.map(x=>`<label class="inAd444"><input type="checkbox" data-inadj="${esc(x.id)}"> ${esc(x.tipo)}${x.desc?' · '+esc(x.desc):''}</label>`).join('')}</div>`:''}<div id="inEMsg"></div>
     <div class="acts442"><button class="btn" type="button" data-dlgx>Cancelar</button><button class="btn p" type="button" id="bInEnviar" data-anim="Enviando"${van.length?'':' disabled'}>${!van.length?'Falta cargar los grupos':van.length===2?(pend.length?'Enviar los dos':'Volver a enviar los dos'):(pend.length?'Enviar':'Volver a enviar')+(van[0][0]==='emp'?' a no salud':' a salud')}</button></div>`,520);
   const b=o.querySelector('#bInEnviar');b.onclick=async()=>{if(b.classList.contains('isBusy'))return;o.querySelector('[data-dlgx]').disabled=true;const sel=[...o.querySelectorAll('[data-inadj]:checked')].map(x=>x.dataset.inadj);
-    const ok=await btnTrabajo(b,async()=>{for(const [k,u,,gn] of van){const G=inGrupo(u);let b64,T,fn,adj=[];
+    const ok=await btnTrabajo(b,async()=>{for(const [k,u,,gn] of van){const G=inDest(u,a);let b64,T,fn,adj=[];
         if(k==='emp'){const n=a.inc,D={paciente:a.nom,dni:a.dni,fecha:fmtF(n.fecha||a.fecha),hora:n.hora||'',empresa:a.empresa||'',lugar:n.lugar||''};b64=(await inBufEmpresa(a)).output('datauristring').split(',')[1];fn=inPdfNom(a);
           T=tplDe('incidente',D,{asunto:`Informe de incidente laboral - ${a.nom} - ${D.fecha}`,cuerpo:`Se adjunta el informe del incidente laboral de ${a.nom}. No incluye datos médicos.`})}
         else{const m=ad.filter(x=>sel.includes(x.id));await loadPdf();await cargarHist(a.dni);await adjPre(m);ADJSEL=new Set(sel);try{const Q=pdfDoc();pdfAtencion(Q,a);pdfFooter(Q);b64=Q.doc.output('datauristring').split(',')[1]}finally{ADJSEL=null}fn=pdfName(a);adj=m.filter(x=>!adjImg(x)).map(x=>x.id);
@@ -5832,7 +5861,7 @@ async function stVer(k){if(!S.stock||k===S.stock.key)return;const base=STB||S.st
   const r=await gs('stockVista',TK,k);if(!r||!r.items)throw new Error('No se pudo cargar ese stock.');STB=base;STVK=k;STVC=r;S.stock=r;stFil='todo';renderStock()}
 /* al llegar una actualización: se sigue mostrando la unidad que estaba mirando */
 function stVistaSync(){if(!STVK)return;const b=S.stock;if(!b||!b.ent||!ME||ME.rol!=='enf'||b.key===STVK||!b.ent.keys.some(x=>x.k===STVK)){STVK='';STB=null;STVC=null;return}
-  STB=b;S.stock=STVC;const k=STVK;gs('stockVista',TK,k).then(r=>{if(STVK!==k||!r||!r.items)return;STVC=r;S.stock=r;if($('ovStI').classList.contains('hide'))renderStock()}).catch(()=>{})}
+  STB=b;S.stock=STVC;const k=STVK;gs('stockVista',TK,k).then(r=>{if(STVK!==k||!r||!r.items)return;STVC=r;S.stock=r;if($('ovStIt').classList.contains('hide'))renderStock()}).catch(()=>{})}
 /* al salir de Stock vuelve la unidad del equipo: las atenciones y el pedido usan siempre la propia */
 window.addEventListener('hashchange',()=>{if(STVK&&!/^#(stock|pint)/.test(location.hash)&&STB){S.stock=STB;STB=null;STVK='';STVC=null;try{renderStock()}catch(e){}}});
 /* lo que se guarda va a la unidad que se está viendo */
@@ -5926,6 +5955,110 @@ function relevoPreg(uni,eq){return new Promise(res=>{const o=dlg(`<h2 style="mar
 {const _g=gs,F={elegirEquipo:4,cambiarLugar:3,guardiaEstado:2};gs=function(fn,...a){const p=_g(fn,...a);if(!F[fn])return p;
   return p.catch(async e=>{const m=/RELEVO\|([^|]*)\|(.*)$/.exec(e&&e.message||'');if(!m)throw e;if(!await relevoPreg(m[1],m[2]))throw new Error(fn==='guardiaEstado'?'No se tomó la guardia.':'Elija otra unidad.');
     const b=a.slice();while(b.length<F[fn])b.push(undefined);b[F[fn]]=true;return _g(fn,...b)})}}
+
+/* ===== 4.55: el chofer puede escribir o corregir la operadora en la inspección ===== */
+{const _p=chPintar;chPintar=function(){const r=_p.apply(this,arguments);try{const W=CH.W,R=$('chStep');if(!W||!R||CH.step!==1)return r;const v=chVeh();if(!v)return r;
+  if(W.oper===undefined||W._vo!==v.id){W.oper=String(v.operadora||'');W._vo=v.id}
+  const lab=[...R.querySelectorAll('label')].find(l=>l.textContent==='Operadora'),box=lab&&lab.nextElementSibling;if(!box||$('chOper'))return r;
+  const L=[...new Set(['YPF',...((CH.d&&CH.d.vehiculos)||[]).map(x=>String(x.operadora||'').trim())].filter(Boolean))];
+  lab.htmlFor='chOper';box.outerHTML=`<input id="chOper" list="dlOper" maxlength="40" autocomplete="off" value="${esc(W.oper)}" placeholder="Ej.: YPF"><datalist id="dlOper">${L.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>`;
+  $('chOper').oninput=e=>{W.oper=e.target.value}}catch(e){}return r}}
+{const _g=gs;gs=function(fn,...a){if(fn==='choEntregar'&&CH.W&&a[1]&&CH.W.oper!==undefined)a[1].operadora=CH.W.oper;return _g.call(this,fn,...a)}}
+
+/* ===== 4.56: el enfermero carga su stock por planilla Excel. Aunque la planilla traiga todas las unidades, solo entra la suya ===== */
+EN448.push('stockEnfImportar','stockEnfExport');
+{const _g=gs;gs=function(fn,...a){if(typeof PRAC!=='undefined'&&PRAC.on&&fn==='stockEnfImportar'&&!(a[1]&&a[1].ver))return Promise.resolve({cam:(XE&&XE.cam)||[],practica:true});return _g(fn,...a)}}
+let XE=null;
+const xeUni=k=>{const n=nk(k);return /\bfija\b/.test(n)?'fija':n.replace(/ (us )?movil$/,'').replace(/^us /,'').trim()};
+/* lee las filas de UNA unidad; las de otras unidades se cuentan y se dejan afuera, sin avisar errores que no son suyos */
+function xeLeer(H,key){const N=Object.keys(H),hs=N.find(n=>nk(n)==='stock')||N[0],R=H[hs]||[],hi=R.findIndex(r=>r.some(c=>/^unidad/.test(nk(c)))&&r.some(c=>/^(item|items|medicamento|insumo)/.test(nk(c))));
+  if(hi<0)throw new Error('No se encontró el encabezado (Unidad, Tipo, Ítem, Cantidad, Vence). Use la planilla de SiGUS: puede bajarla con «Descargar la de mi unidad».');
+  const h=R[hi].map(nk),ix=(...ks)=>h.findIndex(c=>ks.some(k=>c===k||c.startsWith(k))),C={u:ix('unidad'),t:ix('tipo'),p:ix('presentacion','dosis'),n:ix('item','medicamento','insumo'),c:ix('cantidad','cant'),v:ix('vence','vencimiento'),m:ix('minimo','min')},mia=xeUni(key),filas=[],err=[],otras={};
+  R.slice(hi+1).forEach((r,i)=>{const fila=hi+i+2,g=k=>C[k]>=0?r[C[k]]:'',n=String(g('n')??'').trim(),u=String(g('u')??'').trim();if(!n&&!u)return;
+    if(!u){err.push(`Fila ${fila}: falta la unidad`);return}if(xeUni(u)!==mia){otras[u]=(otras[u]||0)+1;return}if(!n){err.push(`Fila ${fila}: falta el ítem`);return}
+    let c=g('c');if(typeof c==='string'){c=c.trim();if(/^[—–-]$/.test(c))c=0;else if(c!==''){const x=/^\d+([.,]\d+)?$/.test(c)?parseFloat(c.replace(',','.')):NaN;if(!isFinite(x)){err.push(`Fila ${fila} (${n}): la cantidad «${c}» no es un número`);return}c=x}}
+    if(typeof c==='number'&&c<0){err.push(`Fila ${fila} (${n}): la cantidad no puede ser negativa`);return}
+    const ve=venceNorm(g('v'));if(ve.err){err.push(`Fila ${fila} (${n}): el vencimiento «${g('v')}» no se entiende (use MM/AAAA)`);return}
+    const tn=nk(g('t')),tipo=/^medic/.test(tn)?'Medicación':/^insum/.test(tn)?'Insumo':/^equip/.test(tn)?'Equipamiento':'';let mn=g('m');mn=mn===''||mn==null?'':+String(mn).replace(',','.');if(mn!==''&&!isFinite(mn))mn='';
+    filas.push({key,tipo,n,p:String(g('p')??'').trim(),c:c===''||c==null?'':+c,v:ve.v,min:mn})});
+  return {filas,err,otras}}
+function xeAbrir(m){const D=S.stock;if(!D||!ME||ME.rol!=='enf')return;XE={key:D.key};
+  const o=dlg(`<h2 style="margin:0 0 6px">Agregar ítems por planilla Excel</h2><p class="hint" style="margin:0 0 12px">Unidad: <b>${esc(entNom(D.key))}</b>. Puede usar la planilla con todas las unidades: solo se toman los renglones de la suya.</p>
+   <ul class="xeL"><li>La cantidad de la planilla <b>reemplaza</b> a la que hay en SiGUS.</li><li>Lo que no figura, o tiene la cantidad vacía, queda como está.</li><li>Antes de guardar va a ver qué cambia.</li></ul><div id="xeMsg">${m?`<div class="msg e">${esc(m)}</div>`:''}</div>
+   <div class="acts442"><button class="btn" type="button" data-dlgx>Cancelar</button><button class="btn" type="button" id="bXeBaj">Descargar la de mi unidad</button><button class="btn p" type="button" id="bXeEl" data-anim="Leyendo">Elegir planilla</button></div><input type="file" id="xeFile" class="hide" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">`,560);
+  o.querySelector('#bXeBaj').onclick=()=>stockExcelBajar('xeMsg',true);o.querySelector('#bXeEl').onclick=()=>{const f=o.querySelector('#xeFile');f.value='';f.click()};
+  o.querySelector('#xeFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const J=XE;let P=null;const ok=await btnTrabajo(o.querySelector('#bXeEl'),async()=>{const H=await XL.leer(await f.arrayBuffer());P=xeLeer(H,J.key);
+      if(!P.filas.length){const ot=Object.keys(P.otras);throw new Error(P.err.length?'No hay renglones para cargar. '+P.err[0]+'.':`La planilla no tiene ítems de ${entNom(J.key)}.${ot.length?' Trae: '+ot.slice(0,6).join(', ')+'.':''}`)}
+      const r=await gs('stockEnfImportar',TK,{key:J.key,filas:P.filas,ver:true});J.cam=r.cam||[]},'xeMsg');
+    if(ok&&XE===J&&o.isConnected){Object.assign(J,P,{file:f.name});setTimeout(()=>{if(XE===J&&o.isConnected)xeVista()},350)}}}
+function xeVista(){const J=XE,L=J.cam.filter(x=>!x.ig),ig=J.cam.length-L.length,nu=L.filter(x=>x.nu).length,ba=L.filter(x=>!x.nu&&x.a!==''&&x.q!==''&&+x.q<+x.a),ot=Object.values(J.otras).reduce((a,b)=>a+b,0),pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+  const fi=x=>`<tr${ba.includes(x)?' class="baja"':''}><td><b>${esc(nb(x.n,x.p))}</b>${x.nu?' <span class="nvb">Nuevo</span>':''}<br><small>${esc([x.p,x.v&&'vence '+x.v].filter(Boolean).join(' · '))}</small></td><td>${x.a===''?'<small>sin cargar</small>':x.a}</td><td><b>${x.q===''?'—':x.q}</b></td></tr>`;
+  const o=dlg(`<h2 style="margin:0 0 6px">Revise antes de cargar</h2><p class="hint" style="margin:0 0 10px"><b>${esc(entNom(J.key))}</b> · ${esc(J.file)}</p>
+   <div class="msg ${L.length?'s':'w'}">${L.length?`<b>${pl(L.length,'ítem cambia','ítems cambian')}</b>${nu?` (${pl(nu,'nuevo','nuevos')})`:''}.`:'<b>No hay nada para cambiar.</b>'}${ig?` ${pl(ig,'queda igual','quedan igual')}.`:''}${ot?` Se dejaron afuera ${pl(ot,'renglón','renglones')} de otras unidades.`:''}</div>
+   ${ba.length?`<div class="msg w" style="margin-top:8px">${pl(ba.length,'ítem queda','ítems quedan')} con menos cantidad que ahora. Están marcados en la lista.</div>`:''}
+   ${J.err.length?`<div class="msg e" style="margin-top:8px"><b>Renglones que no se van a cargar:</b><br>${J.err.slice(0,12).map(esc).join('<br>')}${J.err.length>12?`<br>… y ${J.err.length-12} más`:''}</div>`:''}
+   ${L.length?`<div class="xeT"><table class="hjTb"><thead><tr><th>Ítem</th><th>Hay</th><th>Queda</th></tr></thead><tbody>${[...ba,...L.filter(x=>!ba.includes(x))].map(fi).join('')}</tbody></table></div>`:''}<div id="xeMsg"></div>
+   <div class="acts442"><button class="btn" type="button" id="bXeOtra">Elegir otra</button>${L.length?'<button class="btn p" type="button" id="bXeGo" data-anim="Cargando">Cargar en el stock</button>':'<button class="btn p" type="button" data-dlgx>Cerrar</button>'}</div>`,620);
+  o.querySelector('#bXeOtra').onclick=()=>xeAbrir();const g=o.querySelector('#bXeGo');if(g)g.onclick=async()=>{let r=null;o.querySelector('#bXeOtra').disabled=true;const ok=await btnTrabajo(g,async()=>{r=await gs('stockEnfImportar',TK,{key:J.key,filas:J.filas})},'xeMsg');if(!ok){const b=o.querySelector('#bXeOtra');if(b)b.disabled=false;return}
+    if(!PRAC.on&&r.items&&S.stock&&S.stock.key===J.key)S.stock.items=r.items;setTimeout(()=>{if(o.isConnected)dlgCerrar();renderStock();flash('stMsg','s',`Listo: ${pl(L.length,'ítem cargado','ítems cargados')} desde la planilla${PRAC.on?' (modo práctica: no se guardó)':''}.`)},600)}}
+$('stBody').addEventListener('click',e=>{if(e.target.closest('#bStXE'))xeAbrir()});
+
+/* ===== 4.57: médico laboral según la empresa del paciente (Enfermedad inculpable e Incidente · salud) ===== */
+const mlK=t=>nk(t).replace(/ (s a|sa|s r l|srl|s a s|sas|s a u|sau)$/,'').trim();
+const mlMails=t=>String(t||'').split(/[,;\s]+/).filter(Boolean);
+const mlJunta=(...T)=>{const R=[];T.forEach(t=>mlMails(t).forEach(m=>{if(!R.some(x=>x.toLowerCase()===m.toLowerCase()))R.push(m.toLowerCase())}));return R.join(', ')};
+/* 4.58: nombres con los que se reconoce la empresa: el suyo, los «otros nombres» y cada parte de «TR – TECNICAS REUNIDAS» */
+const mlNoms=x=>[x.n,...String(x.al||'').split(/[,;]/),...String(x.n).split(/\s+[–—-]\s+/)].map(mlK).filter(Boolean);
+const mlBus=t=>{const k=mlK(t||'');return k?(MLAB||[]).find(x=>mlK(x.n)===k)||(MLAB||[]).find(x=>mlNoms(x).includes(k))||null:null};
+/* a quién le llega: el servicio que figura en la atención; si no tiene o es de la lista vieja, el de la empresa del paciente */
+const mlSrv=a=>a?mlBus(a.emp)||mlBus(a.empresa):null;
+function mlDe(a){const m=mlSrv(a);return m&&mlMails(m.para).length?m:null}
+function mlTxt(a){const m=mlSrv(a),e=mlBus(a&&a.empresa),cfg=esAdmR()?'Cárguelo en Configuración → Mails y mensajes.':'Avise al administrador.';
+  if(!m)return `<div class="ml457 no">No hay un médico laboral cargado para <b>${esc((a&&(a.empresa||a.emp))||'esta empresa')}</b>. ${cfg}</div>`;if(!mlMails(m.para).length)return `<div class="ml457 no">El servicio médico laboral de <b>${esc(m.n)}</b> no tiene mail cargado. ${cfg}</div>`;
+  return `<div class="ml457"><b>Médico laboral de ${esc(m.n)}</b>${m.med?': '+esc(m.med):''}<br><small>${esc(m.para)}</small></div>${e&&e!==m?`<div class="ml457 no">Revise: el paciente es de <b>${esc(a.empresa)}</b>, que corresponde al servicio de <b>${esc(e.n)}</b>, no de ${esc(m.n)}.</div>`:''}`}
+/* en la admisión: al elegir la empresa se completa su servicio; si no está en la lista, se elige a mano */
+let smlAuto=false;
+function smlHint(){const h=$('smlHint'),v=$('pEmpresa').value.trim();if(!h)return;const m=mlBus(v);h.className=m&&$('pEmp').value===m.n?'smlH ok':'smlH';
+  h.innerHTML=!MLAB.length||!v?'':m?($('pEmp').value===m.n?'Se completó según la empresa.':`A «${esc(v)}» le corresponde <b>${esc(m.n)}</b>.`):$('pEmp').value?'':`«${esc(v)}» no tiene un servicio cargado: elija uno.`}
+/* solo actúa cuando cambia la empresa: lo elegido a mano no se pisa al actualizar las listas, y al pasar a otra empresa no queda el servicio de la anterior */
+let smlUlt='',smlMan='';
+function smlAplica(fz){if(!MLAB.length)return;const v=$('pEmpresa').value,k=mlK(v),e=$('pEmp');if(fz!==1&&k===smlUlt&&e.value){smlHint();return}smlUlt=k;const m=mlBus(v);
+  if(m){if(e.value!==m.n){e.value=m.n;fillSml()}smlAuto=true}else if(fz===1){smlAuto=false;smlMan=k}else if(e.value&&(smlAuto||(smlMan&&smlMan!==k))){e.value='';fillSml();smlAuto=false;smlMan=''}smlHint()}
+function smlPon(a){const e=$('pEmp');smlAuto=false;smlUlt=smlMan=mlK(a.empresa||'');e.value=a.emp||'';if(MLAB.length&&(!a.emp||e.value!==a.emp)){const m=mlSrv(a);if(m){e.value=m.n;fillSml();smlAuto=!!mlBus(a.empresa);smlHint();return}if(a.emp){e.insertAdjacentHTML('beforeend',`<option>${esc(a.emp)}</option>`);e.value=a.emp;$('pSml').innerHTML=opts([a.sml||'Servicio médico'],null);smlHint();return}}
+  fillSml(a.sml);if(a.sml&&$('pSml').value!==a.sml){$('pSml').insertAdjacentHTML('beforeend',`<option>${esc(a.sml)}</option>`);$('pSml').value=a.sml}smlHint()}
+{const _a=artDeEmpresa;artDeEmpresa=function(){const r=_a.apply(this,arguments);smlAplica();return r}}
+$('pEmpresa').addEventListener('input',()=>smlAplica());$('pEmp').addEventListener('change',()=>{smlAuto=false;smlUlt=smlMan=mlK($('pEmpresa').value);smlHint()});
+/* la lista vieja de servicios deja de editarse aparte */
+{const _l=applyListas;applyListas=function(){const r=_l.apply(this,arguments),s=$('lSel'),o=[...s.options].find(x=>x.textContent==='Servicios médicos laborales');if(MLAB.length&&o){const on=o.selected;o.remove();if(on){s.selectedIndex=0;try{renderListEd()}catch(e){}}}else if(!MLAB.length&&!o){s.insertAdjacentHTML('beforeend','<option>Servicios médicos laborales</option>')}return r}}
+/* ventana de mail común: enfermedad inculpable e incidentes anteriores a la 4.44 */
+{const _om=openMail;openMail=function(id){const r=_om.apply(this,arguments),a=S.at.get(id),box=$('mMl');if(box)box.innerHTML='';if(!a||inTiene(a)||regOf(a)!=='medica'||!['Enfermedad inculpable','Incidente'].includes(a.tipo))return r;
+  const poner=()=>{const g=GRUPOS[+$('mGrp').value],no=$('mGrp').value!==''&&g&&g.uso==='inc_emp',m=mlDe(a);if(no){box.innerHTML='<div class="ml457 no">Este PDF lleva datos médicos y eligió el grupo de «no salud». Cambie el grupo.</div>';return}if(m)$('mTo').value=mlJunta(m.para,$('mTo').value);box.innerHTML=mlTxt(a);updMailLink()};
+  poner();const f=$('mGrp').onchange;$('mGrp').onchange=e=>{if(f)f.call($('mGrp'),e);if($('mGrp').value==='')$('mTo').value='';poner()};return r}}
+/* ---------- Configuración ---------- */
+let mlEd=-1;
+async function mlGuardar(L){applyListas(await gs('guardarLista',TK,'Médicos laborales por empresa',L.map(x=>({n:x.n,d:JSON.stringify({med:x.med,para:x.para,al:x.al||''}),a:true}))));mlRender()}
+function mlRender(m){const e=$('mlBox');if(!e||!ME||ME.rol!=='adm')return;const L=MLAB.map((x,i)=>({...x,i})).sort((a,b)=>a.n.localeCompare(b.n,'es')),f=[...new Set([...EMPRESAS])].filter(n=>!mlBus(n));
+  e.innerHTML=`<h3 style="margin:22px 0 4px;font-size:17px">Servicios médicos laborales por empresa</h3><p style="margin:0 0 10px;color:var(--mute);font-size:14px">En «Enfermedad inculpable» e «Incidente · salud», el informe va también al médico laboral de la empresa del paciente. Nunca al de otra empresa. En la admisión, al elegir la empresa se completa solo el servicio.</p>
+   ${L.length?`<div class="mlL">${L.map(x=>`<div class="mlF"><div><b>${esc(x.n)}</b>${x.med?' · '+esc(x.med):''}${x.al?`<br><small>También: ${esc(x.al)}</small>`:''}<br><small>${esc(x.para||'Sin mail')}</small></div><button class="btn" type="button" data-mle="${x.i}">Editar</button></div>`).join('')}</div>`:'<div class="hint">Todavía no hay médicos laborales cargados.</div>'}
+   ${L.length&&f.length?`<details class="mlS"><summary>Empresas sin servicio cargado · ${f.length}</summary><div>${f.map(esc).join(' · ')}</div></details>`:''}
+   <div class="acts" style="justify-content:flex-start"><button class="btn" type="button" id="bMlNew">＋ Agregar empresa</button><button class="btn" type="button" id="bMlPeg">Pegar una lista</button></div><div id="mlMsg">${m?`<div class="msg s">${esc(m)}</div>`:''}</div>`}
+function mlAbrir(i){mlEd=i;const x=MLAB[i]||{n:'',med:'',para:'',al:''},E=[...new Set([...EMPRESAS,...Object.keys(SML)])];
+  const o=dlg(`<h2 style="margin:0 0 10px">${i<0?'Agregar':'Editar'} médico laboral</h2><div class="f"><label for="mlN">Empresa</label><input id="mlN" list="mlDl" value="${esc(x.n)}" autocomplete="off"><datalist id="mlDl">${E.map(t=>`<option value="${esc(t)}"></option>`).join('')}</datalist><small class="hint">Escríbala igual que en la lista de empresas de SiGUS.</small></div><div class="f"><label for="mlAl">Otros nombres de esta empresa (opcional)</label><input id="mlAl" value="${esc(x.al||'')}" placeholder="Separados por coma"></div><div class="f"><label for="mlM">Médico (opcional)</label><input id="mlM" value="${esc(x.med)}"></div><div class="f"><label for="mlMail">Mail</label><input id="mlMail" inputmode="email" autocapitalize="off" value="${esc(x.para)}" placeholder="Si son varios, separados por coma"></div><div id="mlEMsg"></div>
+   <div class="acts442">${i>=0?'<button class="btn" type="button" id="bMlDel" style="margin-right:auto;color:#a3102b;border-color:#dba3ad">Eliminar</button>':''}<button class="btn" type="button" data-dlgx>Cancelar</button><button class="btn p" type="button" id="bMlOk" data-anim="Guardando">Guardar</button></div>`,500);
+  o.querySelector('#bMlOk').onclick=async e=>{const n=$('mlN').value.trim(),P=mlMails($('mlMail').value),mal=P.find(t=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t));if(!n){flash('mlEMsg','e','Escriba la empresa.');return}if(mal){flash('mlEMsg','e',`Revise el mail «${mal}».`);return}
+    const v={n,med:$('mlM').value.trim(),para:mlJunta(P.join(',')),al:$('mlAl').value.trim()},ch=MLAB.find((y,j)=>j!==i&&mlNoms(y).some(k=>mlNoms(v).includes(k)));if(ch){flash('mlEMsg','e',`Ese nombre ya está en «${ch.n}».`);return}const L=MLAB.slice();if(i<0)L.push(v);else L[i]=v;
+    if(await btnTrabajo(e.currentTarget,()=>mlGuardar(L),'mlEMsg'))setTimeout(()=>{dlgCerrar();mlRender('Guardado.')},500)};
+  const d=o.querySelector('#bMlDel');if(d)d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='¿Eliminar?';return}if(await btnTrabajo(d,()=>mlGuardar(MLAB.filter((_,j)=>j!==i)),'mlEMsg'))setTimeout(()=>{dlgCerrar();mlRender('Eliminado.')},500)}}
+/* pega renglones «Empresa · Médico · mail» copiados de un mail, un Word o un Excel */
+function mlLeer(t){const R=[],mal=[];String(t||'').split(/\r?\n/).forEach(l=>{if(!l.trim())return;const M=l.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g);if(!M){mal.push(l.trim());return}
+    const p=l.slice(0,l.indexOf(M[0])).split(/\t|;|➔|→|➜|\||=>|->/).map(x=>x.replace(/^[\s:·,–-]+|[\s:·,–-]+$/g,'')).filter(Boolean);if(!p.length){mal.push(l.trim());return}const pa=/^(.*?)\s*\(([^)]*)\)\s*$/.exec(p[0]),v={n:pa?pa[1]:p[0],al:pa?pa[2].trim():'',med:p.slice(1).join(' '),para:mlJunta(M.join(','))},j=R.findIndex(x=>mlK(x.n)===mlK(v.n));if(j<0)R.push(v);else R[j].para=mlJunta(R[j].para,v.para)});return {R,mal}}
+function mlPegar(){const o=dlg(`<h2 style="margin:0 0 6px">Pegar una lista</h2><p class="hint" style="margin:0 0 10px">Un renglón por empresa: empresa, médico y mail. Puede copiarla de un mail, un Word o un Excel.</p><textarea id="mlPaste" style="min-height:170px;font-size:14px" placeholder="SACDE; Pérez Juan; jperez@empresa.com"></textarea><div id="mlPv"></div>${MLAB.length?'<label class="inAd444" style="margin-top:10px"><input type="checkbox" id="mlRe"> Reemplazar toda la lista que está cargada</label>':'<input type="checkbox" id="mlRe" class="hide">'}<div id="mlEMsg"></div><div class="acts442"><button class="btn" type="button" data-dlgx>Cancelar</button><button class="btn p" type="button" id="bMlVa" data-anim="Guardando" disabled>Guardar</button></div>`,620);
+  let Q={R:[],mal:[]};o.querySelector('#mlPaste').oninput=e=>{Q=mlLeer(e.target.value);const nu=x=>!MLAB.some(y=>mlK(y.n)===mlK(x.n)),en=x=>EMPRESAS.some(t=>mlNoms(x).includes(mlK(t)));
+    o.querySelector('#mlPv').innerHTML=(Q.R.length?`<div class="mlL" style="margin-top:10px;max-height:38vh;overflow:auto">${Q.R.map(x=>`<div class="mlF"><div><b>${esc(x.n)}</b>${x.med?' · '+esc(x.med):''} <span class="nvb">${nu(x)?'Nueva':'Se reemplaza'}</span><br><small>${esc(x.para)}</small>${x.al?`<br><small>También: ${esc(x.al)}</small>`:''}${en(x)?'':'<br><small class="mlA">No está en la lista de empresas de SiGUS: agréguela en Listas o póngale el otro nombre entre paréntesis.</small>'}</div></div>`).join('')}</div>`:'')+(Q.mal.length?`<div class="msg w" style="margin-top:8px">Sin mail o sin empresa, no se cargan: ${Q.mal.slice(0,6).map(esc).join(' · ')}</div>`:'');const b=o.querySelector('#bMlVa');b.disabled=!Q.R.length;b.textContent=Q.R.length?`Guardar ${Q.R.length}`:'Guardar'};
+  o.querySelector('#bMlVa').onclick=async e=>{Q.R.forEach(x=>{const y=MLAB.find(z=>mlK(z.n)===mlK(x.n));if(y&&!x.al)x.al=y.al||''});const L=o.querySelector('#mlRe').checked?Q.R.slice():MLAB.filter(y=>!Q.R.some(x=>mlK(x.n)===mlK(y.n))).concat(Q.R);if(await btnTrabajo(e.currentTarget,()=>mlGuardar(L),'mlEMsg'))setTimeout(()=>{dlgCerrar();mlRender(`Se guardaron ${Q.R.length} empresas.`)},500)}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mle],#bMlNew,#bMlPeg');if(!t)return;if(t.id==='bMlNew')mlAbrir(-1);else if(t.id==='bMlPeg')mlPegar();else mlAbrir(+t.dataset.mle)});
+{const _r=renderGrupos;renderGrupos=function(){const r=_r.apply(this,arguments);mlRender();return r}}
+{const _f=fillSml;fillSml=function(){const r=_f.apply(this,arguments);setTimeout(smlHint,0);return r}}
 
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
@@ -6200,6 +6333,20 @@ body.ent442 #verAviso,body.prac442 #verAviso{top:calc(42px + env(safe-area-inset
 .guB453{display:flex;gap:8px;margin-top:8px}.gu453 .btn.quita{color:#a3102b;border-color:#dba3ad}
 /* 4.54: conectado / sesión abierta / sin sesión */
 .guP454{display:flex;gap:9px;align-items:flex-start;margin-top:6px}.guP454 i{width:11px;height:11px;border-radius:50%;flex:none;margin-top:5px;box-sizing:border-box;border:2px solid #a9b8b6}.guP454.e2 i{background:#1f9d57;border-color:#1f9d57}.guP454.e1 i{background:#e0a526;border-color:#e0a526}.guP454.e2 small{color:#17703f;font-weight:700}.guS454{color:var(--mute);margin-top:6px}.gu453>small{display:block;margin-top:6px}
+/* 4.55: chofer. Las franjas (PRUEBA / práctica) no tapan el encabezado y nada se asoma debajo de los botones fijos */
+body.r-cho #entBand,body.r-cho #band442{position:fixed;left:0;right:0;top:0}body.r-cho.ent442.prac442 #band442{top:30px}
+body.r-cho.ent442 #ovCho,body.r-cho.prac442 #ovCho{top:30px}body.r-cho.ent442.prac442 #ovCho{top:60px}
+#ovCho .chacts.fija{background:var(--bg-cho,#f5f6f7);box-shadow:0 24px 0 var(--bg-cho,#f5f6f7)}
+#crMsg .msg,#choMsg .msg{overflow-wrap:anywhere}
+#ovCho .chg2+.f{margin-top:12px}
+/* 4.55: la tabla de stock entra completa en el celular (antes se cortaba la columna Estado) */
+@media(max-width:600px){#stBody .stk-t{font-size:12.5px}#stBody .stk-t td,#stBody .stk-t th{padding-left:5px;padding-right:5px}#stBody .stk-t td:first-child{overflow-wrap:anywhere}#stBody .stk-t .sdot{white-space:normal}}
+/* 4.56: planilla Excel del enfermero */
+.xeL{margin:0 0 12px;padding-left:20px}.xeL li{margin-bottom:4px}.xeT{max-height:46vh;overflow:auto;margin-top:10px}.xeT tr.baja td{background:#fdeedd}.xeT td:first-child{overflow-wrap:anywhere}
+/* 4.57: médico laboral por empresa */
+.ml457{margin:6px 0;padding:8px 10px;border-radius:9px;background:rgba(0,137,123,.09);font-size:14px;overflow-wrap:anywhere}.ml457.no{background:#fdeedd;color:#7a4a00}
+.mlL{border:1px solid var(--line);border-radius:10px;overflow:hidden}.mlF{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14.5px}.mlF:last-child{border-bottom:0}.mlF>div{flex:1;min-width:0;overflow-wrap:anywhere}.mlF small{color:var(--mute)}.mlF small.mlA{color:#8a5a00}.mlF .btn{min-height:36px;padding:4px 12px;flex:none}.mlS{margin-top:10px;font-size:14px;color:var(--mute)}.mlS summary{cursor:pointer;min-height:32px}
+.smlH{font-size:13.5px;margin-top:5px;color:#8a5a00;overflow-wrap:anywhere}.smlH.ok{color:var(--mute)}.smlH:empty{display:none}
 
 </style>
 <style id="disenoC">
