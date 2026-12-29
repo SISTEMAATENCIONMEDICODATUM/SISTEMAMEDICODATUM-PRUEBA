@@ -1172,7 +1172,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.60</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.64</p>
   </div></div>
 </div>
 <style>
@@ -1444,7 +1444,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.60';
+const VER_CLI='4.64';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -1690,7 +1690,7 @@ TPL_VARS.incidente=[['paciente','Nombre y apellido'],['dni','DNI / legajo'],['fe
 const llenar=(t,d)=>String(t||'').replace(/\{(\w+)\}/g,(m,k)=>k in d?(String(d[k]??'').trim()||'—'):m);
 function tplDe(key,d,fb){const T=PLANT&&PLANT[key];if(!T)return fb;return{asunto:llenar(T.asunto,d),cuerpo:llenar(T.cuerpo,d)}}
 const profTxt=(n,m)=>n?n+(m?' '+matTxt(m):''):'';
-function datosAt(a){return{paciente:a.nom,dni:a.dni,fecha:fmtF(a.fecha),hora:a.hora||'',unidad:a.unidad,lugar:a.lugar||'',empresa:a.empresa||'',motivo:a.motivo||'',diagnostico:a.dx||'',tratamiento:tratPlan(a),tipo:a.tipo||'',riesgo:a.riesgo||'',baja:a.baja||'',derivacion:a.deriv||'',medico:profTxt(a.mnom,a.mmat),enfermero:profTxt(a.enom,a.emat)}}
+function datosAt(a){return{paciente:a.nom,dni:a.dni,fecha:fmtF(a.fecha),hora:a.hora||'',unidad:a.unidad,lugar:a.lugar||'',empresa:a.empresa||'',motivo:a.motivo||'',diagnostico:a.dx||'',tratamiento:tratPlan(a),tipo:tipoLbl(a),riesgo:a.riesgo||'',baja:a.baja||'',derivacion:a.deriv||'',medico:profTxt(a.mnom,a.mmat),enfermero:profTxt(a.enom,a.emat)}}
 /* medicación */
 function renderMedSel(){
   const cnt={};medSel.forEach(m=>{const k=norm(m.n);cnt[k]=(cnt[k]||0)+qty(m.cant)});
@@ -1885,13 +1885,13 @@ $('bIFin').onclick=async()=>{
 
 /* ---------- Registros ---------- */
 const estado=a=>a.estado||'finalizada';
-const regLbl=a=>{const r=regOf(a);return r==='medica'?(a.tipo||'Atención médica'):r==='emp'&&a.alcId?'Testeo completo (alcohol y drogas)':r==='emp'?'EMP'+(a.ex?.tipo?' · '+a.ex.tipo:''):'Gimnasio'};
+const regLbl=a=>{const r=regOf(a);return r==='medica'?(tipoLbl(a)||'Atención médica'):r==='emp'&&a.alcId?'Testeo completo (alcohol y drogas)':r==='emp'?'EMP'+(a.ex?.tipo?' · '+a.ex.tipo:''):'Gimnasio'};
 const resOf=a=>{const r=regOf(a);return r==='medica'?a.riesgo:r==='emp'?a.ex?.cond:a.gym?.apto};
 const pillCls=v=>v==='Apto'||v==='Leve'?'Leve':v==='No apto'||v==='Grave'?'Grave':v?'Moderado':'';
 const resPill=a=>{const v=resOf(a)||'';return v?`<span class="pill ${pillCls(v)}">${esc(v)}</span>`:''};
 const exTxt=x=>x?[x.alc&&`Alcohol: ${x.alc}`,x.drog&&`Drogas en saliva: ${x.drog}${x.drogCual?' ('+x.drogCual+')':''}`,x.orina&&`Contraprueba orina: ${x.orina}${x.orinaCual?' ('+x.orinaCual+')':''}`].filter(Boolean):[];
 function filtrar(p,fix){p=p||'r';const g=k=>$(p+k)?.value||'';let d=g('Desde')||hoy(),h=g('Hasta')||d;if(h<d)[d,h]=[h,d];const u=g('Uni'),es=g('Est'),rg=fix||g('Reg'),q=norm(g('Q').trim()),ev=g('EnvF');const fu=p==='r'?radio('rfu'):'',flu=p==='r'?radio('rfl'):'';
-  return [...S.at.values()].filter(a=>a.fecha>=d&&a.fecha<=h&&(!u||a.unidad===u)&&(!fu||a.unidad===fu)&&(!flu||lugarN(a.lugar)===flu)&&(!es||estado(a)===es)&&(p!=='r'||estado(a)==='finalizada')&&(!rg||regOf(a)===rg)&&(!ev||(ev==='no'?estado(a)==='finalizada'&&!a.envio:!!a.envio))&&(!q||norm([a.dni,a.nom,a.empresa,a.emp,a.motivo,a.dx,a.gym?.dx,a.ex?.tipo,p==='x'?a.mnom:''].join(' ')).includes(q))).sort((x,y)=>(y.fecha+y.hora).localeCompare(x.fecha+x.hora))}
+  return [...S.at.values()].filter(a=>a.fecha>=d&&a.fecha<=h&&(!u||a.unidad===u)&&(!fu||a.unidad===fu)&&(!flu||lugarN(a.lugar)===flu)&&(!es||estado(a)===es)&&(p!=='r'||estado(a)==='finalizada')&&(!rg||regEs(a,rg))&&(!ev||(ev==='no'?estado(a)==='finalizada'&&!a.envio:!!a.envio))&&(!q||norm([a.dni,a.nom,a.empresa,a.emp,a.motivo,a.dx,a.gym?.dx,a.ex?.tipo,p==='x'?a.mnom:''].join(' ')).includes(q))).sort((x,y)=>(y.fecha+y.hora).localeCompare(x.fecha+x.hora))}
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const diaCorto=f=>{const p=pd(f);return p.d+'-'+MES[p.m-1]};
 const dxPlan=a=>{const r=regOf(a);if(r==='emp')return ['EMP',a.ex?.tipo,a.ex?.cond].filter(Boolean).join(' – ');if(r==='gym')return a.gym?.v2?[a.gym.dx,a.gym.codigo].filter(Boolean).join(' – '):[a.gym?.dx,a.gym?.apto?'Apto físico: '+a.gym.apto:''].filter(Boolean).join(' – ')||'Apto físico gimnasio';return a.dx||a.motivo||''};
@@ -1948,7 +1948,7 @@ $('bPlan').onclick=()=>{const q=v=>{v=String(v??'');return /[",;\n\r]/.test(v)?'
 let verId=null;
 const cantTxt=m=>m.entr!==undefined&&m.entr!==''&&String(m.entr)!==String(m.cant||'')?`indicado ${m.cant||'—'} · entregado ${m.entr}`:m.cant;
 const medTxt=m=>[m.n,m.p,m.dosis,m.via,m.cant&&'cantidad '+cantTxt(m)].filter(Boolean).join(' · ');
-function atRows(a){const s=a.sv||{},sg=a.seg,x=a.ex,gy=a.gym;return [['Registro',REGL[regOf(a)]],['Estado',estado(a)==='insumos'?'Pendiente de insumos (enfermería)':estado(a)==='espera'?'En sala de espera':'Finalizada'+(a.horaFin?' a las '+a.horaFin:'')],['Fecha y hora',`${fmtF(a.fecha)} ${a.hora}`],['Unidad sanitaria',a.unidad],['Lugar de atención',a.lugar],['Tipo de atención',a.tipo],['Paciente',a.nom],['DNI',a.dni],['Fecha de nacimiento / edad',`${fmtF(a.fnac)} · ${a.edad} años`],['Teléfono',a.tel],['Función',a.funcion],['Empresa',a.empresa],['Alojamiento',[a.aloj,a.alojLugar,a.modulo].filter(Boolean).join(' – ')],['Obra social',a.os],['ART',a.art],['Alergias',aaTxt(a.alg,a.algT)],['APP',aaTxt(a.app,a.appT)],['Medicación habitual',aaTxt(a.mh,a.mhT)],['Servicio médico laboral',[a.emp,a.sml].filter(Boolean).join(' – ')],['Motivo de consulta',a.motivo],['Descripción del evento',a.evento],['Anamnesis',a.anam],['Signos vitales',[s.ta&&`TA ${s.ta}`,s.fc&&`FC ${s.fc}`,s.fr&&`FR ${s.fr}`,s.temp&&`T ${s.temp} °C`,s.sat&&`SatO₂ ${s.sat}%`,s.hgt&&`Glucemia ${s.hgt} mg/dl`,s.peso&&`Peso ${s.peso} kg`,s.talla&&`Talla ${s.talla} cm`,s.imc&&`IMC ${s.imc}`].filter(Boolean).join(' · ')],['Tipo de examen (EMP)',x?.tipo],['Resultados',exTxt(x).join('\n')],['Condición',x?.cond],['Preexistencias',x?.preex],['Diagnóstico (gimnasio)',gy?.dx],['Apto físico',gy?.apto],['Restricciones',gy?.restr],['Examen físico',a.examen],['Diagnóstico presuntivo',a.dx],['Tipo de riesgo',a.riesgo],['Medicación',(a.meds||[]).map(medTxt).join('\n')],['Tratamiento realizado',a.trat],['Insumos utilizados',a.usoIns==='No'?'No se utilizaron insumos':(a.insumos||[]).map(x=>[x.cant,x.n,x.p].filter(Boolean).join(' ')).join('\n')+(a.insEnf?`\nCargados por: ${a.insEnf}${a.insMat?' (MP '+a.insMat+')':''}`:'')],['Baja laboral',a.baja],['Derivación',a.deriv],['Seguimiento',sg&&(sg.req||sg.alta)?[sg.prox&&!sg.alta?'Próximo control '+fmtF(sg.prox):'',...(sg.controles||[]).map(c=>`${fmtF(c.fecha)}: ${c.nota}`),sg.alta?`Alta laboral ${fmtF(sg.alta.fecha)}: ${sg.alta.apto}${sg.alta.obs?' – '+sg.alta.obs:''}`:''].filter(Boolean).join('\n'):''],[regOf(a)==='medica'?'Epicrisis / observaciones':'Observaciones',a.obs],['Enviado por mail',a.envio?`${fmtF(a.envio.f)} ${a.envio.h||''} a ${a.envio.a||''}${a.envio.via?' (por '+a.envio.via+', con PDF)':''}`:''],['Médico',[a.mnom,a.mmat&&'MP '+a.mmat].filter(Boolean).join(' · ')],['Enfermero/a',[a.enom,a.emat&&'MP '+a.emat].filter(Boolean).join(' · ')]].filter(r=>r[1])}
+function atRows(a){const s=a.sv||{},sg=a.seg,x=a.ex,gy=a.gym;return [['Registro',REGL[regOf(a)]],['Estado',estado(a)==='insumos'?'Pendiente de insumos (enfermería)':estado(a)==='espera'?'En sala de espera':'Finalizada'+(a.horaFin?' a las '+a.horaFin:'')],['Fecha y hora',`${fmtF(a.fecha)} ${a.hora}`],['Unidad sanitaria',a.unidad],['Lugar de atención',a.lugar],['Tipo de atención',tipoLbl(a)],['Paciente',a.nom],['DNI',a.dni],['Fecha de nacimiento / edad',`${fmtF(a.fnac)} · ${a.edad} años`],['Teléfono',a.tel],['Función',a.funcion],['Empresa',a.empresa],['Alojamiento',[a.aloj,a.alojLugar,a.modulo].filter(Boolean).join(' – ')],['Obra social',a.os],['ART',a.art],['Alergias',aaTxt(a.alg,a.algT)],['APP',aaTxt(a.app,a.appT)],['Medicación habitual',aaTxt(a.mh,a.mhT)],['Servicio médico laboral',[a.emp,a.sml].filter(Boolean).join(' – ')],['Motivo de consulta',a.motivo],['Descripción del evento',a.evento],['Síntomas desde',a.sintIni],['Anamnesis',a.anam],['Signos vitales',[s.ta&&`TA ${s.ta}`,s.fc&&`FC ${s.fc}`,s.fr&&`FR ${s.fr}`,s.temp&&`T ${s.temp} °C`,s.sat&&`SatO₂ ${s.sat}%`,s.hgt&&`Glucemia ${s.hgt} mg/dl`,s.peso&&`Peso ${s.peso} kg`,s.talla&&`Talla ${s.talla} cm`,s.imc&&`IMC ${s.imc}`].filter(Boolean).join(' · ')],['Tipo de examen (EMP)',x?.tipo],['Resultados',exTxt(x).join('\n')],['Condición',x?.cond],['Preexistencias',x?.preex],['Diagnóstico (gimnasio)',gy?.dx],['Apto físico',gy?.apto],['Restricciones',gy?.restr],['Examen físico',a.examen],['Diagnóstico presuntivo',a.dx],['Tipo de riesgo',a.riesgo],['Medicación',(a.meds||[]).map(medTxt).join('\n')],['Tratamiento realizado',a.trat],['Insumos utilizados',a.usoIns==='No'?'No se utilizaron insumos':(a.insumos||[]).map(x=>[x.cant,x.n,x.p].filter(Boolean).join(' ')).join('\n')+(a.insEnf?`\nCargados por: ${a.insEnf}${a.insMat?' (MP '+a.insMat+')':''}`:'')],['Baja laboral',a.baja],['Derivación',a.deriv],['Seguimiento',sg&&(sg.req||sg.alta)?[sg.prox&&!sg.alta?'Próximo control '+fmtF(sg.prox):'',...(sg.controles||[]).map(c=>`${fmtF(c.fecha)}: ${c.nota}`),sg.alta?`Alta laboral ${fmtF(sg.alta.fecha)}: ${sg.alta.apto}${sg.alta.obs?' – '+sg.alta.obs:''}`:''].filter(Boolean).join('\n'):''],[regOf(a)==='medica'?'Epicrisis / observaciones':'Observaciones',a.obs],['Enviado por mail',a.envio?`${fmtF(a.envio.f)} ${a.envio.h||''} a ${a.envio.a||''}${a.envio.via?' (por '+a.envio.via+', con PDF)':''}`:''],['Médico',[a.mnom,a.mmat&&'MP '+a.mmat].filter(Boolean).join(' · ')],['Enfermero/a',[a.enom,a.emat&&'MP '+a.emat].filter(Boolean).join(' · ')]].filter(r=>r[1])}
 function verAt(id){const a=S.at.get(id);if(!a)return;verId=id;$('atTit').textContent=`Atención · ${a.nom}`;$('atBody').innerHTML=`<table>${atRows(a).map(([k,v])=>`<tr><th>${esc(k)}</th><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table>`;
   $('bBorrarAt').textContent='Eliminar';$('bBorrarAt').dataset.c='';$('bBorrarAt').classList.toggle('hide',!me.owner);$('bAbrirAt').textContent=estado(a)==='espera'?'Completar':'Editar';$('bAbrirAt').disabled=esAdm()||!!a._arch;$('atMsg').innerHTML='';$('ovAt').classList.remove('hide')}
 const closeAt=()=>$('ovAt').classList.add('hide');
@@ -1992,7 +1992,7 @@ $('bBorrarAt').onclick=async()=>{const b=$('bBorrarAt');if(b.dataset.c!=='1'){b.
 function csv(){
   const q=v=>{v=String(v??'');return /[",;\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const H=['Registro','Estado','Fecha','Hora','Hora fin','Unidad sanitaria','Lugar de atención','Tipo de atención','Nombre y apellido','DNI','Fecha nacimiento','Edad','Teléfono','Función','Empresa','Alojamiento','Lugar del alojamiento','Módulo','Obra social','ART','Alergias','APP','Medicación habitual','Servicio médico laboral','Médico SML','Motivo de consulta','Descripción del evento','Anamnesis','TA','FC','FR','Temperatura','SatO2','Glucemia','Alertas de signos vitales','Peso','Talla','IMC','Tipo de examen EMP','Resultado alcohol','Drogas en saliva','Drogas positivo para','Contraprueba orina','Orina positivo para','Condición EMP','Preexistencias','Diagnóstico gimnasio','Apto físico','Restricciones','Examen físico','Diagnóstico presuntivo','Tipo de riesgo','Medicación','Tratamiento realizado','Insumos utilizados','Baja laboral','Derivación','Seguimiento','Próximo control','Fecha alta','Aptitud','Médico','Matrícula médico','Enfermero/a','Matrícula enfermero/a','Epicrisis / observaciones'];
-  const R=filtrar('x').reverse().map(a=>{const s=a.sv||{},sg=a.seg||{},x=a.ex||{},gy=a.gym||{};return [REGL[regOf(a)],estado(a),a.fecha,a.hora,a.horaFin,a.unidad,a.lugar,a.tipo,a.nom,a.dni,a.fnac,a.edad,a.tel,a.funcion,a.empresa,a.aloj,a.alojLugar,a.modulo,a.os,a.art,aaTxt(a.alg,a.algT),aaTxt(a.app,a.appT),aaTxt(a.mh,a.mhT),a.emp,a.sml,a.motivo,a.evento,a.anam,s.ta,s.fc,s.fr,s.temp,s.sat,s.hgt,svAlertas(s).map(x=>x.t).join(' | '),s.peso,s.talla,s.imc,x.tipo,x.alc,x.drog,x.drogCual,x.orina,x.orinaCual,x.cond,x.preex,gy.dx,gy.apto,gy.restr,a.examen,a.dx,a.riesgo,(a.meds||[]).map(medTxt).join(' | '),a.trat,a.usoIns==='No'?'No':(a.insumos||[]).map(x=>[x.cant,x.n,x.p].filter(Boolean).join(' ')).join(' | '),a.baja,a.deriv,sg.req||sg.alta?'Sí':'No',sg.alta?'':sg.prox,sg.alta?.fecha,sg.alta?.apto,a.mnom,a.mmat,a.enom,a.emat,a.obs].map(q).join(';')});
+  const R=filtrar('x').reverse().map(a=>{const s=a.sv||{},sg=a.seg||{},x=a.ex||{},gy=a.gym||{};return [REGL[regOf(a)],estado(a),a.fecha,a.hora,a.horaFin,a.unidad,a.lugar,tipoLbl(a),a.nom,a.dni,a.fnac,a.edad,a.tel,a.funcion,a.empresa,a.aloj,a.alojLugar,a.modulo,a.os,a.art,aaTxt(a.alg,a.algT),aaTxt(a.app,a.appT),aaTxt(a.mh,a.mhT),a.emp,a.sml,a.motivo,a.evento,a.anam,s.ta,s.fc,s.fr,s.temp,s.sat,s.hgt,svAlertas(s).map(x=>x.t).join(' | '),s.peso,s.talla,s.imc,x.tipo,x.alc,x.drog,x.drogCual,x.orina,x.orinaCual,x.cond,x.preex,gy.dx,gy.apto,gy.restr,a.examen,a.dx,a.riesgo,(a.meds||[]).map(medTxt).join(' | '),a.trat,a.usoIns==='No'?'No':(a.insumos||[]).map(x=>[x.cant,x.n,x.p].filter(Boolean).join(' ')).join(' | '),a.baja,a.deriv,sg.req||sg.alta?'Sí':'No',sg.alta?'':sg.prox,sg.alta?.fecha,sg.alta?.apto,a.mnom,a.mmat,a.enom,a.emat,a.obs].map(q).join(';')});
   return '﻿'+[H.join(';'),...R].join('\r\n');
 }
 function b64ab(buf){const u=new Uint8Array(buf);let t='';for(let i=0;i<u.length;i+=0x8000)t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(t)}
@@ -2021,7 +2021,7 @@ function bars(id,obj,order,lim){const keys=order||Object.keys(obj).sort((x,y)=>o
 let chartData=[];
 function renderTablero(){
   const [d,h]=rangoT(),u=$('tUni').value;$('tTitle').textContent=d===h?`Tablero · ${fmtF(d)}`:`Tablero · ${fmtF(d)} al ${fmtF(h)}`;
-  const tp=$('tTipo')?.value||'';const all=[...S.at.values()].filter(a=>a.fecha>=d&&a.fecha<=h&&(!u||a.unidad===u)&&(!tp||a.tipo===tp));const LA=all.filter(a=>estado(a)==='finalizada'),L=LA.filter(a=>regOf(a)==='medica'),E=LA.filter(a=>regOf(a)==='emp'),G=LA.filter(a=>regOf(a)==='gym');
+  const tp=$('tTipo')?.value||'';const all=[...S.at.values()].filter(a=>a.fecha>=d&&a.fecha<=h&&(!u||a.unidad===u)&&tipoEs(a,tp));const LA=all.filter(a=>estado(a)==='finalizada'),L=LA.filter(a=>regOf(a)==='medica'),E=LA.filter(a=>regOf(a)==='emp'),G=LA.filter(a=>regOf(a)==='gym');
   const posit=a=>a.ex&&(a.ex.drog==='Positivo'||a.ex.orina==='Positivo'||parseFloat(String(a.ex.alc||'').replace(',','.'))>0);
   const c=f=>L.filter(f).length;
   const esp=L.filter(a=>a.ts&&a.tsFin&&a.tsFin>a.ts).map(a=>(a.tsFin-a.ts)/60000);const prom=esp.length?Math.round(esp.reduce((x,y)=>x+y,0)/esp.length):null;
@@ -2032,9 +2032,9 @@ function renderTablero(){
   $('tChartT').textContent=byMonth?'Registros por mes':'Registros por día';drawChart();
   bars('tUniB',cnt(LA,a=>a.unidad),UNIDADES);bars('tSmlB',cnt(LA,a=>a.emp),Object.keys(SML));bars('tEmpB',cnt(LA,a=>(a.empresa||'').trim().toUpperCase()));
   bars('tRegB',cnt(LA,a=>REGL[regOf(a)]),Object.values(REGL));bars('tExB',cnt(E,a=>a.ex?.tipo));bars('tCondB',cnt(E,a=>a.ex?.cond),['Apto','Apto con preexistencias','No apto']);bars('tGymB',cnt(G,a=>a.gym?.apto),['Apto','Apto con restricciones','No apto']);
-  bars('tDxB',cnt(L,a=>(a.dx||'').trim().toUpperCase()));bars('tRiB',cnt(L,a=>a.riesgo),['Leve','Moderado','Grave']);
+  bars('tDxB',cnt(L.filter(sinCasi),a=>(a.dx||'').trim().toUpperCase()));bars('tRiB',cnt(L,a=>a.riesgo),['Leve','Moderado','Grave']);
   const b=cnt(L,a=>a.baja);bars('tBajaB',{'No':b['No'],'Vehículo empresa':b['Sí, en vehículo de empresa'],'Ambulancia':b['Sí, en ambulancia'],'Aeroevacuación':b['Sí, en aeroevacuación']},['No','Vehículo empresa','Ambulancia','Aeroevacuación']);
-  const mc={};L.forEach(a=>(a.meds||[]).forEach(m=>{const k=m.n;mc[k]=(mc[k]||0)+1}));bars('tMedB',mc);const ic={};LA.forEach(a=>(a.insumos||[]).forEach(x=>{ic[x.n]=(ic[x.n]||0)+(parseFloat(String(x.cant).replace(',','.'))||1)}));bars('tInsB',ic);bars('tTipoB',cnt(L,a=>a.tipo),['Incidente','Enfermedad inculpable']);
+  const mc={};L.forEach(a=>(a.meds||[]).forEach(m=>{const k=m.n;mc[k]=(mc[k]||0)+1}));bars('tMedB',mc);const ic={};LA.forEach(a=>(a.insumos||[]).forEach(x=>{ic[x.n]=(ic[x.n]||0)+(parseFloat(String(x.cant).replace(',','.'))||1)}));bars('tInsB',ic);bars('tTipoB',cnt(L,tipoCor));
 }
 function drawChart(){
   const s=$('tSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const D=chartData,n=D.length||1,max=Math.max(1,...D.map(x=>x.n));
@@ -2097,7 +2097,7 @@ function pdfDoc(){
   const doc=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});const M=12,W=210-2*M;let y=0;
   const ink=()=>doc.setTextColor(16,40,43),teal=()=>doc.setTextColor(0,105,95);
   let ht='',hs='';
-  const drawHead=()=>{if(!ht)return;doc.setFont('helvetica','bold');doc.setFontSize(13);ink();doc.text(ht,105,15.5,{align:'center'});if(hs){doc.setFontSize(10);teal();doc.text(hs,105,21.2,{align:'center'})}};
+  const drawHead=()=>{if(!ht)return;doc.setFont('helvetica','bold');doc.setFontSize(13);ink();const dosR=/^(.*) ((?:SIN|CON) BAJA LABORAL)$/.exec(ht);if(dosR){doc.text(dosR[1],105,12.6,{align:'center'});doc.text(dosR[2],105,17.9,{align:'center'})}else doc.text(ht,105,15.5,{align:'center'});if(hs){doc.setFontSize(10);teal();doc.text(hs,105,dosR?22.7:21.2,{align:'center'})}};
   const header=()=>{const dw=40,yw=24;{const [w,h]=fitL('datum',dw,16);doc.addImage(PDF_DATUM,'PNG',M,8.5,w,h)}if(PDF_YPF&&!PDF_SINYPF){const [w,h]=fitL('ypf',yw,10);doc.addImage(PDF_YPF,'PNG',210-M-w,11,w,h)}drawHead();doc.setDrawColor(0,105,95);doc.setLineWidth(0.6);doc.line(M,25.5,210-M,25.5);y=ht?30:35};
   const need=h=>{if(y+h>283){doc.addPage();header()}};
   const P={doc,M,W,header,need,setHead(t,sub){if(ht){doc.setFillColor(255,255,255);doc.rect(56,8,98,16,'F')}ht=t;hs=sub||'';drawHead();if(y<=35)y=30},
@@ -2123,7 +2123,7 @@ function histPrevias(a){const base=Array.isArray(HIST[a.dni])?HIST[a.dni]:[...S.
   const k=(a.fecha||'')+(a.hora||'');return base.filter(x=>x.id!==a.id&&((x.fecha||'')+(x.hora||''))<=k).sort((x,y)=>((y.fecha||'')+(y.hora||'')).localeCompare((x.fecha||'')+(x.hora||'')))}
 function pdfAtencion0(P,a,conHist){
   const d=P.doc,M=P.M,W=P.W,s=a.sv||{},r=regOf(a),x=a.ex||{},gy=a.gym||{};
-  const T={medica:'REPORTE DE ATENCIÓN MÉDICA',emp:'EVALUACIÓN MÉDICA PREVENTIVA (EMP)',gym:'AUTORIZACIÓN GIMNASIO'}[r];
+  const T={medica:'REPORTE DE ATENCIÓN MÉDICA'+(bajaTit(a)?' '+bajaTit(a).toUpperCase():''),emp:'EVALUACIÓN MÉDICA PREVENTIVA (EMP)',gym:'AUTORIZACIÓN GIMNASIO'}[r];
   P.setHead(T,`${fmtF(a.fecha)} ${a.hora||''}`.trim());
   if(a.estado==='anulada'||(a.corr&&a.corr.length)){const an=a.estado==='anulada';d.setFont('helvetica','bold');d.setFontSize(9);const t=an?'ANULADA':'CORREGIDA',w=d.getTextWidth(t)+6;if(an)d.setFillColor(176,18,47);else d.setFillColor(224,140,20);d.roundedRect(105-w/2,27,w,5.2,1.2,1.2,'F');d.setTextColor(255,255,255);d.text(t,105,30.6,{align:'center'});P.y=Math.max(P.y,35)}
   P.ctl=ctlCod(a);if(a.estado==='anulada')P.wm='ANULADA';
@@ -2157,9 +2157,9 @@ function pdfAtencion0(P,a,conHist){
   const chips=(L,x0,y,maxW)=>{let xx=x0,yy=y;font('bold',7.5);L.forEach(c=>{const w=d.getTextWidth(c.t)+5;if(xx+w>x0+maxW){xx=x0;yy+=6}fc(c.n>1?C.rF:C.oF);d.roundedRect(xx,yy,w,4.8,1.2,1.2,'F');tc(c.n>1?C.rT:C.oT);d.text(c.t,xx+2.5,yy+3.4);xx+=w+2});return yy+4.8-y};
 
   /* 4.44: incidente laboral. N solo existe en incidentes con los datos nuevos; sin N el PDF es el de siempre */
-  const N=r==='medica'&&a.tipo==='Incidente'&&a.inc?a.inc:null;
+  const N0=r==='medica'&&a.tipo==='Incidente'&&a.inc?a.inc:null,NS=N0&&!INCEMP&&inSin(a)?N0:null,N=NS?null:N0; /* 4.63: NS = incidente sin lesión, sale como reporte de atención */
   if(N&&INCEMP){incPdfEmpresa(P,a,{d,M,W,card,tilesCard,tilesPrep,tilesDraw,tbox,tboxH,font,tc,dc,C});return}
-  if(N)P.conf='Confidencial. Historia clínica: no enviar a la empresa.';
+  if(N0)P.conf='Confidencial. Historia clínica: no enviar a la empresa.';
   /* 1 y 2: paciente / cobertura */
   {const hw=(W-4)/2,r1=[['Paciente',a.nom],['DNI',a.dni],...(a.cred&&!x.tc?[['N.º credencial',a.cred]]:[]),['Edad',a.edad!=null?a.edad+' años':''],['Función',a.funcion],['Empresa',a.empresa],['Alojamiento',[a.aloj,a.alojLugar,a.modulo].filter(Boolean).join(' – ')]],
     r2=x.tc?[['Obra Social',a.os],['ART',a.art],['Credencial',a.cred||x.tc.cred]]:[['Obra Social',a.os],['ART',a.art],['Alergias',aaTxt(a.alg,a.algT)],['APP',aaTxt(a.app,a.appT)],['Medicación habitual',aaTxt(a.mh,a.mhT)],...(N?[['Última antitetánica',N.tetano]]:[])];
@@ -2167,8 +2167,8 @@ function pdfAtencion0(P,a,conHist){
     box(M,y0,hw,h+10);head('Datos del paciente',y0,M);kvDraw(r1,M+3,y0+9.2,hw-6,23);
     box(M+hw+4,y0,hw,h+10);head(x.tc?'Cobertura':'Cobertura y antecedentes',y0,M+hw+4);kvDraw(r2,M+hw+7,y0+9.2,hw-6,35);P.y=y0+h+10+2.2}
   /* 3: datos de la atención */
-  tilesCard('Datos de la atención',[{l:'Fecha',v:fmtF(a.fecha),w:1.05},{l:'Hora',v:a.hora,w:.75},{l:'Lugar de atención',v:a.lugar,w:1.2},{l:'Unidad sanitaria',v:a.unidad,w:1},r==='medica'?{l:'Tipo de atención',v:a.tipo,w:1.6,hl:'o'}:{l:'Tipo de registro',v:REGL[r],w:1.6,hl:'o'}]);
-  if(N)tilesCard('Datos del incidente',[{l:'Fecha del incidente',v:fmtF(N.fecha)},{l:'Hora',v:N.hora,w:.6},{l:'Lugar exacto',v:N.lugar,w:2}]);
+  tilesCard('Datos de la atención',[{l:'Fecha',v:fmtF(a.fecha),w:1.05},{l:'Hora',v:a.hora,w:.75},{l:'Lugar de atención',v:a.lugar,w:1.2},{l:'Unidad sanitaria',v:a.unidad,w:1},...(NS?[]:[r==='medica'?{l:'Tipo de atención',v:tipoLbl(a),w:1.6,hl:'o'}:{l:'Tipo de registro',v:REGL[r],w:1.6,hl:'o'}])]);
+  if(N0)tilesCard('Datos del incidente',[{l:'Fecha del incidente',v:fmtF(N0.fecha)},{l:'Hora',v:N0.hora,w:.6},...(NS?[{l:'Turno',v:N0.turno,w:.7}]:[]),{l:'Lugar exacto',v:N0.lugar,w:1.8}]);
   /* 4: signos vitales (+ antropometría en gimnasio) y alertas */
   if(!x.tc){const it=[{l:'TA',v:s.ta,unit:'mmHg'},{l:'SatO2',v:s.sat,unit:'%'},{l:'FC',v:s.fc,unit:'lpm'},{l:'FR',v:s.fr,unit:'rpm'},{l:'T°',v:s.temp,unit:'°C'},{l:'Glucemia',v:s.hgt,unit:'mg/dl'}].map(i=>({...i,c:1,big:1}));
     const it2=!(gy.v2)&&(r==='gym'||s.peso||s.talla)?[{l:'Peso',v:s.peso,unit:'kg'},{l:'Talla',v:s.talla,unit:'cm'},{l:'IMC',v:s.imc,unit:'kg/m²'}].map(i=>({...i,c:1,big:1})):null;
@@ -2176,14 +2176,15 @@ function pdfAtencion0(P,a,conHist){
     font('bold',7.5);const ah=al.length?(()=>{let rows=1,xx=0;al.forEach(c=>{const w=d.getTextWidth(c.t)+7;if(xx+w>W-6){rows++;xx=0}xx+=w});return 2.5+rows*6})():0;
     card('Control de signos vitales',h1+(it2?h2+2.4:0)+ah,y=>{tilesDraw(it,M+3,y,h1);if(it2)tilesDraw(it2,M+3,y+h1+2.4,h2);if(al.length)chips(al,M+3,y+h1+(it2?h2+2.4:0)+2.5,W-6)})}
   /* 5: evaluación clínica */
-  {const w0=W-6,bx=[];if(a.evento||(r==='medica'&&a.tipo!=='Enfermedad inculpable'))bx.push(['Descripción del evento',a.evento]);if(r==='medica'){bx.push(['Anamnesis (Cuadro clínico)',a.anam]);bx.push(['Examen físico',a.examen])}
+  {const w0=W-6,bx=[];if(a.evento||(r==='medica'&&a.tipo!=='Enfermedad inculpable'))bx.push(['Descripción del evento',a.evento]);if(r==='medica'){if(a.sintIni)bx.push(['¿Desde cuándo tiene los síntomas?',a.sintIni]);bx.push(['Anamnesis (Cuadro clínico)',a.anam]);bx.push(['Examen físico',a.examen])}
     if(gy.v2){const ef=[{l:'Peso',v:s.peso,unit:'kg'},{l:'Talla',v:s.talla,unit:'cm'},{l:'IMC',v:s.imc,unit:'kg/m²'}].map(i=>({...i,c:1,big:1})),he=tilesPrep(ef,w0);
       card('Evaluación clínica',6+5+he,y=>{font('normal',9);tc(C.mute);d.text('Motivo de consulta',M+3,y+3.4);const lw=d.getTextWidth('Motivo de consulta  ');font('bold',10);tc(C.ink);d.text(vv(a.motivo),M+3+lw,y+3.4);font('normal',8);tc(C.mute);d.text('Examen físico',M+3,y+9.4);tilesDraw(ef,M+3,y+11,he)})}
     else{font('normal',9);const lw=d.getTextWidth('Motivo de consulta  ');font('bold',10);const mL=d.splitTextToSize(vv(a.motivo),W-6-lw),mh=(mL.length-1)*4.4;const h=6+mh+bx.reduce((t,[,v])=>t+tboxH(v,w0),0);
     card('Evaluación clínica',h,y=>{font('normal',9);tc(C.mute);d.text('Motivo de consulta',M+3,y+3.4);font('bold',10);tc(C.ink);d.text(mL,M+3+lw,y+3.4);let yy=y+6+mh;bx.forEach(([l,v])=>{yy+=tbox(l,v,yy,w0)})})}}
-  if(N){const w1=W-6,cj=(t,L)=>card(t,L.reduce((s,[,v])=>s+tboxH(v,w1),0),y=>{let yy=y;L.forEach(([l,v])=>{yy+=tbox(l,v,yy,w1)})});
-    cj('Detalle de la lesión',[['Síntomas',N.sint],['Ubicación, tamaño y profundidad',[N.zona,N.tipoL,N.lesion].filter(Boolean).join(' · ')],['Movilidad, sensibilidad y circulación distal',N.distal]]);
-    const T=N.test||{};if(T.no)cj('Test de alcohol y drogas',[['No realizado. Motivo',T.mot]]);
+  const NT=N||(NS&&(NS.test&&(NS.test.no&&NS.test.mot||NS.test.alc||(NS.test.panel||[]).some(z=>z.r)))?NS:null);
+  if(NT){const w1=W-6,cj=(t,L)=>card(t,L.reduce((s,[,v])=>s+tboxH(v,w1),0),y=>{let yy=y;L.forEach(([l,v])=>{yy+=tbox(l,v,yy,w1)})});
+    if(N)cj('Detalle de la lesión',[...(N.les==='Sospecha'?[['Sospecha de lesión. Falta para confirmarla',N.falta]]:[]),['Síntomas',N.sint],['Ubicación, tamaño y profundidad',[N.zona,N.tipoL,N.lesion].filter(Boolean).join(' · ')],['Movilidad, sensibilidad y circulación distal',N.distal]]);
+    const T=NT.test||{};if(T.no)cj('Test de alcohol y drogas',[['No realizado. Motivo',T.mot]]);
     else{const A=[{l:'Alcohol (aire)',v:T.alc?T.alc+' '+(alcCfg().unidad||'g/L'):'',w:1.2,hl:T.alc&&Number(String(T.alc).replace(',','.'))>0?'r':''},{l:'Hora',v:T.hora,w:.7},{l:'Equipo',v:T.eq,w:1.3},{l:'Dispositivo / lote',v:T.disp},{l:'Orina (contraprueba)',v:(T.orina||'')+(T.orinaCual?' – '+T.orinaCual:''),hl:T.orina==='Positivo'?'r':'',w:1.45}];
       const B=(T.panel||[]).map(z=>({l:z.d,v:z.r==='No realizado'?'No se hizo':z.r,hl:z.r==='Positivo'?'r':z.r==='Negativo'?'g':'o'})),rw=[];for(let k=0;k<B.length;k+=3)rw.push(B.slice(k,k+3));const hA=tilesPrep(A,w1),hB=rw.map(q=>tilesPrep(q,w1));
       card('Test de alcohol y drogas',hA+(rw.length?6.4:0)+hB.reduce((s,v)=>s+v,0)+Math.max(0,rw.length-1)*2.4,y=>{tilesDraw(A,M+3,y,hA);if(!rw.length)return;let yy=y+hA+2.4;font('normal',7.5);tc(C.mute);d.text('PANEL DE DROGAS EN SALIVA',M+3,yy+2.6);yy+=4;rw.forEach((q,k)=>{tilesDraw(q,M+3,yy,hB[k]);yy+=hB[k]+2.4})})}}
@@ -2228,11 +2229,13 @@ function pdfAtencion0(P,a,conHist){
         else if(r==='medica'&&!a.trat){font('normal',9);tc(C.mute);d.text('Sin medicación indicada.',M+3,yy+3.6);yy+=6}
         const pl=(L,lbl)=>{L.forEach((l,i)=>{let xx=M+3;font('normal',9);if(i===0&&lbl&&l.startsWith(lbl)){tc(C.mute);d.text(lbl,xx,yy+3.6);xx+=d.getTextWidth(lbl);l=l.slice(lbl.length)}tc(C.ink);d.text(l,xx,yy+3.6);yy+=4.2});yy+=1.5};
         if(trL.length)pl(trL,'Otras indicaciones y procedimientos:');if(insL.length)pl(insL,'Insumos utilizados:')},'(medicación, insumos, dosis, etc.)')}}
+  if(NS&&NS.pautas){const w1=W-6;card('Indicaciones',tboxH(NS.pautas,w1),y=>{tbox('Volver a consultar si',NS.pautas,y,w1)})}
+  if(NS&&NS.apt==='Apto con restricciones')tilesCard('Conclusión laboral',[{l:'Aptitud',v:NS.apt,hl:'o'},{l:'Restricciones para la tarea',v:NS.restr,w:2}]);
   if(N){const w1=W-6,L=[['Estudios solicitados y resultados',N.estudios],['Evolución',N.evol],['Indicaciones y pautas de alarma',N.pautas]];card('Estudios, evolución e indicaciones',L.reduce((s,[,v])=>s+tboxH(v,w1),0),y=>{let yy=y;L.forEach(([l,v])=>{yy+=tbox(l,v,yy,w1)})});
     tilesCard('Conclusión laboral',[{l:'Aptitud',v:N.apt,hl:N.apt&&N.apt!=='Apto'?'o':'',w:1.4},{l:'Días de baja',v:N.dias,w:.8},{l:'Fecha de control',v:N.control?fmtF(N.control):''},{l:'Restricciones para la tarea',v:N.restr,w:1.9}])}
   /* 8: resolución */
   {const sg=a.seg,segL=[];if(sg&&(sg.req||sg.alta)){if(sg.prox&&!sg.alta)segL.push('Próximo control: '+fmtF(sg.prox));(sg.controles||[]).forEach(c=>segL.push(`${fmtF(c.fecha)}: ${c.nota}${c.por?' ('+c.por+')':''}`));if(sg.alta)segL.push(`Alta laboral: ${fmtF(sg.alta.fecha)} – ${sg.alta.apto}${sg.alta.obs?' – '+sg.alta.obs:''}`)}
-    const it=r==='medica'?[{l:'Tipo de riesgo',v:a.riesgo,hl:/grave/i.test(a.riesgo||'')?'o':''},{l:'Baja laboral',v:a.baja,hl:a.baja&&a.baja!=='No'?'o':''},{l:'Derivación',v:a.deriv||'No aplica'},{l:'Epicrisis / observaciones',v:a.obs,hl:'g',w:1.15}]:[{l:'Observaciones',v:a.obs,hl:r==='emp'&&/no apto/i.test(x.cond||'')?'r':'g'}];
+    const it=r==='medica'?[{l:'Tipo de riesgo',v:a.riesgo,hl:/grave/i.test(a.riesgo||'')?'o':''},{l:'Baja laboral',v:a.baja,hl:a.baja&&a.baja!=='No'?'o':''},...(NS?[...(NS.apt&&NS.apt!=='Apto con restricciones'?[{l:'Aptitud',v:NS.apt,w:1.2}]:[]),{l:'Continúa trabajando',v:NS.jorn||'Sí',hl:NS.jorn==='No'?'o':'g',w:1.35}]:[{l:'Derivación',v:a.deriv||'No aplica'}]),{l:'Epicrisis / observaciones',v:a.obs,hl:'g',w:NS?1.9:1.15}]:[{l:'Observaciones',v:a.obs,hl:r==='emp'&&/no apto/i.test(x.cond||'')?'r':'g'}];
     font('normal',9);const sL=segL.length?d.splitTextToSize('Seguimiento: '+segL.join(' · '),W-6):[];
     if(!gy.v2)tilesCard('Resolución',it,sL.length?sL.length*4.2+3:0,y=>{if(sL.length){font('normal',9);tc(C.ink);d.text(sL,M+3,y+5)}})}
   /* 9: profesionales (con firma electrónica del médico y del enfermero de la atención) */
@@ -2245,7 +2248,7 @@ function pdfAtencion0(P,a,conHist){
     font('normal',9);tc(C.mute);d.text(tot?`${tot} ${tot>1?'atenciones':'atención'} previa${tot>1?'s':''} registrada${tot>1?'s':''} para este paciente${tot>15?' (se muestran las 15 más recientes)':''}.`:'Sin atenciones previas registradas para este paciente.',M+3,P.y+2);P.y+=5;
     if(L.length){const cols=[['Fecha',.15],['Unidad',.11],['Registro',.17],['Motivo / diagnóstico',.33],['Resultado',.12],['Baja',.12]],w0=W-6;
       const hdr=()=>{fc(C.tile);d.rect(M+3,P.y,w0,6,'F');let xx=M+3;font('bold',7.5);tc(C.mute);cols.forEach(([t,f])=>{d.text(t,xx+1.5,P.y+4);xx+=w0*f});P.y+=6};hdr();
-      L.forEach(h=>{const vals=[fmtF(h.fecha)+(h.hora?' '+h.hora:''),h.unidad,regLbl(h),[h.motivo,h.dx||h.gym?.dx].filter(Boolean).join(' / '),resOf(h),h.baja==='No'?'No':(h.baja||'').replace('Sí, en ','Sí: ')];font('normal',8.5);
+      L.forEach(h=>{const vals=[fmtF(h.fecha)+(h.hora?' '+h.hora:''),h.unidad,inSin(h)&&h.tipo==='Incidente'?'Atención médica':regLbl(h),[h.motivo,h.dx||h.gym?.dx].filter(Boolean).join(' / '),resOf(h),h.baja==='No'?'No':(h.baja||'').replace('Sí, en ','Sí: ')];font('normal',8.5);
         const cl=vals.map((v,i)=>d.splitTextToSize(vv(v),w0*cols[i][1]-3)),rh=Math.max(...cl.map(c=>c.length))*3.9+2.4;if(P.y+rh>283){d.addPage();P.header();hdr()}
         let xx=M+3;tc(C.ink);cl.forEach((c,i)=>{d.text(c,xx+1.5,P.y+3.8);xx+=w0*cols[i][1]});P.y+=rh;dc(C.line);d.setLineWidth(0.25);d.line(M+3,P.y,M+3+w0,P.y)});P.y+=3}}
 }
@@ -2281,7 +2284,7 @@ function pdfHistorial(dni,msg){
     /* 3: detalle por fecha */
     P.need(14);head('Atenciones por fecha',P.y,M);P.y+=10;
     const dias={};L.forEach(a=>{(dias[a.fecha]=dias[a.fecha]||[]).push(a)});
-    const regT=a=>{const r=regOf(a);return r==='medica'?'Atención médica'+(a.tipo?' – '+a.tipo:''):REGL[r]};
+    const regT=a=>{const r=regOf(a);return r==='medica'?'Atención médica'+(a.tipo?' – '+tipoLbl(a):''):REGL[r]};
     const dxOf=a=>{const r=regOf(a);if(r==='emp')return [a.ex?.tipo&&'EMP '+a.ex.tipo,a.ex?.cond&&'Condición: '+a.ex.cond,a.ex?.preex&&'Preexistencias: '+a.ex.preex].filter(Boolean).join(' · ');if(r==='gym')return [a.gym?.dx,a.gym?.apto&&'Apto físico: '+a.gym.apto,a.gym?.restr&&'Restricciones: '+a.gym.restr].filter(Boolean).join(' · ');return a.dx||''};
     const trOf=a=>{const t=[];(a.meds||[]).forEach(m=>t.push([m.n,m.p,m.dosis,m.via,(m.cant!==undefined?m.cant:m.dosis)&&'×'+(m.cant!==undefined?m.cant:m.dosis)].filter(Boolean).join(' ')));if(a.trat)t.push('Otras indicaciones: '+a.trat);
       if(a.usoIns==='Sí'&&(a.insumos||[]).length)t.push('Insumos: '+a.insumos.map(z=>[z.cant,z.n].filter(Boolean).join(' ')).join(', '));else if(a.usoIns==='No')t.push('Sin insumos');return t};
@@ -3074,12 +3077,14 @@ const CH_SECS=[['Sistema eléctrico',['Luces altas/bajas','Luces de posición y 
 ['Carrocería y chasis',['Chapa / pintura / paragolpes','Parabrisas / limpiaparabrisas','Sirena y luces auxiliares','Puertas y cerraduras','Espejos retrovisores','Cristales','Caño de escape / arrestallama','Freno de mano']],
 ['Motor - fluidos',['Aceite','Agua','Líquido de frenos','Líquido parabrisas','Inspección general del motor','Inspección de batería','Estado del DPF (en número)']],
 ['Interior',['Levanta vidrios','Cerraduras','Paragolpes / gabeta','Calefacción / desempañador','Aire acondicionado','Asiento / apoyacabezas','Cinturones de seguridad']],
-['Elementos / accesorios',['Extintor delantero','Extintor habitáculo','Tubo de oxígeno / carga','Balizas triángulo','Llave de ruedas','Gato hidráulico/mecánico (criquet)','Equipo de radio','Tacógrafo RSV','Estado antena Starlink']],
+['Elementos / accesorios',['Extintor delantero','Extintor habitáculo','Tubo de oxígeno 1 / carga','Tubo de oxígeno 2 / carga','Tubo de oxígeno 3 / carga','Balizas triángulo','Llave de ruedas','Gato hidráulico/mecánico (criquet)','Equipo de radio','Tacógrafo RSV','Estado antena Starlink']],
 ['Tren delantero',['Desgaste de cubiertas','Llantas / bulones','Alineación / balanceo','Presión de los neumáticos','Rueda de auxilio','Tanque de combustible','Otros']]];
 const CH_REF={B:'Bien',RV:'Revisar',F:'Faltante',D:'Desgaste',R:'Reparar',L:'Limpiar',C:'Cambiar',NC:'No corresponde',O:'Observar'};
 const CH_FOTO_OBL=['F','D','R','C'],CH_FOTO_OPC=['RV','L','O'];
 const CH_DOC=[['seg','Seguro (credencial y vigencia de la póliza)'],['carnet','Carnet de conducir'],['vtv','Verificación Técnica - Revisión Técnica Vehicular'],['salud','Habilitación de Salud Pública Provincial (fotocopia)'],['tv','Tarjeta verde'],['titulo','Fotocopia del título automotor'],['mdef','Credencial de manejo defensivo'],['cred','Credencial operadora']];
 const CH_DPF='Estado del DPF (en número)';
+/* 4.61: elementos con vencimiento (clave, aviso, ítem de la planilla) */
+const CH_VEN=[['ex1','Extintor delantero','Extintor delantero'],['ex2','Extintor habitáculo','Extintor habitáculo'],['ox1','Tubo de oxígeno 1','Tubo de oxígeno 1 / carga'],['ox2','Tubo de oxígeno 2','Tubo de oxígeno 2 / carga'],['ox3','Tubo de oxígeno 3','Tubo de oxígeno 3 / carga']];
 /* 4.43: puntos agregados; las planillas anteriores no los muestran porque no se controlaron */
 const CH_DOC443=['salud','titulo','mdef'],CH_IT443=[CH_DPF,'Estado antena Starlink','Tanque de combustible'];
 const CH_COMB=['Reserva','1/4','1/2','3/4','Lleno'];
@@ -3106,13 +3111,13 @@ function choNav(v){CH.view=v;document.querySelectorAll('#choNav button').forEach
 function choRender(){choTeam();document.querySelectorAll('#choNav button').forEach(b=>b.classList.toggle('on',b.dataset.cv===CH.view));if(CH.view==='insp'){if(!CH.W)choNueva();choWiz();return}if(CH.view==='mis'){choMis();return}choIni()}
 function choVehTxt(v){return v?esc(vTxt(v.movil,v.patente)):'Sin móvil asignado'}
 function choIni(){const D=CH.d;if(!D){$('choBody').innerHTML='<div class="empty">Cargando…</div>';return}const h=new Date().getHours(),sal=h<12?'Buen día':h<20?'Buenas tardes':'Buenas noches',v=D.veh;
-  const av=[];if(v){CH_DOC.forEach(([k,n])=>{const e=chDocEst((D.doc||{})[k]);if(e.k==='r'||e.k==='o')av.push(`<div class="chav ${e.k}"><b>${n}</b> · ${esc(e.t)}${(D.doc[k]||{}).v?' ('+mmaa(D.doc[k].v)+')':''}</div>`)});
+  const av=[];if(v){[...CH_DOC,...CH_VEN].forEach(([k,n])=>{const e=chDocEst((D.doc||{})[k]);if(e.k==='r'||e.k==='o')av.push(`<div class="chav ${e.k}"><b>${n}</b> · ${esc(e.t)}${(D.doc[k]||{}).v?' ('+mmaa(D.doc[k].v)+')':''}</div>`)});
     const km=Number(v.km)||0,kp=Number(v.kmProx)||0;if(km&&kp){const f=kp-km;if(f<=1500)av.push(`<div class="chav ${f<=0?'r':'o'}"><b>Service</b> · ${f<=0?'pasado por '+kmTxt(-f)+' km':'faltan '+kmTxt(f)+' km'}</div>`)}}
   const min=x=>{const t=new Date(x.fecha+'T'+x.hora+':00');return Math.max(0,Math.round((Date.now()-t)/60000))};
   $('choBody').innerHTML=`<h2 class="chh">${sal}, ${esc(String(ME.nom).split(' ')[0])}</h2>
   ${D.pend.map(x=>`<div class="chcard rojo"><b>Vehículo para recibir</b><div>${esc(vTxt(x.movil,x.patente))}</div><small>Lo entrega ${esc(x.entrega.split(' · ')[0])} · ${esc(x.hora)}${x.obs?' · con observaciones':''}</small><button class="btn p" type="button" data-chrec="${esc(x.nro)}">Revisar y recibir</button></div>`).join('')}
-  ${D.rech.map(x=>`<div class="chcard rojo"><b>No aceptada · Planilla ${esc(x.nro)}</b><small>${esc(x.recibe)} no la aceptó: «${esc((x.d||{}).motivo||'')}»</small><button class="btn p" type="button" data-chcor="${esc(x.nro)}">Corregir y reenviar</button></div>`).join('')}
-  ${D.enviadas.map(x=>{const m=min(x);return `<div class="chcard ${m>=15?'amar':''}"><b>Esperando que ${esc(x.recibe)} acepte</b><small>Planilla ${esc(x.nro)} · ${esc(vTxt(x.movil,x.patente))} · enviada ${esc(x.hora)} (hace ${m} min)${m>=15?' · avísele que la revise':''}</small></div>`}).join('')}
+  ${D.rech.map(x=>x.est==='En corrección'?`<div class="chcard amar"><b>En corrección · Planilla ${esc(x.nro)}</b><small>${esc(vTxt(x.movil,x.patente))} · ${esc(x.recibe)} todavía no la ve: falta reenviarla.</small><button class="btn p" type="button" data-chcor="${esc(x.nro)}">Seguir corrigiendo</button><button class="btn cel464" type="button" data-chel="${esc(x.nro)}">Eliminar</button></div>`:`<div class="chcard rojo"><b>No aceptada · Planilla ${esc(x.nro)}</b><small>${esc(x.recibe)} no la aceptó: «${esc((x.d||{}).motivo||'')}»</small><button class="btn p" type="button" data-chcor="${esc(x.nro)}">Corregir y reenviar</button><button class="btn cel464" type="button" data-chel="${esc(x.nro)}">Eliminar</button></div>`).join('')}
+  ${D.enviadas.map(x=>{const m=min(x);return `<div class="chcard ${m>=15?'amar':''}"><b>Esperando que ${esc(x.recibe)} acepte</b><small>Planilla ${esc(x.nro)} · ${esc(vTxt(x.movil,x.patente))} · enviada ${esc(x.hora)} (hace ${m} min)${m>=15?' · avísele que la revise':''}</small><div class="cre464"><button class="btn" type="button" data-ched="${esc(x.nro)}">Editar</button><button class="btn cel464" type="button" data-chel="${esc(x.nro)}">Eliminar</button></div></div>`}).join('')}
   ${(D.resueltos||[]).map(r=>`<div class="chcard" style="border-color:#9fd1b0;background:#f1faf4"><b style="color:#216e34">Resuelto: ${esc(r.item)} · móvil ${esc(r.movil)}</b><small>${esc(String(r.f).slice(0,16))}${r.com?' · '+esc(r.com):''}</small></div>`).join('')}
   <div class="chcard veh"><small>Su móvil</small><b style="font-size:19px">${choVehTxt(v)}</b>${v?`<small>${esc(v.marca||'')}${v.operadora?' · '+esc(v.operadora):''} · ${esc(D.eq?D.eq.unidad:'')}${v.km?' · '+kmTxt(v.km)+' km':''}</small>`:'<small>Elija el móvil al empezar la inspección.</small>'}<button class="btn p big" type="button" data-chnew="1">Nueva inspección</button></div>
   ${av.length?`<h3 class="chs">Avisos del móvil ${v?esc(v.movil):''}</h3>${av.join('')}`:''}
@@ -3188,7 +3193,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
   const mo=t.closest('[data-chmom]');if(mo){CH.W.momento=mo.dataset.chmom;chS1();return}
   const cb=t.closest('[data-chcomb]');if(cb){CH.W.comb=cb.dataset.chcomb;chS4();return}
   const rc=t.closest('[data-chrec]');if(rc){abrirRec(rc.dataset.chrec);return}
-  const cr=t.closest('[data-chcor]');if(cr){const x=(CH.d.rech||[]).find(r=>r.nro===cr.dataset.chcor);if(x){choNueva(x);choNav('insp')}return}
+  const cr=t.closest('[data-chcor]');if(cr){const x=(CH.d.rech||[]).find(r=>r.nro===cr.dataset.chcor);if(x)choCorr(x);return}
   const pd=t.closest('[data-chpdf]');if(pd){chVerPdf(pd.dataset.chpdf,pd);return}
   if(t.id==='bChSalir'){if(t.dataset.ya)return;t.dataset.ya='1';clearInterval(CH.t);const tk=TK;salirAnim(()=>{delete t.dataset.ya;showLogin('');gs('salir',tk).catch(()=>{})});return}
   if(t.id==='bChEquipo'){$('ovCho').classList.add('hide');$('ovLogin').classList.remove('hide');choPaso();return}});
@@ -3203,7 +3208,7 @@ async function abrirRec(nro){$('ovChRec').classList.remove('hide');$('crBody').i
   try{const x=await gs('choDetalle',TK,nro);REC={x,difs:{},open:'',no:false};recRender();
     const ids=[];Object.values((x.d||{}).items||{}).forEach(o=>(o.fotos||[]).forEach(f=>ids.push(f)));for(const id of ids){await chFotoB64(id)}if(REC&&REC.x.nro===nro)recRender()}
   catch(e){$('crBody').innerHTML=`<div class="msg e">${esc(e.message)}</div>`}}
-function recRender(){const x=REC.x,d=x.d||{},it=d.items||{},obs=Object.keys(it),resto=chItems(d.extra||[]).filter(k=>!it[k]),docs=CH_DOC.map(([k,n])=>{const e=chDocEst((d.doc||{})[k]);return e.k==='r'||e.k==='o'?n+': '+e.t:''}).filter(Boolean);
+function recRender(){const x=REC.x,d=x.d||{},it=d.items||{},obs=Object.keys(it),resto=chItems(d.extra||[]).filter(k=>!it[k]),docs=[...CH_DOC,...CH_VEN].map(([k,n])=>{const e=chDocEst((d.doc||{})[k]);return e.k==='r'||e.k==='o'?n+': '+e.t:''}).filter(Boolean);
   $('crTit').textContent='Recibir '+vTxt(x.movil,x.patente);
   $('crBody').innerHTML=`<p class="hint" style="margin-top:0">Revise lo que marcó ${esc(String(x.entrega).split(' · ')[0])}. Si algo no coincide, márquelo.</p>
   <div class="chres">Planilla ${esc(x.nro)} · KM ${esc(kmTxt(d.km))} · Combustible ${esc(d.comb||'—')} · ${docs.length?'<b style="color:#b0122f">'+esc(docs.join(' · '))+'</b>':'Documentación al día'}</div>
@@ -3245,7 +3250,7 @@ async function recFirmar(acepta){const cl=$('crClave').value;if(!cl){flash('crMs
   if(!acepta&&!String(REC.mot||'').trim()){flash('crMsg','e','Escriba el motivo.');return}
   const fal=Object.keys(REC.difs).filter(k=>CH_FOTO_OBL.includes(REC.difs[k].r)&&!(REC.difs[k].fotos||[]).length);if(acepta&&fal.length){flash('crMsg','e','Falta la foto de: '+fal.join(', ')+'.');return}
   const b=$(acepta?'bCrOk':'bCrNo2');b.disabled=true;b.textContent='Firmando…';
-  try{const r=await gs('choRecibir',TK,REC.x.nro,{acepta,clave:cl,difs:REC.difs,sol:REC.sol||'',motivo:REC.mot||''});
+  try{const r=await gs('choRecibir',TK,REC.x.nro,{acepta,fE:(REC.x.d||{}).fE||'',clave:cl,difs:REC.difs,sol:REC.sol||'',motivo:REC.mot||''});
     if(!acepta){$('ovChRec').classList.add('hide');REC=null;if(ME.rol==='cho')await choCargar();else sync(true);flash(ME.rol==='cho'?'choMsg':'iniChoMsg','s','Listo: la planilla vuelve al que la entregó para corregir.');return}
     /* 4.55: la firma ya quedó guardada: se confirma en el momento y el PDF sale solo */
     const x=r.x||await gs('choDetalle',TK,REC.x.nro),T0=chPdfSale(x);
@@ -3279,7 +3284,7 @@ function chPdf(P,x){const d=P.doc,M=P.M,W=P.W,D=x.d||{},V=D.veh||{},E=D.eq||{},i
   const SS=secsDe(D.extra).map(([t,L])=>[t,D.v443?L:L.filter(k=>!CH_IT443.includes(k)||it[k]||df[k])]),cw=(W-3)/2,rh=4.1,cols=SS.length>6?[[0,2,4],[1,3,5,6]]:[[0,2,4],[1,3,5]],alto=c=>c.reduce((a,i)=>a+5.2+SS[i][1].length*rh+2,0),hh=Math.max(alto(cols[0]),alto(cols[1]));P.need(hh);y=P.y;let ymax=y;
   cols.forEach((cl,j)=>{let yy=y;const X=M+j*(cw+3);cl.forEach(i=>{const [t,L]=SS[i];d.setDrawColor(170);d.rect(X,yy,cw,5.2);font('bold',8);d.setTextColor(200,56,90);d.text(t.toUpperCase(),X+1.5,yy+3.7);ink();font('bold',6.5);d.text(Object.keys(df).length?'REF. / REC.':'REF.',X+cw-8,yy+3.7,{align:'center'});yy+=5.2;
     L.forEach(k=>{const dpf=k===CH_DPF,o=it[k],r=dpf?(D.dpf||'—'):o?o.r:'B',dr=df[k];if((!dpf&&r!=='B')||dr){if(CH_FOTO_OBL.includes(r)||(dr&&CH_FOTO_OBL.includes(dr.r)))d.setFillColor(253,233,236);else d.setFillColor(255,246,220);d.rect(X,yy,cw,rh,'F')}
-      d.setDrawColor(190);d.rect(X,yy,cw,rh);d.line(X+cw-16,yy,X+cw-16,yy+rh);font('normal',7);ink();d.text(d.splitTextToSize(k,cw-20)[0],X+1.5,yy+3.1);font('bold',7.2);d.setTextColor(!dpf&&r!=='B'?163:16,!dpf&&r!=='B'?16:40,43);d.text(r+(dr?' / '+dr.r:''),X+cw-8,yy+3.1,{align:'center'});
+      d.setDrawColor(190);d.rect(X,yy,cw,rh);d.line(X+cw-16,yy,X+cw-16,yy+rh);font('normal',7);ink();const vn=D.v461&&CH_VEN.find(z=>z[2]===k),vo=vn&&(D.doc||{})[vn[0]],ve=vo&&vo.v?chDocEst(vo):null;d.text(d.splitTextToSize(k,cw-20)[0],X+1.5,yy+3.1);if(ve){const q=X+2.5+d.getTextWidth(k);font('bold',6.3);if(ve.k==='r')d.setTextColor(163,16,43);else if(ve.k==='o')d.setTextColor(154,82,0);d.text((ve.k==='r'?'Vencido ':'Vence ')+mmaa(vo.v),q,yy+3.1);ink()}font('bold',7.2);d.setTextColor(!dpf&&r!=='B'?163:16,!dpf&&r!=='B'?16:40,43);d.text(r+(dr?' / '+dr.r:''),X+cw-8,yy+3.1,{align:'center'});
       const fc=[...(cod[k]||[]),...(cod['Recepción · '+k]||[])];if(fc.length){font('bold',5.5);d.setTextColor(29,78,216);d.text(fc.join(' '),X+cw-17,yy+3.1,{align:'right'})}yy+=rh});yy+=2});ymax=Math.max(ymax,yy)});
   P.y=ymax+1;font('normal',6.8);ink();const ref='Referencias: '+Object.keys(CH_REF).map(k=>k+' = '+CH_REF[k]).join(' · ');d.text(d.splitTextToSize(ref,W),M,P.y+2);P.y+=7;
   const box=(tit,txt)=>{if(!txt)return;font('normal',8.5);const L=d.splitTextToSize(txt,W-4);P.need(L.length*4+8);d.setDrawColor(70);d.rect(M,P.y,W,L.length*4+6.5);font('bold',8.5);ink();d.text(tit,M+2,P.y+4.2);font('normal',8.5);d.text(L,M+2,P.y+8.4);P.y+=L.length*4+8.5};
@@ -3314,7 +3319,9 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
 /* ================================================================== */
 /* 4.26: Vehículos del administrador y Configuración ordenada            */
 /* ================================================================== */
-const secsDe=extra=>extra&&extra.length?[...CH_SECS,['Ítems agregados',extra]]:CH_SECS;
+/* 4.61: las planillas anteriores tenían un solo renglón de tubos: se muestran como se hicieron */
+let CHVIEJA=false;const CH_TUBO0='Tubo de oxígeno / carga',CH_SECS0=CH_SECS.map(([t,L])=>[t,L.filter(k=>!/^Tubo de oxígeno [23] /.test(k)).map(k=>/^Tubo de oxígeno 1 /.test(k)?CH_TUBO0:k)]);
+const secsDe=extra=>{const S=CHVIEJA?CH_SECS0:CH_SECS;return extra&&extra.length?[...S,['Ítems agregados',extra]]:S};
 /* ---------- Flota y unidades ---------- */
 let FLOTA=null,FL_ASG='';
 async function renderFlota(){$('flBody').innerHTML='<div class="empty">Cargando…</div>';try{FLOTA=await gs('choFlota',TK);flRender()}catch(e){$('flBody').innerHTML=`<div class="msg e">${esc(e.message)}</div>`}}
@@ -3355,10 +3362,10 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
   const ca=t.closest('[data-vhcan]');if(ca){if(ca.dataset.c!=='1'){ca.dataset.c='1';ca.textContent='¿Cancelar? Toque de nuevo';return}ca.disabled=true;try{await gs('choCancelarEntrega',TK,ca.dataset.vhcan);flash('vhMsg','s','Entrega cancelada: vuelve al chofer que la hizo para corregir y reenviar.');vhCargar()}catch(x){flash('vhMsg','e',x.message);ca.disabled=false}return}
   if(t.id==='bVhXls')vhExcel()});
 async function vhExcel(){const L=vhFiltrados();if(!L.length){flash('vhMsg','e','No hay planillas para descargar.');return}
-  const H=['N.º','Fecha','Hora','Unidad','Móvil','Patente','Entrega','Recibe','KM','Combustible','Observaciones','Diferencias al recibir','Estado','Solución / respuesta','Tarjeta verde','Seguro','VTV/RTO','Carnet chofer','Credencial operadora'];
+  const H=['N.º','Fecha','Hora','Unidad','Móvil','Patente','Entrega','Recibe','KM','Combustible','Observaciones','Diferencias al recibir','Estado','Solución / respuesta','Tarjeta verde','Seguro','VTV/RTO','Carnet chofer','Credencial operadora',...CH_VEN.map(z=>'Vence '+z[1].toLowerCase())];
   const dv=(o)=>o?(o.si==='No'?'No':(o.v?o.v.slice(5)+'/'+o.v.slice(0,4):'Sí')):'';
-  const R=[H.map(v=>({v,s:1})),...L.map(x=>{const d=x.d||{},df=d.difs||{},D=d.doc||{};return [x.nro,fmtF(x.fecha),x.hora,x.unidad,x.movil,x.patente,String(x.entrega).split(' · ')[0],x.recibe,+x.km||x.km,x.comb,x.obs,Object.keys(df).map(k=>k+' ('+df[k].r+')'+(df[k].obs?': '+df[k].obs:'')).join(' · '),x.est,x.sol,dv(D.tv),dv(D.seg),dv(D.vtv),dv(D.carnet),dv(D.cred)].map(v=>({v:v==null?'':v,s:2}))})];
-  try{const buf=XL.escribir([{name:'Inspecciones',rows:R,widths:[17,11,7,12,8,11,18,18,10,11,50,40,22,30,12,12,12,12,12],freeze:true}]);await saveFile(`INSPECCIONES_VEHICULARES_${hoy()}.xlsx`,buf,'vhMsg','Excel descargado.',true)}catch(e){flash('vhMsg','e','No se pudo armar el Excel.')}}
+  const R=[H.map(v=>({v,s:1})),...L.map(x=>{const d=x.d||{},df=d.difs||{},D=d.doc||{};return [x.nro,fmtF(x.fecha),x.hora,x.unidad,x.movil,x.patente,String(x.entrega).split(' · ')[0],x.recibe,+x.km||x.km,x.comb,x.obs,Object.keys(df).map(k=>k+' ('+df[k].r+')'+(df[k].obs?': '+df[k].obs:'')).join(' · '),x.est,x.sol,dv(D.tv),dv(D.seg),dv(D.vtv),dv(D.carnet),dv(D.cred),...CH_VEN.map(z=>D[z[0]]&&D[z[0]].v?dv(D[z[0]]):'')].map(v=>({v:v==null?'':v,s:2}))})];
+  try{const buf=XL.escribir([{name:'Inspecciones',rows:R,widths:[17,11,7,12,8,11,18,18,10,11,50,40,22,30,12,12,12,12,12,16,16,16,16,16],freeze:true}]);await saveFile(`INSPECCIONES_VEHICULARES_${hoy()}.xlsx`,buf,'vhMsg','Excel descargado.',true)}catch(e){flash('vhMsg','e','No se pudo armar el Excel.')}}
 /* ---------- Problemas (seguimiento) ---------- */
 let PROB=null,PRED='';
 async function renderProb(){$('prBody').innerHTML='<div class="empty">Cargando…</div>';try{PROB=await gs('choProblemas',TK);prRender()}catch(e){$('prBody').innerHTML=`<div class="msg e">${esc(e.message)}</div>`}}
@@ -3997,9 +4004,9 @@ function estTab(t){ESTAB=t;document.querySelectorAll('.etb').forEach(b=>b.classL
   if(t==='med')renderEstMed();if(t==='pat'&&ERES)estBuscar(true)}
 function renderEstad(sync){estOpts();if(!sync){estTab(ESTAB);return}if(ESTAB==='tab'){renderTablero();requestAnimationFrame(drawChart)}else if(ESTAB==='med')renderEstMed();else if(ERES&&$('zsMailBox')?.classList.contains('hide')!==false)estBuscar(true)}
 function estFiltro(p){let d=$(p+'Desde').value||hoy(),h=$(p+'Hasta').value||d;if(h<d)[d,h]=[h,d];const u=$(p+'Uni').value,m=$(p+'Med').value,e=p==='zs'?$('zsEmp').value:'',tp=$(p+'Tipo').value;
-  return{d,h,L:estBase().filter(a=>a.fecha>=d&&a.fecha<=h&&(!u||a.unidad===u)&&(!m||a.mnom===m)&&(!e||(a.empresa||'').trim().toUpperCase()===e)&&(!tp||a.tipo===tp)),tp}}
+  return{d,h,L:estBase().filter(a=>a.fecha>=d&&a.fecha<=h&&(!u||a.unidad===u)&&(!m||a.mnom===m)&&(!e||(a.empresa||'').trim().toUpperCase()===e)&&tipoEs(a,tp)),tp}}
 function estBuscar(quiet){const terms=patTerms($('zsPq').value);
-  const F=estFiltro('zs'),L=F.L.filter(a=>regOf(a)==='medica'&&(!terms.length||patMatch(a,terms))).sort((x,y)=>(x.fecha+(x.hora||'')).localeCompare(y.fecha+(y.hora||'')));
+  const F=estFiltro('zs'),L=F.L.filter(a=>regOf(a)==='medica'&&(F.tp||sinCasi(a))&&(!terms.length||patMatch(a,terms))).sort((x,y)=>(x.fecha+(x.hora||'')).localeCompare(y.fecha+(y.hora||'')));
   ERES={terms,q:$('zsPq').value.trim()||'Todas las patologías',d:F.d,h:F.h,L,tp:F.tp};$('zsMsg').innerHTML='';
   if(!L.length){$('zsRes').innerHTML=`<div class="ini-empty" style="margin-top:14px">No se encontraron casos de «${esc(ERES.q)}» entre el ${fmtF(F.d)} y el ${fmtF(F.h)}.</div>`;return}
   const ed=L.map(edadN).filter(x=>x!=null),pers=new Set(L.map(a=>a.dni||a.nom)),emps=new Set(L.map(a=>(a.empresa||'').trim().toUpperCase()).filter(Boolean));
@@ -4024,11 +4031,11 @@ function estBuscar(quiet){const terms=patTerms($('zsPq').value);
   const eg={'Menos de 30':0,'30 a 39':0,'40 a 49':0,'50 o más':0};ed.forEach(n=>{eg[n<30?'Menos de 30':n<40?'30 a 39':n<50?'40 a 49':'50 o más']++});bars('zsEdB',eg,Object.keys(eg));bars('zsMdB',med,null,10);
   $('zsXls').onclick=estXls;$('zsGraf').onclick=grafPat;$('zsPdf').onclick=estPdf;$('zsMailB').onclick=estMailOpen;$('zqCan').onclick=()=>$('zsMailBox').classList.add('hide');$('zqGo').onclick=estMailGo;}
 function estTabla(L){return[['Fecha','Hora','Unidad','Lugar','Nombre y apellido','DNI','Empresa','Edad','Tipo','Diagnóstico','Tratamiento (medicamentos)','Indicaciones','Médico','Enfermero','Riesgo','Baja','Derivación'].map(v=>({v,s:1})),
-  ...L.map(a=>[fmtF(a.fecha),a.hora||'',a.unidad||'',a.lugar||'',a.nom||'',a.dni||'',a.empresa||'',edadN(a)??'',a.tipo||REGL[regOf(a)]||'',a.dx||(regOf(a)==='emp'?'EMP':regOf(a)==='gym'?'Apto gimnasio':''),medsTxt(a),a.trat||'',a.mnom||'',a.enom||'',a.riesgo||'',esBaja(a)?a.baja:'No',esDeriv(a)?a.deriv:''].map(v=>({v:typeof v==='number'?v:String(v),s:3})))]}
+  ...L.map(a=>[fmtF(a.fecha),a.hora||'',a.unidad||'',a.lugar||'',a.nom||'',a.dni||'',a.empresa||'',edadN(a)??'',tipoLbl(a)||REGL[regOf(a)]||'',a.dx||(regOf(a)==='emp'?'EMP':regOf(a)==='gym'?'Apto gimnasio':''),medsTxt(a),a.trat||'',a.mnom||'',a.enom||'',a.riesgo||'',esBaja(a)?a.baja:'No',esDeriv(a)?a.deriv:''].map(v=>({v:typeof v==='number'?v:String(v),s:3})))]}
 const W_CASOS=[11,7,18,12,26,12,16,6,20,38,44,30,20,20,10,12,20];
 const hojaNom=(n,usadas)=>{let b=String(n||'Sin nombre').replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,28)||'Hoja',x=b,i=2;while(usadas.has(x.toLowerCase()))x=b.slice(0,25)+' '+(i++);usadas.add(x.toLowerCase());return x};
 async function estXls(){if(!ERES)return;const buf=estXlsBuf();await saveFile(estXlsName(),buf,'zsMsg3','Excel descargado.')}
-const tpSlug=tp=>tp==='Incidente'?'INCIDENTES_':tp?'INCULPABLES_':'';
+const tpSlug=tp=>/^Incidente /.test(tp)?slug(tp)+'_':tp==='Incidente'?'INCIDENTES_':tp?'INCULPABLES_':'';
 const estXlsName=()=>`ESTADISTICA_${tpSlug(ERES.tp)}${slug(ERES.q).slice(0,40)||'patologia'}_${ERES.d}_al_${ERES.h}.xlsx`;
 function estXlsBuf(){const L=ERES.L,per=ERES.d===ERES.h?fmtF(ERES.d):`${fmtF(ERES.d)} al ${fmtF(ERES.h)}`,ed=L.map(edadN).filter(x=>x!=null);
   const med={};L.forEach(a=>(a.meds||[]).forEach(m=>{const k=medN(m);if(k)med[k]=(med[k]||0)+medQ(m)}));
@@ -4775,7 +4782,7 @@ function bloquear(manual){if(!TK||!ME||BLOQ)return;BLOQ=true;try{if(typeof guard
     const ok=await btnTrabajo($('bDesb'),()=>PRAC.on?Promise.resolve(true):gs('sesVerificar',TK,cl),'dbMsg');if(ok){BLOQ=false;lastAct=Date.now();o.remove()}};
   $('bNoSoy').onclick=()=>{BLOQ=false;o.remove();const t=TK;salirAnim(()=>{S.at=new Map();S.pac=new Map();REV=0;showLogin('');renderAll();try{gs('salir',t).catch(()=>{})}catch(e){}})}}
 const hoyReal=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};let MEDIANOCHE=hoyReal();
-setInterval(()=>{const h=hoyReal();if(h!==MEDIANOCHE){MEDIANOCHE=h;if(TK&&ME){try{if(typeof guardarBorrador==='function'&&!$('v-atencion').classList.contains('hide'))guardarBorrador()}catch(e){}const t=TK;BLOQ=false;$('ov442Bloq')?.remove();S.at=new Map();S.pac=new Map();REV=0;showLogin('A las 00:00 SiGUS cierra la sesión. Lo cargado quedó guardado: vuelva a ingresar para seguir.');renderAll();try{gs('salir',t).catch(()=>{})}catch(e){}}}},20000);
+setInterval(()=>{const h=hoyReal();if(h!==MEDIANOCHE){MEDIANOCHE=h;if(TK&&ME&&SES_DIA!==h){/* 4.61: solo cierra las sesiones abiertas otro día, no la que recién ingresó */try{if(typeof guardarBorrador==='function'&&!$('v-atencion').classList.contains('hide'))guardarBorrador()}catch(e){}const t=TK;BLOQ=false;$('ov442Bloq')?.remove();S.at=new Map();S.pac=new Map();REV=0;showLogin('A las 00:00 SiGUS cierra la sesión. Lo cargado quedó guardado: vuelva a ingresar para seguir.');renderAll();try{gs('salir',t).catch(()=>{})}catch(e){}}}},20000);
 /* botón «Bloquear» junto a «Salir» */
 {const b=document.createElement('button');b.className='sideOut';b.id='bBloq';b.type='button';b.textContent='Bloquear';b.onclick=()=>bloquear(true);$('bSalir').after(b);
  const m=document.createElement('button');m.className='tb442 lockM';m.id='bBloqM';m.type='button';m.title='Bloquear';m.setAttribute('aria-label','Bloquear');m.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';m.onclick=()=>bloquear(true);setTimeout(()=>document.querySelector('.tools442')?.append(m),0);
@@ -5022,7 +5029,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-dvf]');if(
 /* ---------- Modo práctica ---------- */
 var PRAC={on:false,bak:null,ej:[]};
 const PRAC_EJ={med:[['atender','Atender a un paciente de la sala de espera'],['correccion','Agregar una nota de corrección'],['emp','Hacer una evaluación médica preventiva'],['pdf','Generar el PDF del Registro diario']],enf:[['admision','Cargar un paciente en Admisión'],['control','Hacer un control de ingreso'],['insumos','Tildar la medicación y los insumos entregados'],['correccion','Corregir un signo vital con una nota de corrección']],cho:[['insp','Hacer una inspección del móvil (sin enviarla)']]};
-const PRAC_ESC=['guardar','eliminar','enviarMail','enviarPlanilla','enviarPlanillaStock','enviarPedido','enviarPedidoInterno','enviarEstadistica','alcRegistrar','alcTestCompleto','alcAnular','alcBorrar','admCredNueva','admEnEspera','guardarStockItem','guardarStockCab','stockEnfAgregar','firmarEntrega','firmarRecepcion','recibirPedidoInterno','liberarPedido','gymGuardar','gymReenviar','choEntregar','choRecibir','choEnviar','choFoto','choSolucion','choAnular','choBorrar','choCancelarEntrega','choReenviarAviso','adjSubir','padronEditar','padronQuitar','corregirAt','anularAt','quitarEspera','atVista','importarStock','guardarConfig','guardarLista','guardarUsuario','eliminarUsuario','cambiarLugar','elegirEquipo','choEquipo','guardarFrasesEx','aceptarCompromiso'];
+const PRAC_ESC=['guardar','eliminar','enviarMail','enviarPlanilla','enviarPlanillaStock','enviarPedido','enviarPedidoInterno','enviarEstadistica','alcRegistrar','alcTestCompleto','alcAnular','alcBorrar','admCredNueva','admEnEspera','guardarStockItem','guardarStockCab','stockEnfAgregar','firmarEntrega','firmarRecepcion','recibirPedidoInterno','liberarPedido','gymGuardar','gymReenviar','choEntregar','choRecibir','choEnviar','choFoto','choSolucion','choAnular','choBorrar','choCancelarEntrega','choRetirar','choReenviarAviso','adjSubir','padronEditar','padronQuitar','corregirAt','anularAt','quitarEspera','atVista','importarStock','guardarConfig','guardarLista','guardarUsuario','eliminarUsuario','cambiarLugar','elegirEquipo','choEquipo','guardarFrasesEx','aceptarCompromiso'];
 const PRAC_MAIL=['enviarMail','enviarPlanilla','enviarPlanillaStock','enviarPedido','enviarPedidoInterno','enviarEstadistica','gymReenviar','choEnviar','choReenviarAviso'];
 {const _g=gs;gs=function(fn,...a){if(!PRAC.on)return _g(fn,...a);if(fn==='cambios')return Promise.resolve(null);
   if(PRAC_MAIL.includes(fn)){const para=JSON.stringify(a).match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[];setTimeout(()=>{const o=dlg(`<h3>No se envió ningún mail</h3><p>Es una práctica. En la realidad se habría enviado${para.length?' a:':'.'}</p>${para.length?`<div class="cardl">${[...new Set(para)].map(esc).join('<br>')}</div>`:''}<div class="acts442"><button class="btn p" type="button" data-dlgx>Entendido</button></div>`)},300);return Promise.resolve({ok:true,practica:true,enviados:0})}
@@ -5595,7 +5602,7 @@ $('v-atencion').addEventListener('click',e=>{const t=e.target,av=()=>$('inTest')
   else if(t.id==='bInTraer'){const x=inTesteoHoy();if(!x)return;const z=x.ex.tc;$('inNo').checked=false;$('inAlc').value=/no se/i.test(x.ex.alc||'')?'':String(x.ex.alc||'').replace(/[^\d.,]/g,'');$('inAlcH').value=z.alcHora||x.hora||'';$('inAlcE').value=z.alcEq||'';$('inDisp').value=z.disp||'';setRadio('in_orina',x.ex.orina||'');$('inOrC').value=x.ex.orinaCual||'';inPanel(z.drogas.map(q=>({d:q.d,r:q.r})));inUI();av();toast442('Se trajo el testeo de hoy')}});
 /* revisión antes de finalizar: sin el test (o el motivo) no se puede firmar */
 {const _rv=revChequeos;revChequeos=function(o){const r=_rv.apply(this,arguments);if(o.reg==='medica'&&o.tipo==='Incidente'&&o.inc&&!(curAt&&curAt.estado!=='espera'&&!curAt.inc)){const f=inFalta(o.inc);if(f)r.R.push(f);
-    const n=o.inc,v=[[n.hora,'hora del incidente'],[n.lugar,'lugar exacto'],[o.evento,'descripción del evento'],[n.result,'resultado'],[n.zona||n.result!=='Con lesión','zona del cuerpo'],[n.apt,'aptitud']].filter(x=>!x[0]).map(x=>x[1]);if(v.length)r.Y.push('Incidente sin completar: '+v.join(', '))}return r}}
+    const n=o.inc,v=[[n.hora,'hora del incidente'],[n.lugar,'lugar exacto'],[o.evento,'descripción del evento'],[n.zona||inSin(o),'zona del cuerpo'],[n.apt,'aptitud']].filter(x=>!x[0]).map(x=>x[1]);if(v.length)r.Y.push('Incidente sin completar: '+v.join(', '))}return r}}
 document.addEventListener('click',e=>{if(!e.target.closest('#bRevVolver')||!inEs()||!inFalta(inLeer()))return;setTimeout(()=>$('inTest').scrollIntoView({block:'start',behavior:'smooth'}),60)});
 /* en el registro de la atención se ve todo junto */
 {const _ar=atRows;atRows=function(a){const L=_ar.apply(this,arguments);if(!inTiene(a))return L;const n=a.inc,t=n.test||{},j=(...x)=>x.filter(Boolean).join(' · ');
@@ -5610,15 +5617,15 @@ document.addEventListener('click',e=>{if(!e.target.closest('#bRevVolver')||!inEs
 /* ---------- PDF para la empresa: solo datos permitidos, sin adjuntos ni historial ---------- */
 const inPdfNom=a=>`INFORME_INCIDENTE_${slug(a.nom)}_${(a.inc.fecha||a.fecha)}.pdf`;
 function incPdfEmpresa(P,a,H){const {d,M,W,card,tilesCard,tilesPrep,tilesDraw,tbox,tboxH,font,tc,dc,C}=H,n=a.inc,w0=W-6,F=x=>x?fmtF(x):'',bj=inBaja(a),t=n.test||{};
-  P.setHead('INFORME DE INCIDENTE LABORAL',('Incidente del '+(F(n.fecha)||fmtF(a.fecha))+' '+(n.hora||'')).trim());P.ctl='';P.conf='Confidencial. Uso exclusivo para la gestión del incidente.';
+  const sl=inSin(a);P.setHead(sl?'INFORME DE INCIDENTE SIN LESIÓN':n.les==='Sospecha'?'INFORME DE INCIDENTE · SOSPECHA DE LESIÓN':n.les||/^Con/.test(n.result||'')?'INFORME DE INCIDENTE CON LESIÓN':'INFORME DE INCIDENTE LABORAL',('Incidente del '+(F(n.fecha)||fmtF(a.fecha))+' '+(n.hora||'')).trim());P.ctl='';P.conf='Confidencial. Uso exclusivo para la gestión del incidente.';
   const dos=(ti,A,B,ex)=>{const h1=tilesPrep(A,w0),h2=tilesPrep(B,w0),he=ex?ex.reduce((s,[,v])=>s+tboxH(v,w0),0)+1.5:0;card(ti,h1+h2+2.4+he,y=>{tilesDraw(A,M+3,y,h1);tilesDraw(B,M+3,y+h1+2.4,h2);let yy=y+h1+h2+3.9;(ex||[]).forEach(([l,v])=>{yy+=tbox(l,v,yy,w0)})})};
   dos('Trabajador',[{l:'Nombre y apellido',v:a.nom,w:2},{l:'DNI / CUIL',v:a.dni}],[{l:'Función',v:a.funcion},{l:'Empresa',v:a.empresa,w:1.3},{l:'Turno',v:n.turno,w:.7}]);
-  dos('Incidente',[{l:'Fecha',v:F(n.fecha),w:.9},{l:'Hora',v:n.hora,w:.6},{l:'Lugar exacto',v:n.lugar,w:2}],[{l:'Resultado',v:n.result,hl:n.result==='Con lesión'?'o':''},{l:'¿Era su tarea habitual?',v:n.habitual}],[['Tarea que realizaba',n.tarea],['Qué pasó (hechos en orden)',a.evento],['Causa directa',n.causa]]);
-  {const L=[['Elementos de protección que usaba',n.epp],['Iluminación, orden, clima u otras condiciones',n.cond]];card('Condiciones',L.reduce((s,[,v])=>s+tboxH(v,w0),0),y=>{let yy=y;L.forEach(([l,v])=>{yy+=tbox(l,v,yy,w0)})})}
-  tilesCard('Lesión, en términos generales',[{l:'Zona del cuerpo',v:n.zona},{l:'Tipo de lesión',v:n.tipoL}]);
-  tilesCard('Acción inmediata',[{l:'Primeros auxilios',v:n.pa},{l:'Área asegurada',v:n.area},{l:'Derivación médica',v:a.deriv&&!/^no aplica$/i.test(a.deriv.trim())?'Sí':'No'},{l:'Test de alcohol y drogas',v:t.no?'No realizado':t.alc?'Realizado':'',w:1.5}]);
-  dos('Traslado',[{l:'Medio de traslado',v:n.medio==='Otro'?n.medioO||'Otro':n.medio,w:1.6},{l:'Hora de salida',v:n.salida,w:.8}],[{l:'Lugar de destino',v:n.destino},{l:'Acompañante',v:n.acomp}]);
-  dos('Situación laboral (la define el médico)',[{l:'Aptitud',v:n.apt,hl:n.apt&&n.apt!=='Apto'?'o':'',w:1.5},{l:'¿Continúa la jornada?',v:n.jorn},{l:'¿Baja laboral?',v:a.baja?(bj?'Sí':'No'):''}],[{l:'Baja desde',v:bj?F(n.desde):''},{l:'Días de reposo',v:bj?n.dias:''},{l:'Regreso o control',v:F(n.control)}],[['Restricciones para la tarea',n.restr]]);
+  dos('Incidente',[{l:'Fecha',v:F(n.fecha),w:.9},{l:'Hora',v:n.hora,w:.6},{l:'Lugar exacto',v:n.lugar,w:2}],[sl?{l:'Clasificación',v:inQue(n)||'Sin lesión',hl:'o'}:{l:'Lesión',v:n.les||(/^Con/.test(n.result||'')?'Confirmada':''),hl:'o'}],[['Qué pasó',a.evento]]);
+  if(!sl)tilesCard('Lesión, en términos generales',[{l:'Zona del cuerpo',v:n.zona},{l:'Tipo de lesión',v:n.tipoL}]);
+  if(!sl)tilesCard('Acción inmediata',[{l:'Primeros auxilios',v:n.pa},{l:'Derivación médica',v:a.deriv&&!/^no aplica$/i.test(a.deriv.trim())?'Sí':'No'},{l:'Test de alcohol y drogas',v:t.no?'No realizado':t.alc?'Realizado':'',w:1.5}]);
+  if(!sl)dos('Traslado',[{l:'Medio de traslado',v:n.medio==='Otro'?n.medioO||'Otro':n.medio,w:1.6},{l:'Hora de salida',v:n.salida,w:.8}],[{l:'Lugar de destino',v:n.destino},{l:'Acompañante',v:n.acomp}]);
+  if(sl){const A=[{l:'¿Baja laboral?',v:bj?'Sí':'No',hl:bj?'o':'g'},{l:'Continúa trabajando',v:n.jorn||'Sí',hl:n.jorn==='No'?'o':'g'},{l:'Aptitud',v:n.apt}],rs=n.apt==='Apto con restricciones'?n.restr||'—':'',hA=tilesPrep(A,w0);card('Situación laboral (la define el médico)',hA+(rs?tboxH(rs,w0)+1.5:0),y=>{tilesDraw(A,M+3,y,hA);if(rs)tbox('Restricciones para la tarea',rs,y+hA+1.5,w0)})}
+  else dos('Situación laboral (la define el médico)',[{l:'Aptitud',v:n.apt,hl:n.apt&&n.apt!=='Apto'?'o':'',w:1.5},{l:'¿Continúa la jornada?',v:n.jorn},{l:'¿Baja laboral?',v:a.baja?(bj?'Sí':'No'):''}],[{l:'Baja desde',v:bj?F(n.desde):''},{l:'Días de reposo',v:bj?n.dias:''},{l:'Regreso o control',v:F(n.control)}],[['Restricciones para la tarea',n.restr]]);
   {const ad=esAdmR(),nom=ad?ME.nom:a.mnom||a.enom||'',fi=ad?admFirmaTxt():a.mnom?firmaAt(a.medId,a.mnom,a.mmat):firmaAt(a.enfId,a.enom,a.emat),A=[{l:'Nombre y apellido',v:nom,w:1.4},{l:'Cargo',v:ad?'Administrador':a.mnom?'Médico':'Enfermero'},{l:'Fecha',v:ad?fmtF(hoy()):fmtF(a.fecha),w:.8}],h1=tilesPrep(A,w0),cw=(w0-6)/2;
    card('Quién informa',h1+31,y=>{tilesDraw(A,M+3,y,h1);const yy=y+h1+3,x2=M+9+cw;FIRMA_N=0;pdfFirma(d,M+3,yy,cw,'Firma de quien informa',fi,fi?(ad?ahoraSeg():a.finF||((fmtF(a.fecha)||'')+' '+(a.hora||''))):'');dc([150,165,168]);d.setLineWidth(.3);d.line(x2,yy+19,x2+cw,yy+19);font('normal',8.3);tc(C.mute);d.text('Firma de quien recibe',x2,yy+23)})}}
 {const _pf=pdfFooter;pdfFooter=function(P){const r=_pf.apply(this,arguments);if(P.conf){const d=P.doc,n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','bold');d.setFontSize(7.5);d.setTextColor(160,95,0);d.text(P.conf,105,293.6,{align:'center'})}}return r}}
@@ -5638,9 +5645,9 @@ function inEnviar(a){const E=a.envInc||{},P=[['emp','inc_emp','Sin datos médico
   const b=o.querySelector('#bInEnviar');b.onclick=async()=>{if(b.classList.contains('isBusy'))return;o.querySelector('[data-dlgx]').disabled=true;const sel=[...o.querySelectorAll('[data-inadj]:checked')].map(x=>x.dataset.inadj);
     const ok=await btnTrabajo(b,async()=>{for(const [k,u,,gn] of van){const G=inDest(u,a);let b64,T,fn,adj=[];
         if(k==='emp'){const n=a.inc,D={paciente:a.nom,dni:a.dni,fecha:fmtF(n.fecha||a.fecha),hora:n.hora||'',empresa:a.empresa||'',lugar:n.lugar||''};b64=(await inBufEmpresa(a)).output('datauristring').split(',')[1];fn=inPdfNom(a);
-          T=tplDe('incidente',D,{asunto:`Informe de incidente laboral - ${a.nom} - ${D.fecha}`,cuerpo:`Se adjunta el informe del incidente laboral de ${a.nom}. No incluye datos médicos.`})}
+          T=tplDe('incidente',D,{asunto:`Informe de incidente laboral - ${a.nom} - ${D.fecha}`,cuerpo:`Se adjunta el informe del incidente laboral de ${a.nom}. No incluye datos médicos.`});if(inSin(a))T={asunto:`[${tipoLbl(a).toUpperCase()}] ${[n.lugar,[D.fecha,D.hora].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}`,cuerpo:`Estimados,\n\nSe adjunta el informe del incidente sin lesión de **${a.nom}** (${a.empresa||'—'}), ocurrido el ${D.fecha}${D.hora?' a las '+D.hora:''}.\n\nClasificación: ${inQue(n)||'sin lesión'}\n${bajaTit(a)==='con baja laboral'?'Con baja laboral.':'Sin baja laboral: la persona sigue trabajando.'}\n\nEste informe no incluye datos médicos.\n\nSaludos,\nServicio Médico`}}
         else{const m=ad.filter(x=>sel.includes(x.id));await loadPdf();await cargarHist(a.dni);await adjPre(m);ADJSEL=new Set(sel);try{const Q=pdfDoc();pdfAtencion(Q,a);pdfFooter(Q);b64=Q.doc.output('datauristring').split(',')[1]}finally{ADJSEL=null}fn=pdfName(a);adj=m.filter(x=>!adjImg(x)).map(x=>x.id);
-          T=tplDe('atencion',datosAt(a),{asunto:`${REGL[regOf(a)]} – ${a.nom} – ${fmtF(a.fecha)}`,cuerpo:mailTxt(a)})}
+          T=tplDe('atencion',datosAt(a),{asunto:`${REGL[regOf(a)]} – ${a.nom} – ${fmtF(a.fecha)}`,cuerpo:mailTxt(a)});T.asunto=asuntoAt(a,T.asunto)}
         let r;try{r=await gs('enviarMail',TK,{to:G.para,cc:G.cc,subject:T.asunto,body:T.cuerpo,b64,filename:fn,adj})}catch(e){throw new Error(`No se pudo enviar a «${G.n||gn}»: ${e.message||'error'}.${Object.keys(a.envInc||{}).length>Object.keys(E).length?' El otro mail sí salió.':''}`)}
         a={...a,envInc:{...(a.envInc||{}),[k]:{f:hoy(),h:ahora(),a:G.para,n:inMails(G.para).length+inMails(G.cc).length,por:(ME&&ME.nom)||quien()}}};
         const X=a.envInc;if(X.emp&&X.sal)a.envio={f:hoy(),h:ahora(),a:[X.emp.a,X.sal.a].join(', '),por:(ME&&ME.nom)||quien(),via:'Mail empresa'};
@@ -6059,6 +6066,110 @@ function mlPegar(){const o=dlg(`<h2 style="margin:0 0 6px">Pegar una lista</h2><
 document.addEventListener('click',e=>{const t=e.target.closest('[data-mle],#bMlNew,#bMlPeg');if(!t)return;if(t.id==='bMlNew')mlAbrir(-1);else if(t.id==='bMlPeg')mlPegar();else mlAbrir(+t.dataset.mle)});
 {const _r=renderGrupos;renderGrupos=function(){const r=_r.apply(this,arguments);mlRender();return r}}
 {const _f=fillSml;fillSml=function(){const r=_f.apply(this,arguments);setTimeout(smlHint,0);return r}}
+/* 4.61: día en que se abrió la sesión de esta pantalla. Al cerrar la sesión tampoco queda abierto el compromiso */
+let SES_DIA='';
+{const _g=gs;gs=function(fn,...a){const p=_g(fn,...a);return fn==='ingresar'||fn==='sesion'?p.then(r=>{SES_DIA=hoyReal();return r}):p}}
+{const _sl=showLogin;showLogin=function(){try{$('ov442Comp')?.remove()}catch(e){}return _sl.apply(this,arguments)}}
+
+
+/* ===== 4.61: vencimiento de extintores y tubos de oxígeno en la inspección ===== */
+{const vieja=(d,fn)=>{const a=CHVIEJA;CHVIEJA=!(d&&d.v461);try{return fn()}finally{CHVIEJA=a}};
+ const _p=chPdf;chPdf=function(P,x){return vieja((x||{}).d,()=>_p.call(this,P,x))};
+ const _r=recRender;recRender=function(){const d=((REC||{}).x||{}).d||{},r=vieja(d,()=>_r.apply(this,arguments));
+  try{const c=$('crBody').querySelector('.chres'),L=CH_VEN.filter(z=>((d.doc||{})[z[0]]||{}).v);if(d.v461&&c&&L.length)c.insertAdjacentHTML('beforeend','<br>Vencimientos: '+L.map(z=>{const o=d.doc[z[0]],e=chDocEst(o);return `<span${e.k==='r'?' style="color:#b0122f;font-weight:700"':e.k==='o'?' style="color:#9a5200;font-weight:700"':''}>${esc(z[1].toLowerCase())} ${mmaa(o.v)}</span>`}).join(' · '))}catch(e){}return r}}
+/* las fechas son del vehículo: al elegir otro móvil se traen las suyas */
+function venPoner(W){const V=((CH.d&&CH.d.ven)||{})[W.vehId]||{};CH_VEN.forEach(([k])=>{W.doc[k]={si:'Sí',v:V[k]||''}});W._ven=W.vehId}
+{const _n=choNueva;choNueva=function(base){const r=_n.apply(this,arguments),W=CH.W;try{const d=base&&base.d;venPoner(W);
+   if(d){CH_VEN.forEach(([k])=>{const o=(d.doc||{})[k];if(o&&o.v)W.doc[k]={si:'Sí',v:o.v}});if(!d.v461&&W.items[CH_TUBO0]){W.items={...W.items,[CH_VEN[2][2]]:W.items[CH_TUBO0]};delete W.items[CH_TUBO0]}}}catch(e){}return r}}
+const venTxt=W=>{const E=CH_VEN.map(([k])=>[W.doc[k]||{},chDocEst(W.doc[k])]),r=E.filter(x=>x[1].k==='r').length,o=E.filter(x=>x[1].k==='o').length,f=E.filter(x=>!x[0].v).length;
+  return (r?` · <em class="ve461 r">${r} vencido${r>1?'s':''}</em>`:'')+(o?` · <em class="ve461 o">${o} por vencer</em>`:'')+(f?` · <em class="ve461 f">${f} sin fecha</em>`:'')};
+const venChip=o=>{const e=chDocEst(o);return e.t?`<span class="chip2 ${e.k}">${esc(e.t)}</span>`:'<span class="chip2 s461">sin fecha</span>'};
+{const _c=chPintar;chPintar=function(){if(CH.W&&CH.W.doc&&CH.W._ven!==CH.W.vehId){venPoner(CH.W);if(CH.d&&CH.d.docv){const V=CH.d.docv[CH.W.vehId]||{};['seg','vtv','salud','tv','titulo'].forEach(k=>{CH.W.doc[k]=V[k]?{...V[k]}:{si:'Sí',v:''}})}}const r=_c.apply(this,arguments);try{const W=CH.W,R=$('chStep');if(!W||!R||CH.step!==2)return r;
+   const S=[...R.querySelectorAll('[data-chsec]')].find(b=>b.dataset.chsec==='Elementos / accesorios');if(S)S.querySelector('span').insertAdjacentHTML('beforeend','<span id="chVenT">'+venTxt(W)+'</span>');
+   CH_VEN.forEach(([k,n,it])=>{const b=[...R.querySelectorAll('[data-chit]')].find(x=>x.dataset.chit===it);if(!b)return;
+    b.insertAdjacentHTML('afterend',`<div class="ven461"><label for="chVe_${k}">Vence</label><input id="chVe_${k}" data-chven="${k}" inputmode="numeric" placeholder="MM/AAAA" maxlength="7" autocomplete="off" aria-label="Vencimiento de ${esc(n)}" value="${esc(mmaa((W.doc[k]||{}).v))}"><span>${venChip(W.doc[k])}</span></div>`)})}catch(e){}return r}}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.chven||!CH.W)return;let v=t.value.replace(/\D/g,'');if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2,6);t.value=v;const iso=v.length===7?mmaaIso(v):v?null:'';if(iso!==null)CH.W.doc[t.dataset.chven]={si:'Sí',v:iso};
+  t.classList.toggle('mal461',v.length===7&&iso===null);t.nextElementSibling.innerHTML=venChip(CH.W.doc[t.dataset.chven]);const h=$('chVenT');if(h)h.innerHTML=venTxt(CH.W)});
+/* si quedó a medio escribir se completa (05/27 = 05/2027) o vuelve a la fecha anterior */
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.chven||!CH.W)return;const k=t.dataset.chven,iso=mmaaIso(t.value);if(iso!==null)CH.W.doc[k]={si:'Sí',v:iso};t.classList.remove('mal461');t.value=mmaa(CH.W.doc[k].v);t.nextElementSibling.innerHTML=venChip(CH.W.doc[k]);const h=$('chVenT');if(h)h.innerHTML=venTxt(CH.W)});
+{const _g=gs;gs=function(fn,...a){if(fn==='choEntregar'&&a[1])a[1].v461=1;return _g.call(this,fn,...a)}}
+
+
+/* ===== 4.63: tipo de atención en 3 pestañas. Por dentro los dos incidentes siguen siendo «Incidente»; n.cls dice cuál es ===== */
+const IN_PAUTA='Aumenta el dolor, aparece hinchazón, hormigueo o no puede mover la zona.',IN_Z04='Z04.2 Examen y observación consecutivos a accidente de trabajo';
+let INCLS='';
+{const $q=q=>document.querySelector(q),F=q=>{const e=$q(q);return e&&(e.closest('.f')||e.parentElement)},ti=$q('#fTipo'),sg=ti.querySelector('.seg');
+  sg.classList.add('hide');sg.insertAdjacentHTML('beforebegin',`<div class="seg tipo463">${[['inc','Enfermedad inculpable','No tiene relación con el trabajo'],['con','Incidente con lesión','o sospecha de lesión'],['sin','Incidente sin lesión','casi accidente o golpe leve']].map(([v,a,b])=>`<label><input type="radio" name="tipo3" value="${v}"><span>${a}<small>${b}</small></span></label>`).join('')}</div>`);
+  const R=(k,l,o)=>`<div class="f" id="f463_${k}"><label>${l}</label><div class="seg">${o.map(([v,t])=>`<label><input type="radio" name="i3_${k}" value="${v}">${t}</label>`).join('')}</div></div>`;
+  ti.insertAdjacentHTML('afterend',R('que','¿Qué pasó?',[['Casi accidente','Casi accidente: nadie se lastimó'],['Golpe leve','Golpe o molestia leve: se lo atendió y sigue trabajando']]));
+  $q('[data-incr=result]').closest('.f').insertAdjacentHTML('afterend',R('les','Lesión',[['Confirmada','Confirmada'],['Sospecha','Sospecha']])+'<div class="f" id="f463_falta"><label for="i3_falta">¿Qué falta para confirmarla?</label><input id="i3_falta" placeholder="Ej.: radiografía de muñeca"></div>');
+  F('#aAnam').insertAdjacentHTML('beforebegin','<div class="f" id="f463_ini"><label for="i3_ini">¿Desde cuándo tiene los síntomas?</label><input id="i3_ini" placeholder="Ej.: 2 días"></div>');
+  $q('input[name=baja]').closest('.f').insertAdjacentHTML('beforebegin','<div class="f sb463" id="f463_sb"><b>Sin baja: sigue trabajando.</b> Se completa solo. Si no puede seguir, use «Incidente con lesión».</div>');
+  $q('#aTrat').closest('.card').insertAdjacentHTML('afterbegin','<div class="msg w hide" id="av463" style="margin:0 0 12px"></div>');
+  const it=$q('#inTest');it.querySelector('h3').insertAdjacentHTML('afterend','<button class="btn" type="button" id="bT463">Agregar el test</button>')}
+/* ¿es un incidente sin lesión? (los anteriores, por el «Resultado» que tenían) */
+function inSin(a){const n=a&&(a.inc!==undefined?a.inc:a);return !!n&&(n.cls?n.cls==='sin':/^Sin/.test(n.result||''))}
+function inQue(n){return (n&&n.que)||(n&&/casi/i.test(n.result||'')?'Casi accidente':'')}
+function tipoLbl(a){if(!a||a.tipo!=='Incidente')return a&&a.tipo||'';const n=a.inc;if(!n)return 'Incidente';if(inSin(a)){const q=inQue(n);return 'Incidente sin lesión'+(q?' · '+q.toLowerCase():'')}return n.les==='Sospecha'?'Incidente con sospecha de lesión':n.cls==='con'||/^Con/.test(n.result||'')?'Incidente con lesión':'Incidente'}
+/* rótulo corto para los gráficos */
+function tipoCor(a){const t=tipoLbl(a);return {'Incidente con sospecha de lesión':'Sospecha de lesión','Incidente sin lesión · golpe leve':'Sin lesión: golpe leve','Incidente sin lesión · casi accidente':'Casi accidente'}[t]||t}
+const TIPO_F=['Enfermedad inculpable','Incidente','Incidente con lesión','Incidente sin lesión: golpe leve','Incidente sin lesión: casi accidente'];
+function tipoEs(a,t){if(!t)return true;if(t==='Enfermedad inculpable'||t==='Incidente')return a.tipo===t;if(a.tipo!=='Incidente')return false;if(t==='Incidente con lesión')return !!a.inc&&!inSin(a)&&tipoLbl(a)!=='Incidente';return inSin(a)&&inQue(a.inc)===(/casi/.test(t)?'Casi accidente':'Golpe leve')}
+/* el casi accidente no es una patología: solo se cuenta si se lo elige en el filtro */
+const sinCasi=a=>!(a.tipo==='Incidente'&&inSin(a)&&inQue(a.inc)==='Casi accidente');
+{const o=TIPO_F.map((t,i)=>`<option value="${t}">${i===1?'Incidente (todos)':t}</option>`).join('');['tTipo','zsTipo','zmTipo'].forEach(k=>{const e=$(k);if(e)e.innerHTML='<option value="">Todas</option>'+o});
+  const m=$('xReg')&&[...$('xReg').options].find(x=>x.value==='medica');if(m)m.insertAdjacentHTML('afterend',TIPO_F.map((t,i)=>`<option value="t:${t}">· ${i===1?'Incidente (todos)':t}</option>`).join(''))}
+const regEs=(a,rg)=>rg.startsWith('t:')?regOf(a)==='medica'&&tipoEs(a,rg.slice(2)):regOf(a)===rg;
+/* título del reporte y asunto del mail */
+const bajaTit=a=>/^S/i.test(a.baja||'')?'con baja laboral':a.baja==='No'?'sin baja laboral':'';
+function asuntoAt(a,s){const b=bajaTit(a),t='Reporte de atención médica'+(b?' '+b:'');s=String(s||'');if(b&&!/baja laboral/i.test(s))s=/(reporte de )?atenci[oó]n m[eé]dica/i.test(s)?s.replace(/(reporte de )?atenci[oó]n m[eé]dica/i,t):s+' - '+b;if(a.tipo==='Incidente'&&a.inc&&inSin(a))s='['+tipoLbl(a).toUpperCase()+'] '+s;return s}
+{const _om=openMail;openMail=function(id){const r=_om.apply(this,arguments),a=S.at.get(id);if(a&&regOf(a)==='medica'&&!inTiene(a)){$('mSub').value=asuntoAt(a,$('mSub').value);updMailLink()}return r}}
+/* ---------- pantalla ---------- */
+const i3=k=>radio('i3_'+k)||'',tab463=()=>radio('tipo')==='Enfermedad inculpable'?'inc':radio('tipo')==='Incidente'?(INCLS||'con'):'';
+const testHay=()=>{const t=inTest();return t.no||!!t.alc||(t.panel||[]).some(z=>z.r)||!!t.orina};
+let T463=false;
+function ui463(){const med=reg()==='medica',t=med?tab463():'',sin=t==='sin',con=t==='con',hd=(e,x)=>e&&e.classList.toggle('oc463',x),$q=q=>document.querySelector(q),w=k=>{const e=$('in_'+k)||$q(`[data-incr=${k}]`);return e&&(e.closest('.f')||e.parentElement)};
+  setRadio('tipo3',t);
+  ['habitual','tarea','causa','epp','cond','area','result'].forEach(k=>hd(w(k),true));
+  hd($('f463_que'),!sin);hd($('f463_les'),!con);hd($('f463_falta'),!con||i3('les')!=='Sospecha');hd($('f463_ini'),t!=='inc');hd($('f463_sb'),!sin);
+  ['sint','tetano','zona','tipoL','lesion','distal','estudios','evol','control','jorn'].forEach(k=>hd(w(k),sin));
+  document.querySelectorAll('.inc444 .row').forEach(r=>{const c=[...r.children];if(c.length)hd(r,c.every(x=>x.classList.contains('oc463')))});
+  hd($('inE'),sin);hd($('inBaj'),sin);hd($q('input[name=baja]').closest('.f'),sin);hd($('aDeriv').closest('.f'),sin);hd($q('input[name=riesgo]').closest('.f'),sin);
+  hd(w('restr'),sin&&radio('in_apt')!=='Apto con restricciones');const na=[...document.querySelectorAll('input[name=in_apt]')].find(x=>/^No/.test(x.value));if(na){hd(na.closest('label'),sin);if(sin&&na.checked)na.checked=false}
+  $q('label[for=in_pautas]').textContent=sin?'Volver a consultar si':'Indicaciones y pautas de alarma';
+  if($('aEvento').dataset.ph===undefined)$('aEvento').dataset.ph=$('aEvento').placeholder;$('aEvento').placeholder=con||sin?'Qué estaba haciendo, qué pasó y cómo':$('aEvento').dataset.ph;
+  const it=$('inTest'),op=!sin||T463||testHay(),tg=it.querySelector('h3 span');tg.textContent=sin?'optativo':'obligatorio';tg.classList.toggle('op463',sin);it.classList.toggle('ce463',!op);hd($('bT463'),op);avisa463()}
+/* si lo escrito no parece leve, se propone pasar a «con lesión» (se ignora lo que está negado: «sin fractura») */
+function avisa463(){const e=$('av463');if(!e)return;let m=null;if(reg()==='medica'&&tab463()==='sin'){const t=['aAnam','aExamen','aDx','aTrat','aObs'].map(k=>$(k)?$(k).value:'').join('. ').replace(/\b(sin|no|ni|descarta(ndo)?|niega)\b[^.,;\n]*/gi,'');m=/sutur\w*|fractur\w*|luxaci[oó]n|radiograf[ií]a|yeso|f[eé]rula|inmoviliza\w*|derivaci[oó]n|se deriva|quemadura|herida cortante|p[eé]rdida de (conciencia|conocimiento)/i.exec(t)}
+  e.classList.toggle('hide',!m);if(m&&e.dataset.p!==m[0]){e.dataset.p=m[0];e.innerHTML=`<b>Esto parece un incidente con lesión</b> (escribió «${esc(m[0].toLowerCase())}»). ¿Pasarlo? Lo cargado no se pierde.<div class="acts" style="justify-content:flex-start;margin-top:8px"><button class="btn" type="button" id="bPasa463">Pasar a incidente con lesión</button></div>`}if(!m)e.dataset.p=''}
+['aAnam','aExamen','aDx','aTrat','aObs'].forEach(k=>$(k)&&$(k).addEventListener('input',avisa463));$('aDx').addEventListener('blur',()=>setTimeout(avisa463,250));
+function tipo463(v){INCLS=v==='inc'?'':v;setRadio('tipo',v==='inc'?'Enfermedad inculpable':'Incidente');const r=document.querySelector('input[name=tipo]:checked');r.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('change',e=>{const n=e.target.name||'';if(n==='tipo3')tipo463(e.target.value);
+  else if(n==='i3_que'){const p=$('in_pautas');if(e.target.value==='Golpe leve'){if(!p.value.trim())p.value=IN_PAUTA;if($('aDx').value===IN_Z04)$('aDx').value=''}else{if(p.value===IN_PAUTA)p.value='';if(!$('aDx').value.trim())$('aDx').value=IN_Z04}ui463()}
+  else if(n==='i3_les'||n==='in_apt')ui463()});
+document.addEventListener('click',e=>{if(e.target.id==='bT463'){T463=true;ui463()}else if(e.target.id==='bPasa463'){tipo463('con');setTimeout(()=>$('fTipo').scrollIntoView({block:'center',behavior:'smooth'}),60)}});
+{const _u=inUI;inUI=function(){const r=_u.apply(this,arguments);ui463();return r}}
+{const _h=inHoras;inHoras=function(){if(inEs()&&tab463()==='sin'){document.querySelectorAll('#medList .inH444').forEach(x=>x.remove());return}return _h.apply(this,arguments)}}
+{const _p=inPoner;inPoner=function(n){n=n||{};INCLS=n.cls||(n.result?(inSin(n)?'sin':'con'):'');T463=false;const r=_p.apply(this,arguments);setRadio('i3_que',inQue(n));setRadio('i3_les',n.les||(INCLS==='con'&&!n.cls?'Confirmada':''));$('i3_falta').value=n.falta||'';return r}}
+{const _l=inLeer;inLeer=function(){const o=_l.apply(this,arguments),c=INCLS||'con';o.cls=c;if(c==='sin'){o.que=i3('que');o.les='';o.falta='';o.jorn='Sí';o.result='Sin lesión';if(o.apt!=='Apto con restricciones')o.restr=''}else{o.les=i3('les');o.falta=o.les==='Sospecha'?$('i3_falta').value.trim():'';o.que='';o.result='Con lesión'}return o}}
+{const _c=collect;collect=function(){const o=_c.apply(this,arguments);if(o.reg==='medica'){o.sintIni=o.tipo==='Enfermedad inculpable'?$('i3_ini').value.trim():'';if(o.tipo==='Incidente'&&o.inc&&inSin(o)){o.baja='No';o.deriv='';o.riesgo='Leve'}}return o}}
+{const _l=limpiar;limpiar=function(){$('i3_ini').value='';return _l.apply(this,arguments)}}
+{const _l=loadAt;loadAt=function(a){const r=_l.apply(this,arguments),b=a&&a.estado==='espera'&&a.borrador;$('i3_ini').value=(b&&b.sintIni)||(a&&a.sintIni)||'';return r}}
+/* sin lesión: el test es optativo; si se empieza, se completa */
+{const _f=inFalta;inFalta=function(n){if(n&&inSin(n)){const t=n.test||{};if(t.no||!(t.alc||(t.panel||[]).some(z=>z.r)||t.orina))return ''}return _f.apply(this,arguments)}}
+{const _rv=revChequeos;revChequeos=function(o){const r=_rv.apply(this,arguments);if(o.reg==='medica'&&o.tipo==='Incidente'&&o.inc&&!(curAt&&curAt.estado!=='espera'&&!(curAt.inc&&curAt.inc.cls))){if(inSin(o)){if(!o.inc.que)r.R.push('¿Qué pasó? (casi accidente o golpe leve)')}else if(!o.inc.les)r.R.push('Lesión: confirmada o sospecha');if(o.inc.les==='Sospecha'&&!o.inc.falta)r.Y.push('No escribió qué falta para confirmar la lesión')}return r}}
+inPoner({});inUI();
+
+
+/* ===== 4.64: el chofer edita o elimina su planilla mientras el relevo no la aceptó ===== */
+function choCorr(x){choNueva(x);const W=CH.W,d=x.d||{},R=(CH.d&&CH.d.receptores)||[];if(d.fEgr)W.fEgr=d.fEgr;if(d.momento)W.momento=d.momento;if(R.some(u=>u.id===x.recibeId))W.recibeId=x.recibeId;choNav('insp')}
+async function choRet(b,x,modo,mot,msg){const t=b.textContent;b.disabled=true;b.textContent=modo==='eliminar'?'Eliminando…':'Abriendo…';
+  try{const r=await gs('choRetirar',TK,x.nro,modo,mot||'');dlgCerrar();if(modo==='eliminar'){await choCargar(true);flash('choMsg','s',`Planilla ${x.nro} eliminada. ${x.recibe} ya no la ve.`);try{$('choMsg').scrollIntoView({block:'center'})}catch(e){}}else choCorr(r)}
+  catch(e){b.disabled=false;b.textContent=t;if(msg)flash(msg,'e',e.message);else toast442(e.message,'e');if(/ya la aceptó|ya está anulada/.test(e.message))choCargar(true)}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ched],[data-chel]');if(!t||!CH.d)return;const n=t.dataset.ched||t.dataset.chel,x=[...(CH.d.enviadas||[]),...(CH.d.rech||[])].find(r=>r.nro===n);if(!x)return;
+  if(t.dataset.ched){dlg(`<h3>Editar la planilla ${esc(x.nro)}</h3><p>${esc(x.recibe)} deja de verla hasta que usted la reenvíe. Se abre con todo lo que ya cargó y mantiene el mismo número.</p><div id="re464"></div><div class="acts"><button class="btn" type="button" data-dlgx>Volver</button><button class="btn p" type="button" id="bEd464">Editar</button></div>`,440);$('bEd464').onclick=()=>choRet($('bEd464'),x,'editar','','re464');return}
+  dlg(`<h3>Eliminar la planilla ${esc(x.nro)}</h3><p>${x.est==='Pendiente de recepción'?esc(x.recibe)+' deja de verla. ':''}No se puede deshacer. El administrador la sigue viendo como anulada, con el motivo.</p><div class="f"><label for="mo464">Motivo</label><input id="mo464" maxlength="300" placeholder="Ej.: elegí mal el móvil" autocomplete="off"></div><div id="re464"></div><div class="acts"><button class="btn" type="button" data-dlgx>Volver</button><button class="btn cel464" type="button" id="bEl464">Eliminar</button></div>`,440);
+  $('bEl464').onclick=()=>{const m=$('mo464').value.trim();if(!m){flash('re464','e','Escriba el motivo.');$('mo464').focus();return}choRet($('bEl464'),x,'eliminar',m,'re464')}});
 
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
@@ -6347,6 +6458,9 @@ body.r-cho.ent442 #ovCho,body.r-cho.prac442 #ovCho{top:30px}body.r-cho.ent442.pr
 .ml457{margin:6px 0;padding:8px 10px;border-radius:9px;background:rgba(0,137,123,.09);font-size:14px;overflow-wrap:anywhere}.ml457.no{background:#fdeedd;color:#7a4a00}
 .mlL{border:1px solid var(--line);border-radius:10px;overflow:hidden}.mlF{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14.5px}.mlF:last-child{border-bottom:0}.mlF>div{flex:1;min-width:0;overflow-wrap:anywhere}.mlF small{color:var(--mute)}.mlF small.mlA{color:#8a5a00}.mlF .btn{min-height:36px;padding:4px 12px;flex:none}.mlS{margin-top:10px;font-size:14px;color:var(--mute)}.mlS summary{cursor:pointer;min-height:32px}
 .smlH{font-size:13.5px;margin-top:5px;color:#8a5a00;overflow-wrap:anywhere}.smlH.ok{color:var(--mute)}.smlH:empty{display:none}
+.ven461{display:flex;align-items:center;gap:10px;padding:0 4px 12px}.ven461 label{margin:0;font-size:14px;color:#5b7174;font-weight:500}.ven461 input{width:118px;min-height:44px;font-size:16px;text-align:center;flex:none}.ven461 input.mal461{border-color:#b0122f}.s461{background:#eef1f2;color:#5b7174}.ve461{font-style:normal;font-weight:700}.ve461.r{color:#b0122f}.ve461.o{color:#9a5200}.ve461.f{color:#5b7174;font-weight:500}
+.oc463{display:none!important}.tipo463{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.tipo463 label{min-height:72px;align-items:center;font-size:15.5px;line-height:1.25;font-weight:600}.tipo463 small{display:block;font-weight:400;font-size:12.5px;color:var(--mute);margin-top:3px}@media(max-width:560px){.tipo463{grid-template-columns:1fr}.tipo463 label{min-height:56px}}.sb463{background:#e8f4ec;border:1px solid #b7dcc2;border-radius:10px;padding:10px 12px;font-size:14px;color:#174a2a}.op463{background:#eef1f2!important;color:#5b7174!important}.ce463>*:not(h3):not(#bT463){display:none!important}
+.cre464{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn.cel464{color:#b0122f;border-color:#e0a3ae;background:#fff}
 
 </style>
 <style id="disenoC">
