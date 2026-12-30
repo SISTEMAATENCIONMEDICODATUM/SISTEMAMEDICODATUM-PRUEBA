@@ -11,23 +11,20 @@ setTimeout(function(){if(window.__DATUM_OK)return;show('<b>El sistema no termin�
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SiGUS PRUEBA · versión para desarrollar</title>
+<title>SiGUS · Sistema de Gestión de Unidades Sanitarias</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SiGUS PRUEBA">
-<meta name="theme-color" content="#2b3035">
+<meta name="apple-mobile-web-app-title" content="SiGUS">
+<meta name="theme-color" content="#0b6b62">
 <script src="config.js"></script>
 <script>/* cada copia publicada en GitHub (oficial o PRUEBA) guarda su sesión aparte, aunque compartan el mismo sitio */(function(){try{var seg=(location.pathname.split('/')[1]||'');if(!seg||/^SISTEMAMEDICODATUM$/i.test(seg))return;var P=seg+':',S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,this===window.localStorage?P+k:k)};S.setItem=function(k,v){return st.call(this,this===window.localStorage?P+k:k,v)};S.removeItem=function(k){return r.call(this,this===window.localStorage?P+k:k)}}catch(e){}})();</script>
-<script>/* PRUEBA · solo 30/12/2026: dentro del marco de celular la sesión va aparte, para no mezclarse con la de la compu */
-(function(){try{if(window.name!=='sigusCel')return;var S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem,k0=function(t,k){return t===window.localStorage?'cel:'+k:k};S.getItem=function(k){return g.call(this,k0(this,k))};S.setItem=function(k,v){return st.call(this,k0(this,k),v)};S.removeItem=function(k){return r.call(this,k0(this,k))}}catch(e){}})();</script>
-
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SiGUS PRUEBA · versión para desarrollar</title>
+<title>SiGUS · Sistema de Gestión de Unidades Sanitarias</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
@@ -1176,7 +1173,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.72</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.42</p>
   </div></div>
 </div>
 <style>
@@ -1342,7 +1339,7 @@ $('pEmpSel').onchange=()=>{const v=$('pEmpSel').value;if(v===OTRA){$('pEmpresa')
 fillEmpSel();
 $('pArt').addEventListener('change',()=>{artAuto=false});$('pArtO').addEventListener('input',()=>{artAuto=false});
 let DEST=[],FIRMAS={},GRUPOS=[],PLANT={};let WIN=null,ARCH=null;
-const USOS=[['vehiculos','Inspección vehicular (choferes)'],['pedido','Pedido YPF (medicación e insumos)'],['interno','Pedido interno (DATUM)'],['hospedaje','Insumos hospedaje (sin grupo: van a los de Pedido interno)'],['inc_emp','Incidente · no salud (PDF sin datos médicos)'],['inc_sal','Incidente · salud (PDF con datos médicos)'],['incidente','Atención: Incidente (los cargados antes de la 4.44)'],['inculpable','Atención: Enfermedad inculpable'],['emp','EMP · PDF total'],['gym','Autorizaciones uso gimnasio · PDF total'],['stock','Planillas de stock'],['registro','Atención médica · PDF total del día (con diagnósticos)'],['otro','Otro (se elige a mano)']];
+const USOS=[['vehiculos','Inspección vehicular (choferes)'],['pedido','Pedido YPF (medicación e insumos)'],['interno','Pedido interno (DATUM)'],['hospedaje','Insumos hospedaje (sin grupo: van a los de Pedido interno)'],['inc_emp','Incidente · no salud (PDF sin datos médicos)'],['inc_sal','Incidente · salud (PDF con datos médicos)'],['incidente','Atención: Incidente (los cargados antes de la 4.42)'],['inculpable','Atención: Enfermedad inculpable'],['emp','EMP · PDF total'],['gym','Autorizaciones uso gimnasio · PDF total'],['stock','Planillas de stock'],['registro','Atención médica · PDF total del día (con diagnósticos)'],['otro','Otro (se elige a mano)']];
 /* Select de grupo: elige solo el grupo según lo que se envía y completa Para y CC */
 /* el primer uso que tenga un grupo cargado */
 const usoHay=(...u)=>u.find(k=>GRUPOS.some(x=>x.uso===k))||u[0];
@@ -1448,7 +1445,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.72';
+const VER_CLI='4.42';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -2408,7 +2405,10 @@ $('pdSheet').addEventListener('input',e=>{const t=e.target;if(t.dataset.k!=null)
 ['pdDesde','pdHasta'].forEach(k=>$(k).onchange=()=>{pdOver={};pdManual=true;renderPedido()});
 ['pdFecha'].forEach(k=>$(k).onchange=renderPedido);$('pdProf').oninput=()=>{clearTimeout(window._pdT);window._pdT=setTimeout(renderPedido,300)};
 function pedInit(){
-  if(!$('pdUni').value||![...$('pdUni').options].some(o=>o.value===$('pdUni').value))$('pdUni').value=['TPC 1','TPC 2','US TN 1'].includes(G?.uni)?G.uni:'TPC 1';
+  /* 4.73: arranca con la unidad y el lugar de la guardia, y los sigue si cambian; se puede elegir otra a mano */
+  const eu=G?.uni||'',ek=eu+'|'+(G?.lugar||''),op=[...$('pdUni').options].map(o=>o.value);
+  if(eu&&$('pdUni').dataset.e!==ek&&op.includes(eu)){$('pdUni').value=eu;$('pdUni').dataset.e=ek;$('pdLug').value=lugarN(G.lugar);$('pdLug').dataset.t='1';pdOver={};pdManual=false}
+  else if(!op.includes($('pdUni').value))$('pdUni').value=op[0]||'';
   if(!$('pdFecha').value)$('pdFecha').value=hoy();if(!$('pdLug').dataset.t){$('pdLug').value=lugarN(G?.lugar);$('pdLug').dataset.t='1'}
   if(!$('pdProf').value){const g=guardia();if(g.enom)$('pdProf').value=`ENFERMERO/A: ${g.enom.toUpperCase()}${g.emat?' '+g.emat.toUpperCase():''}`}
 }
@@ -6215,15 +6215,17 @@ const HO_L=[['Papel higiénico','paquete'],['Bolsas de residuos comunes','paquet
 const HO_U=[['unidad','unidades'],['paquete','paquetes'],['bolsa','bolsas'],['caja','cajas'],['rollo','rollos'],['botella','botellas'],['bidón','bidones'],['litro','litros']];
 const hoU=(u,c)=>{const x=HO_U.find(z=>z[0]===u);return x?x[+c===1?0:1]:u},hoTN=u=>/\bTN\b/i.test(u||''),hoCorto=u=>String(u||'').replace(/^US\s+/i,''),hoUS=u=>/^US\b/i.test(u||'')?u:'US '+u;
 const HO_CIE='Saludos, aguardo su respuesta.',hoMsg=p=>`Estimados, envío el pedido de insumos para ${p}.`,hoPara=(u,t)=>t==='Tráiler'?'el tráiler (US fija)':'la casa de '+hoCorto(u);
-let HO=null,HOD=null,HOV='';
+let HO=null,HOD=null,HOV='',HOVN=0;
 const hoKey=()=>'sigus-hosp-'+(ME?ME.id:'');
 function hoGuarda(){try{localStorage.setItem(hoKey(),JSON.stringify({...HO,dia:hoy()}))}catch(e){}}
-function hoNuevo(){const u=HOD.unidad;HO={u,tipo:hoTN(u)?'':'Hospedaje',para:hoTN(u)?'':hoPara(u,'Hospedaje'),msg:'',items:[],ex:[]}}
-async function hospVer(){if(!ME||ME.rol!=='enf')return;const B=$('hoBody');if(!HOD)B.innerHTML='<div class="card"><div class="empty">Cargando…</div></div>';
-  try{HOD=await gs('hospDatos',TK);if(!HO||HO.u!==HOD.unidad){hoNuevo();}
-    if(!HO.items.length){let g=null;try{g=JSON.parse(localStorage.getItem(hoKey())||'null')}catch(e){}if(g&&g.dia===hoy()&&g.u===HOD.unidad&&(g.items||[]).length){HO=g;HO.v=null}}
+function hoNuevo(){const u=HOD.unidad;HO={u,tipo:hoTN(u)?'':'Hospedaje',para:hoTN(u)?'':hoPara(u,'Hospedaje'),msg:'',items:[],ex:[],uid:ME&&ME.id}}
+async function hospVer(){if(!ME||ME.rol!=='enf')return;const B=$('hoBody'),nv=++HOVN;if(!HOD||(EQ&&EQ.unidad&&EQ.unidad!==HOD.unidad))B.innerHTML='<div class="card"><div class="empty">Cargando…</div></div>';
+  try{const R=await gs('hospDatos',TK);if(nv!==HOVN)return;HOD=R;if(HO&&HO.uid!==ME.id)HO=null;
+    /* 4.73: si cambió la unidad, el destino pasa a la nueva y se conserva lo que ya se había elegido */
+    if(!HO||HO.u!==HOD.unidad){const an=HO;hoNuevo();if(an&&an.items.length){HO.items=an.items;HO.ex=an.ex||[];hoGuarda();toast442('El pedido ahora es de '+hoUS(HO.u)+'.')}}
+    if(!HO.items.length){let g=null;try{g=JSON.parse(localStorage.getItem(hoKey())||'null')}catch(e){}if(g&&g.dia===hoy()&&g.u===HOD.unidad&&(g.items||[]).length){HO=g;HO.uid=ME.id;HO.v=null}}
     HOV='';hoPinta()}
-  catch(e){B.innerHTML=`<div class="card"><div class="msg e">${esc(e.message||'No se pudo abrir. Revise la conexión.')}</div><button class="btn" type="button" data-ho="abrir">Reintentar</button></div>`}}
+  catch(e){if(nv!==HOVN)return;B.innerHTML=`<div class="card"><div class="msg e">${esc(e.message||'No se pudo abrir. Revise la conexión.')}</div><button class="btn" type="button" data-ho="abrir">Reintentar</button></div>`}}
 /* lista: los de siempre + los que ya se escribieron en pedidos anteriores de la unidad */
 function hoSug(){const L=HO_L.map(x=>({n:x[0],u:x[1]}));[...(HOD.hist||[]).flatMap(x=>(x.d.items||[])),...HO.ex].forEach(i=>{if(!L.some(z=>norm(z.n)===norm(i.n)))L.push({n:i.n,u:i.u||'unidad'})});return L}
 const hoSelU=(u,at)=>`<select ${at} aria-label="Unidad">${HO_U.map(x=>`<option value="${x[0]}" ${x[0]===u?'selected':''}>${x[1]}</option>`).join('')}${HO_U.some(x=>x[0]===u)?'':`<option selected>${esc(u)}</option>`}</select>`;
@@ -6267,7 +6269,7 @@ async function hoPdf(d){await loadPdf();const J=new window.jspdf.jsPDF({unit:'mm
 const hoErr=(t,m)=>{flash('hoErr',t,m);try{$('hoErr').scrollIntoView({block:'center'})}catch(e){}};
 function hoFalta(){if(hoTN(HO.u)&&!HO.tipo)return 'Elija si es para hospedaje o para el tráiler.';if(!HO.para.trim())return 'Escriba para qué es el pedido.';if(!HO.items.length)return 'Agregue al menos un insumo.';const z=HO.items.find(i=>!(+i.c>0));return z?`Escriba la cantidad de «${z.n}».`:''}
 function hoAdd(n,c,u){n=String(n||'').replace(/\s+/g,' ').trim();if(!n)return false;n=n[0].toUpperCase()+n.slice(1);const y=HO.items.find(i=>norm(i.n)===norm(n));if(y)y.c=(+y.c||0)+c;else HO.items.push({n,c,u});if(!hoSug().some(z=>norm(z.n)===norm(n)))HO.ex.push({n,u});return true}
-function hoUsar(x){HO.items=(x.d.items||[]).map(i=>({n:i.n,c:i.c,u:(HO_U.find(z=>z.includes(i.u))||[i.u])[0]}));if(hoTN(HO.u)){HO.tipo=x.d.tipo;}HO.para=x.d.para||hoPara(HO.u,HO.tipo);HO.msg=x.d.msg===hoMsg(HO.para)?'':x.d.msg}
+function hoUsar(x){HO.items=(x.d.items||[]).map(i=>({n:i.n,c:i.c,u:(HO_U.find(z=>z.includes(i.u))||[i.u])[0]}));if(hoTN(HO.u)){HO.tipo=x.d.tipo;}{const p=x.d.para||'',aj=UNIDADES.some(z=>z!==HO.u&&p===hoPara(z,'Hospedaje'));HO.para=!p||aj?hoPara(HO.u,HO.tipo):p;if(aj){HO.msg=x.d.msg===hoMsg(p)?'':x.d.msg;return}}HO.msg=x.d.msg===hoMsg(HO.para)?'':x.d.msg}
 const hoNum=v=>Math.min(9999,+String(v).replace(/\D/g,'')||0);
 async function hoOcup(b,t,f){const a=b.textContent;b.disabled=true;b.textContent=t;try{await f()}catch(e){hoErr('e',e.message||'No se pudo. Revise la conexión.')}finally{if(b.isConnected){b.disabled=false;b.textContent=a}}}
 $('hoBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!HOD&&t.dataset.ho!=='abrir')return;const D=t.dataset,re=()=>{hoGuarda();hoPinta()},ad=()=>{const y=$('hoAgr').getBoundingClientRect().top;re();window.scrollBy(0,$('hoAgr').getBoundingClientRect().top-y);const n=HO.items[HO.items.length-1];toast442('Agregado al pedido'+(n?' · van '+HO.items.length:'')+'.')};
@@ -6296,6 +6298,8 @@ function hoMail(x){const d=x.d,des=hoTN(x.unidad)?' - '+d.tipo:'';
   $('bHoGo').onclick=async()=>{const b=$('bHoGo');b.disabled=true;b.textContent='Enviando…';try{const r=await gs('hospGuardar',TK,{cod:x.cod,mail:{para:$('hoToMail').value,cc:$('hoCcMail').value,asunto:$('hoAsMail').value,cuerpo:$('hoCuMail').value,b64:b64buf(await hoPdf(d)),filename:hoNom(x)}});if(r.err)throw new Error(r.err);
      if(r.x){Object.assign(x,r.x);const k=(HOD.hist||[]).findIndex(z=>z.cod===x.cod);if(k>=0)HOD.hist[k]=x}dlgCerrar();hoPinta();toast442(r.x?'Pedido enviado a '+x.a+'.':'Modo práctica: no se envió de verdad.')}
    catch(e){b.disabled=false;b.textContent='Enviar';flash('hoMMsg','e',e.message||'No se pudo enviar.')}}}
+/* 4.73: al cambiar la unidad (uno mismo o el compañero) con la pantalla abierta, se vuelven a cargar Insumos hospedaje y Pedido YPF */
+{const _s=setEquipo;setEquipo=function(eq){_s(eq);if(location.hash==='#pedido'&&G&&G.uni){try{pedInit();renderPedido()}catch(e){}}if(HOD&&ME&&ME.rol==='enf'&&EQ&&EQ.unidad&&EQ.unidad!==HOD.unidad&&location.hash==='#hosp')hospVer()}}
 
 /* ================================================================== */
 /* 4.67 · El stock de la US FIJA TPC lo maneja solo la unidad a cargo   */
@@ -6840,20 +6844,5 @@ table th{background:#f6f9f9}
 #colaToast.off{border-left-color:#b55300}#colaToast.err{border-left-color:#c8163c}#colaToast.ok{border-left-color:#1f7a3d}
 @media(max-width:900px){#colaToast{bottom:78px;right:10px;left:10px}.top .st.cola:not(.hide){display:inline-flex!important;order:4}}
 </style>
-
-<style id="celHoyCss">#celHoy{position:fixed;inset:0;z-index:2147483000;background:#1b242a;display:flex;align-items:center;justify-content:center;gap:26px;padding:12px}#celHoy .mk{width:410px;height:min(864px,calc(100vh - 24px));background:#0b0f12;border-radius:44px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);flex:none}#celHoy iframe{width:390px;height:100%;border:0;border-radius:34px;background:#fff;display:block}#celHoy .cx{color:#fff;font:500 15px/1.45 "DM Sans",Arial,sans-serif;width:200px}#celHoy .cx b{display:block;font-size:18px;margin-bottom:6px}#celHoy .cx button{margin-top:16px;font:700 15px "DM Sans",Arial,sans-serif;padding:11px 18px;border-radius:10px;border:0;background:#fff;color:#10282b;cursor:pointer}</style>
-<script>/* PRUEBA · solo 30/12/2026 · chofer en la compu con formato de celular */
-(function(){
-  var DIA='2026-12-30',hoyAr=function(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Salta'}).format(new Date())};
-  var vale=function(){return !!(window.ENT&&window.ENT.prueba&&window.DATUM_API&&hoyAr()===DIA)};
-  if(window.name==='sigusCel'){
-    var st=document.createElement('style');st.textContent='::-webkit-scrollbar{display:none}html{scrollbar-width:none}#ovLogin .rolb:not([data-rol=cho]){display:none!important}';document.head.appendChild(st);
-    var n=0,t=setInterval(function(){if(++n>60){clearInterval(t);return}if(!vale())return;var b=document.querySelector('#ovLogin .rolb[data-rol=cho]'),tk=null;try{tk=localStorage.getItem('datum-tk')}catch(e){}if(tk){clearInterval(t);return}if(b&&b.offsetParent){clearInterval(t);b.click()}},250);
-    return}
-  function abrir(){if(document.getElementById('celHoy'))return;var d=document.createElement('div');d.id='celHoy';
-    d.innerHTML='<div class="mk"><iframe name="sigusCel" title="SiGUS chofer, formato celular" allow="camera"></iframe></div><div class="cx"><b>Vista de celular</b>Así lo ve el chofer en su teléfono.<br>Habilitado solo por hoy, en PRUEBA.<br><button type="button">Cerrar</button></div>';
-    document.body.appendChild(d);d.querySelector('iframe').src=location.href.split('#')[0].split('?')[0]+'?cel=1';d.querySelector('button').onclick=function(){d.remove()}}
-  window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rolb[data-rol=cho]');if(!b||!vale())return;try{if(window.esTactil())return}catch(x){}e.preventDefault();e.stopImmediatePropagation();abrir()},true);
-})();</script>
 </body>
 </html>
