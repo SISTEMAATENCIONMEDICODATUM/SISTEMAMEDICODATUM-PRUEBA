@@ -1176,7 +1176,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.69</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.71</p>
   </div></div>
 </div>
 <style>
@@ -1448,7 +1448,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.69';
+const VER_CLI='4.71';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -1470,7 +1470,7 @@ function avisoVersion(v){if(!v||v===VER_CLI||document.getElementById('verAviso')
 try{const mo=new MutationObserver(()=>navBadges());['bdEspera','bdAlc','bdIns'].forEach(k=>mo.observe($(k),{childList:true,characterData:true,subtree:true,attributes:true}))}catch(e){}
 const ROLV=()=>!ME?VIEWS:ME.rol==='enf'?['inicio','espera','atencion','emp','alcohol','insumos','total','pedido','stock','hosp']:ME.rol==='med'?['inicio','espera','atencion','emp','consulta','total','alcohol','estad','pacientes','stock','gimnasio']:['inicio','registros','total','alcohol','estad','pacientes','gimnasio','stock','config','vehic','flota','vprob','vest','vaj'];
 const matTxt=m=>m?(/^\d/.test(m)?'MP '+m:m):'';
-function gsFalla(fn,e){const m=String(e&&e.message||e);if(/SESION/.test(m)&&fn!=='sesion')showLogin('La sesión venció. Vuelva a ingresar.');return new Error(m.replace(/^Error:\s*/,'').replace(/^SESION:\s*/,''))}
+function gsFalla(fn,e){const m=String(e&&e.message||e);if(/SESION/.test(m)&&fn!=='sesion')showLogin('La sesión venció. Vuelva a ingresar.');if(/DriveApp|MailApp|UrlFetchApp|SpreadsheetApp|ScriptApp/.test(m)&&/permiso|permission|authoriz/i.test(m))return new Error('No se guardó: al sistema le falta un permiso de Google'+(/DriveApp/.test(m)?' (Drive, donde se guardan las fotos y los PDF)':'')+'. Avise al administrador: en Apps Script tiene que ejecutar «autorizarSiGUS» y tildar todos los permisos.');return new Error(m.replace(/^Error:\s*/,'').replace(/^SESION:\s*/,''))}
 /* 4.17: dentro de Google usa google.script.run; publicada en GitHub usa la dirección del servidor de config.js */
 function gs(fn,...args){if(window.DATUM_API&&!(window.google&&google.script&&google.script.run)){if(!/^https:\/\//.test(window.DATUM_API))return Promise.reject(new Error('Falta poner la dirección del servidor en el archivo config.js (la que termina en /exec).'));return fetch(window.DATUM_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'}).then(r=>{if(!r.ok)throw new Error('No se pudo conectar con el servidor (error '+r.status+').');return r.json().catch(()=>{throw new Error('El servidor no respondió bien. Revise en Apps Script que el acceso sea «Cualquier usuario».')})}).then(o=>{if(o&&o.ok)return o.r;throw new Error(o&&o.e||'Error del servidor')}).catch(e=>{throw gsFalla(fn,e)})}
   return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(gsFalla(fn,e)))[fn](...args))}
@@ -1857,7 +1857,7 @@ document.querySelectorAll('input[name=uins]').forEach(r=>r.addEventListener('cha
   const show=()=>{const q=norm(inp.value.trim());k=-1;const SL=stkItems('Insumo');res=(SL||meds().filter(m=>m.disp!==false)).filter(m=>!q||norm(m.n+' '+(m.p||'')).includes(q)).map(m=>[m,!q?0:norm(m.n).startsWith(q)?0:norm(m.n).includes(' '+q)?1:norm(m.n).includes(q)?2:3]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]).slice(0,14);
     const extra=q&&!res.some(m=>norm(m.n)===q)?`<li data-x="1"><small>Agregar «${esc(inp.value.trim())}» (${SL?'no está en el stock de la unidad: no se descuenta':'no está en la lista'})</small></li>`:'';
     ul.innerHTML=res.map((m,i)=>`<li data-i="${i}" class="lis"><span>${esc(nb(m.n,m.p))} <small>${esc(m.p||'')}</small></span>${SL?sbadge(stkEstado(m)):''}</li>`).join('')+extra||'<li><small>No hay insumos cargados en el stock de la unidad</small></li>';ul.classList.remove('hide')};
-  const pick=m=>{const ex=insSel.find(x=>x.n===m.n&&x.p===(m.p||''));if(ex){ex.cant=String((parseFloat(ex.cant)||0)+1)}else insSel.push({n:m.n,p:m.p||'',cant:'1'});inp.value='';ul.classList.add('hide');renderInsSel();inp.focus()};
+  const pick=m=>{const ex=insSel.find(x=>x.n===m.n&&x.p===(m.p||''));if(ex){ex.cant=String((parseFloat(ex.cant)||0)+1)}else insSel.push({n:m.n,p:m.p||'',cant:'1'});inp.value='';renderInsSel();inp.focus();ul.classList.add('hide')};
   inp.onfocus=show;inp.oninput=show;
   inp.onkeydown=e=>{const lis=[...ul.querySelectorAll('li[data-i],li[data-x]')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!lis.length)return;e.preventDefault();k=(k+(e.key==='ArrowDown'?1:-1)+lis.length)%lis.length;lis.forEach((l,i)=>l.classList.toggle('k',i===k))}else if(e.key==='Enter'){e.preventDefault();const li=lis[k<0?0:k];if(!li)return;li.dataset.x?pick({n:inp.value.trim(),p:''}):pick(res[+li.dataset.i])}else if(e.key==='Escape')ul.classList.add('hide')};
   ul.onmousedown=e=>{const li=e.target.closest('li');if(!li)return;e.preventDefault();if(li.dataset.x)pick({n:inp.value.trim(),p:''});else if(li.dataset.i)pick(res[+li.dataset.i])};
@@ -5338,7 +5338,13 @@ function tapLista(inpId,ulId){const inp=$(inpId),ul=$(ulId);if(!inp||!ul||ul.dat
   ul.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mv=false});
   ul.addEventListener('pointermove',e=>{if(Math.abs(e.clientY-sy)>8||Math.abs(e.clientX-sx)>8)mv=true});
   ul.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||mv)return;const li=e.target.closest('li');if(!li||!(li.dataset.i||li.dataset.x))return;tT=Date.now();e.preventDefault();orig&&orig.call(ul,{target:li,preventDefault(){}})});
-  if(esTactil()){inp.onblur=null;document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sug'))ul.classList.add('hide')},true);
+  if(esTactil()){inp.onblur=null;/* 4.71: deslizar la pantalla no cierra la lista (solo un toque afuera), y se vuelve a abrir al tocar el campo o seguir escribiendo */
+    let ox=0,oy=0,om=false,of=false;const abre=()=>{if(document.activeElement===inp&&ul.classList.contains('hide')&&inp.onfocus)inp.onfocus()};
+    document.addEventListener('pointerdown',e=>{ox=e.clientX;oy=e.clientY;om=false;of=!e.target.closest('.sug')},true);
+    document.addEventListener('pointermove',e=>{if(Math.abs(e.clientY-oy)>8||Math.abs(e.clientX-ox)>8)om=true},true);
+    document.addEventListener('pointercancel',()=>{om=true},true);
+    document.addEventListener('pointerup',()=>{if(of&&!om)ul.classList.add('hide')},true);
+    inp.addEventListener('click',abre);inp.addEventListener('keyup',e=>{if(e.key!=='Enter'&&e.key!=='Escape')abre()});
     inp.addEventListener('focus',()=>setTimeout(()=>{try{inp.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},250))}}
 tapLista('qIns','sIns');tapLista('qMed','sMed');
 /* lector propio de código de barras: no acepta lecturas cortas (las barras del costado del código del DNI daban «2930»),
@@ -6529,6 +6535,7 @@ td:has(>[data-ficha]){white-space:normal!important}
 @media (max-width:760px){div:has(>#bSiAdd){display:grid!important;grid-template-columns:1fr 1fr;gap:8px}div:has(>#bSiAdd)>#bSiAdd{grid-column:1/-1}div:has(>#bSiAdd)>.btn{width:100%;white-space:normal}div:has(>#bSiAdd)>span{display:none}div:has(>#bSiAdd)>b{grid-column:1/-1;text-align:right}}
 /* Insumos utilizados en el celular: nombre · cantidad · ✕ chico en el mismo renglón */
 @media (max-width:760px){#insList .med{grid-template-columns:minmax(0,1fr) 84px 44px!important;align-items:center}#insList .med>[data-rm]{width:44px;min-width:44px;padding:0;justify-content:center}
+  #sIns{position:static;box-shadow:none;border-color:var(--pri)}
   .sug ul{max-height:42vh}.sug li{min-height:44px;display:flex;align-items:center}}
 /* 4.43 guardia activa / franco */
 .guaWrap443{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto}
@@ -6653,7 +6660,7 @@ body.r-cho.ent442 #ovCho,body.r-cho.prac442 #ovCho{top:30px}body.r-cho.ent442.pr
 .med469{align-self:center;color:var(--mute);flex:1}
 @media(max-width:760px){.gyRes{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}.gyRes>div:nth-child(n+3){grid-column:1/-1;flex-wrap:wrap}.gyRes input{width:100%}}
 body.r-med #waits [data-del]{display:inline-flex}
-/* 4.69: los avisos del Inicio ocupan todo el ancho; en el celular ninguna tarjeta crea una segunda columna */
+/* 4.70: los avisos del Inicio ocupan todo el ancho; en el celular ninguna tarjeta crea una segunda columna */
 .ini-cols>.msg,.ini-cols>.ab442,.ini-cols>.sv442,.ini-cols>.int442,.ini-cols>.dv442{grid-column:1/-1;margin-bottom:0}@media(max-width:760px){.ini-cols>*{grid-column:1/-1!important;min-width:0}}
 
 </style>
