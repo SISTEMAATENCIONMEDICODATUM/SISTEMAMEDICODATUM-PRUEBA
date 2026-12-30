@@ -6653,6 +6653,8 @@ body.r-cho.ent442 #ovCho,body.r-cho.prac442 #ovCho{top:30px}body.r-cho.ent442.pr
 .med469{align-self:center;color:var(--mute);flex:1}
 @media(max-width:760px){.gyRes{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}.gyRes>div:nth-child(n+3){grid-column:1/-1;flex-wrap:wrap}.gyRes input{width:100%}}
 body.r-med #waits [data-del]{display:inline-flex}
+/* 4.69: los avisos del Inicio ocupan todo el ancho; en el celular ninguna tarjeta crea una segunda columna */
+.ini-cols>.msg,.ini-cols>.ab442,.ini-cols>.sv442,.ini-cols>.int442,.ini-cols>.dv442{grid-column:1/-1;margin-bottom:0}@media(max-width:760px){.ini-cols>*{grid-column:1/-1!important;min-width:0}}
 
 </style>
 <style id="disenoC">
