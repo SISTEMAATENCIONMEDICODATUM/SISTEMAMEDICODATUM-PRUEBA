@@ -1173,7 +1173,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.67</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.68</p>
   </div></div>
 </div>
 <style>
@@ -1445,7 +1445,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.67';
+const VER_CLI='4.68';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -5867,7 +5867,20 @@ function entCaja(k,on,sub,ok,d){return `<button type="button" class="en448${on?'
 function entCajas(D){const L=entL(),E=D.ent||{},K=L.map(x=>x.k),base=STB?STB.key:D.key;const T=[...L];[base,D.key].forEach(k=>{if(!T.some(x=>x.k===k))T.push({k,no:1})});if(!L.length||T.length<2)return '';
   return `<div class="enL448" role="group" aria-label="Unidad">${T.map(x=>entCaja(x.k,x.k===D.key,x.no?'La entrega '+((E.fija||[]).join(' o ')||'otra unidad'):x.f?'Entregada a las '+entHora(x.f):'Falta entregar',!!x.f,'ent')).join('')}</div>`}
 async function stVer(k){if(!S.stock||k===S.stock.key)return;const base=STB||S.stock;if(k===base.key){STVK='';STVC=null;S.stock=base;STB=null;stFil='todo';renderStock();return}
-  const r=await gs('stockVista',TK,k);if(!r||!r.items)throw new Error('No se pudo cargar ese stock.');STB=base;STVK=k;STVC=r;S.stock=r;stFil='todo';renderStock()}
+  /* 4.68: si ya se trajo de antemano, cambia al instante y se actualiza por detrás */
+  const c=stPrev(base,k);let r=c&&c.r;if(!r){r=await (c?c.p:stTraer(base,k).p);if((STB||S.stock)!==base){STB=null;STVK='';STVC=null;return stVer(k)}}else stRefrescar(k);
+  if(base.ent)r.ent=base.ent;STB=base;STVK=k;STVC=r;S.stock=r;stFil='todo';renderStock()}
+/* 4.68: el stock de la otra unidad se trae por detrás desde Inicio o Stock. Al tocarlo se ve lo guardado (hasta 15 minutos) y se actualiza enseguida */
+let STPV={};
+function stPrev(base,k){const c=STPV[k];return c&&c.key===base.key&&c.uid===ME.id&&(!c.r||Date.now()-c.t<9e5)?c:null}
+function stTraer(base,k){const c={base,key:base.key,uid:ME.id,t:Date.now(),r:null,p:null};c.p=gs('stockVista',TK,k).then(r=>{if(!r||!r.items)throw new Error('No se pudo cargar ese stock.');c.r=r;c.t=Date.now();return r}).catch(e=>{if(STPV[k]===c)delete STPV[k];throw e});STPV[k]=c;return c}
+function stAdelantar(){if(!ME||ME.rol!=='enf'||PRAC.on||STVK||!/^#(stock|inicio)/.test(location.hash||'#inicio'))return;const b=S.stock,st=/^#stock/.test(location.hash);if(!b||!b.ent)return;entL().forEach(x=>{const c=stPrev(b,x.k);if(x.k!==b.key&&(!c||(st&&c.r&&c.base!==b)))stTraer(b,x.k).p.catch(()=>{})})}
+function stRefrescar(k){gs('stockVista',TK,k).then(r=>{if(STVK!==k||!r||!r.items)return;const v=STVC,ig=q=>JSON.stringify(r[q])===JSON.stringify(v[q]);if(ig('items')&&ig('pint')&&ig('ctrl')&&ig('cab'))return;
+  /* si tiene un ítem abierto: sigue igual, salvo que otra persona lo haya cambiado */
+  const ab=!$('ovStIt').classList.contains('hide'),i=ab?r.items.findIndex(z=>z.n===stEdN):-1,viejo=ab?v.items.find(z=>z.n===stEdN):null,camb=!!viejo&&JSON.stringify(viejo)!==JSON.stringify(r.items[i]);
+  if(viejo&&!camb)r.items[i]=viejo;if(STB&&STB.ent)r.ent=STB.ent;if(STPV[k]){STPV[k].r=r;STPV[k].t=Date.now()}STVC=r;S.stock=r;renderStock();
+  if(camb){if(i<0)$('ovStIt').classList.add('hide');else{abrirItem(stEdN);flash('siMsg','w','Otra persona cambió este ítem recién. Revise la cantidad antes de guardar.')}}}).catch(()=>{})}
+{const _r=renderStock;renderStock=function(){const r=_r.apply(this,arguments);try{stAdelantar()}catch(e){}return r}}
 /* al llegar una actualización: se sigue mostrando la unidad que estaba mirando */
 function stVistaSync(){if(!STVK)return;const b=S.stock;if(!b||!b.ent||!ME||ME.rol!=='enf'||b.key===STVK||!b.ent.keys.some(x=>x.k===STVK)){STVK='';STB=null;STVC=null;return}
   STB=b;S.stock=STVC;const k=STVK;gs('stockVista',TK,k).then(r=>{if(STVK!==k||!r||!r.items)return;STVC=r;S.stock=r;if($('ovStIt').classList.contains('hide'))renderStock()}).catch(()=>{})}
@@ -6313,7 +6326,7 @@ $('gTabs').addEventListener('click',async e=>{if(!e.target.closest('[data-gact=p
 /* al guardar el ítem se cierra su aviso */
 {const _g=gs;gs=function(fn,...a){const p=_g(fn,...a);if(PRAC.on||fn!=='guardarStockItem'||!S.stock||S.stock.key!==FIJA467)return p;const n=a[1];return p.then(r=>{avPoner467(avL467().filter(x=>norm(x.n)!==norm(n)));return r})}}
 /* Inicio de la unidad a cargo */
-{const _i=renderInicio;renderInicio=function(){const r=_i.apply(this,arguments);let c=$('iniAv467');if(!c){$('iniAlc').insertAdjacentHTML('afterend','<div id="iniAv467"></div>');c=$('iniAv467')}
+{const _i=renderInicio;renderInicio=function(){const r=_i.apply(this,arguments);try{setTimeout(stAdelantar,1500)}catch(e){}let c=$('iniAv467');if(!c){$('iniAlc').insertAdjacentHTML('afterend','<div id="iniAv467"></div>');c=$('iniAv467')}
   const L=ME&&ME.rol==='enf'&&avMio467()?avL467():[];c.innerHTML=L.length?`<div class="av467 ini"><div class="avr467"><div><b>${L.length===1?'1 aviso de faltante':L.length+' avisos de faltantes'} en la ${FIJA467}</b><small>${esc(L.slice(0,3).map(a=>a.n).join(', '))}${L.length>3?'…':''}</small></div><div class="avb467"><button class="btn p" type="button" data-avv="1">Ver</button></div></div></div>`:'';return r}}
 
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
