@@ -21,6 +21,9 @@ setTimeout(function(){if(window.__DATUM_OK)return;show('<b>El sistema no termin�
 <meta name="theme-color" content="#2b3035">
 <script src="config.js"></script>
 <script>/* cada copia publicada en GitHub (oficial o PRUEBA) guarda su sesión aparte, aunque compartan el mismo sitio */(function(){try{var seg=(location.pathname.split('/')[1]||'');if(!seg||/^SISTEMAMEDICODATUM$/i.test(seg))return;var P=seg+':',S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,this===window.localStorage?P+k:k)};S.setItem=function(k,v){return st.call(this,this===window.localStorage?P+k:k,v)};S.removeItem=function(k){return r.call(this,this===window.localStorage?P+k:k)}}catch(e){}})();</script>
+<script>/* PRUEBA · solo 30/12/2026: dentro del marco de celular la sesión va aparte, para no mezclarse con la de la compu */
+(function(){try{if(window.name!=='sigusCel')return;var S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem,k0=function(t,k){return t===window.localStorage?'cel:'+k:k};S.getItem=function(k){return g.call(this,k0(this,k))};S.setItem=function(k,v){return st.call(this,k0(this,k),v)};S.removeItem=function(k){return r.call(this,k0(this,k))}}catch(e){}})();</script>
+
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -6800,5 +6803,20 @@ table th{background:#f6f9f9}
 #colaToast.off{border-left-color:#b55300}#colaToast.err{border-left-color:#c8163c}#colaToast.ok{border-left-color:#1f7a3d}
 @media(max-width:900px){#colaToast{bottom:78px;right:10px;left:10px}.top .st.cola:not(.hide){display:inline-flex!important;order:4}}
 </style>
+
+<style id="celHoyCss">#celHoy{position:fixed;inset:0;z-index:2147483000;background:#1b242a;display:flex;align-items:center;justify-content:center;gap:26px;padding:12px}#celHoy .mk{width:410px;height:min(864px,calc(100vh - 24px));background:#0b0f12;border-radius:44px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);flex:none}#celHoy iframe{width:390px;height:100%;border:0;border-radius:34px;background:#fff;display:block}#celHoy .cx{color:#fff;font:500 15px/1.45 "DM Sans",Arial,sans-serif;width:200px}#celHoy .cx b{display:block;font-size:18px;margin-bottom:6px}#celHoy .cx button{margin-top:16px;font:700 15px "DM Sans",Arial,sans-serif;padding:11px 18px;border-radius:10px;border:0;background:#fff;color:#10282b;cursor:pointer}</style>
+<script>/* PRUEBA · solo 30/12/2026 · chofer en la compu con formato de celular */
+(function(){
+  var DIA='2026-12-30',hoyAr=function(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Salta'}).format(new Date())};
+  var vale=function(){return !!(window.ENT&&window.ENT.prueba&&window.DATUM_API&&hoyAr()===DIA)};
+  if(window.name==='sigusCel'){
+    var st=document.createElement('style');st.textContent='::-webkit-scrollbar{display:none}html{scrollbar-width:none}#ovLogin .rolb:not([data-rol=cho]){display:none!important}';document.head.appendChild(st);
+    var n=0,t=setInterval(function(){if(++n>60){clearInterval(t);return}if(!vale())return;var b=document.querySelector('#ovLogin .rolb[data-rol=cho]'),tk=null;try{tk=localStorage.getItem('datum-tk')}catch(e){}if(tk){clearInterval(t);return}if(b&&b.offsetParent){clearInterval(t);b.click()}},250);
+    return}
+  function abrir(){if(document.getElementById('celHoy'))return;var d=document.createElement('div');d.id='celHoy';
+    d.innerHTML='<div class="mk"><iframe name="sigusCel" title="SiGUS chofer, formato celular" allow="camera"></iframe></div><div class="cx"><b>Vista de celular</b>Así lo ve el chofer en su teléfono.<br>Habilitado solo por hoy, en PRUEBA.<br><button type="button">Cerrar</button></div>';
+    document.body.appendChild(d);d.querySelector('iframe').src=location.href.split('#')[0].split('?')[0]+'?cel=1';d.querySelector('button').onclick=function(){d.remove()}}
+  window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rolb[data-rol=cho]');if(!b||!vale())return;try{if(window.esTactil())return}catch(x){}e.preventDefault();e.stopImmediatePropagation();abrir()},true);
+})();</script>
 </body>
 </html>
