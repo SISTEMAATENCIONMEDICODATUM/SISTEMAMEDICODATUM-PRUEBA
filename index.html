@@ -1173,7 +1173,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.68</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.69</p>
   </div></div>
 </div>
 <style>
@@ -1194,7 +1194,7 @@ main{padding:22px 0 60px}
 .tm{background:#fff;color:#10282b;border-radius:8px;padding:3px 10px;line-height:1.2;display:flex;flex-direction:column;text-align:left}
 .tm small{color:#4d6669;font-size:11px}.tm b{color:#00695f;font-size:13.5px}.tm.sin b{color:#b7791f}
 body:not(.r-med) #bEsAdm{display:none!important}
-body.r-enf #waits [data-go]{display:none}body.r-med #waits [data-del]{display:none}
+body.r-enf #waits [data-go]{display:none}
 .lrow{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin-bottom:6px}.lrow.d{grid-template-columns:1fr 1.3fr auto auto}
 .lrow.off input{color:var(--mute);text-decoration:line-through}
 .utb{width:100%;border-collapse:collapse;font-size:14px}.utb th,.utb td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}.utb th{color:var(--mute);font-weight:500;font-size:13px}
@@ -1445,7 +1445,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.68';
+const VER_CLI='4.69';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -4934,7 +4934,7 @@ const AYUDA={
  inicio:['Inicio','Resumen del día: pacientes esperando, alertas rojas, atendidos hoy, controles de ingreso y avisos. Toque cada recuadro para ir a la pantalla.','Arriba aparecen los avisos importantes: atenciones abiertas hace más de 12 horas, stock por vencer y saludos de fechas especiales.'],
  atencion:['Admisión','Cargue los datos del paciente (DNI, nombre, fecha de nacimiento, empresa), el tipo de registro y el motivo. Puede escanear la credencial o el DNI con la cámara.','«Cargar paciente» lo pasa a la Sala de espera. El N.º de credencial es opcional y se completa solo al escanear.'],
  emp:['Evaluación médica preventiva (EMP)','Elija el tipo de examen, cargue los resultados y la condición (apto, apto con preexistencias o no apto).','Al guardar queda finalizada y sale el PDF con la firma electrónica.'],
- espera:['Sala de espera','Los pacientes cargados por admisión, del más antiguo al más nuevo (los testeos positivos primero). «Atender» abre la consulta.','«Quitar» sirve solo si no tiene datos médicos (motivo «Cargado por error» o «Se retiró sin atenderse»). Si ya tiene datos médicos, se anula.'],
+ espera:['Sala de espera','Los pacientes cargados por admisión, del más antiguo al más nuevo (los testeos positivos primero). «Atender» abre la consulta.','«Quitar» sirve mientras el médico no haya empezado la atención (motivo «Cargado por error» o «Se retiró sin atenderse»). Si ya tiene datos del médico, la anula él.'],
  consulta:['Consulta médica','Complete anamnesis, examen físico, diagnóstico (CIE-10), riesgo, tratamiento y conducta. El borrador se guarda solo.','En el examen físico, «Todo normal» completa los 8 sistemas; si uno está distinto, márquelo y escriba lo encontrado. Antes de finalizar aparece la revisión: rojo no deja firmar, amarillo avisa.'],
  insumos:['Insumos','Atenciones finalizadas por el médico que esperan que enfermería tilde la medicación y los insumos entregados.','Si entrega otra cantidad, corríjala en «Entregado». Lo no entregado sale en rojo en el PDF.'],
  alcohol:['Control de ingreso','Escanee la credencial (código de barras o frente de la credencial) o el DNI y toque el resultado de la alcoholemia.','Un POSITIVO se confirma con observaciones y pasa a la Sala de espera como «Testeo completo (alcohol y drogas)».'],
@@ -6329,6 +6329,31 @@ $('gTabs').addEventListener('click',async e=>{if(!e.target.closest('[data-gact=p
 {const _i=renderInicio;renderInicio=function(){const r=_i.apply(this,arguments);try{setTimeout(stAdelantar,1500)}catch(e){}let c=$('iniAv467');if(!c){$('iniAlc').insertAdjacentHTML('afterend','<div id="iniAv467"></div>');c=$('iniAv467')}
   const L=ME&&ME.rol==='enf'&&avMio467()?avL467():[];c.innerHTML=L.length?`<div class="av467 ini"><div class="avr467"><div><b>${L.length===1?'1 aviso de faltante':L.length+' avisos de faltantes'} en la ${FIJA467}</b><small>${esc(L.slice(0,3).map(a=>a.n).join(', '))}${L.length>3?'…':''}</small></div><div class="avb467"><button class="btn p" type="button" data-avv="1">Ver</button></div></div></div>`:'';return r}}
 
+/* ================================================================== */
+/* 4.69 · «Quitar» de la sala de espera y entrega del móvil            */
+/* ================================================================== */
+/* datos que carga el médico (los signos vitales son de la admisión y no cuentan) */
+const conDatos469=a=>!!a&&!!(a.anam||a.examen||a.dx||a.trat||(a.meds&&a.meds.length)||a.obs||a.deriv||a.riesgo||a.baja||(a.ex&&(a.ex.alc||a.ex.drog||a.ex.cond))||(a.gym&&(a.gym.dx||a.gym.apto)));
+const medCargo=a=>conDatos469(a)||conDatos469(a.borrador);
+/* '' = puede quitar · 'medico' = ya la tiene el médico (enfermero) · 'anular' = tiene datos (médico) */
+function quitarEst(a){if(medCargo(a))return ME&&ME.rol==='med'?'anular':'medico';if(a.enAtencion&&ME&&ME.rol!=='med')return 'medico';return ''}
+{const _r=renderEspera;renderEspera=function(){const r=_r.apply(this,arguments);document.querySelectorAll('#waits [data-del]').forEach(b=>{const a=S.at.get(b.dataset.del);if(!a)return;const e=quitarEst(a);
+  if(e==='anular')b.textContent='Anular';else if(e==='medico')b.outerHTML='<small class="med469">La está atendiendo el médico</small>'});return r}}
+{const _v=verAt;verAt=function(id){const r=_v.apply(this,arguments),a=S.at.get(id);if(!a||estado(a)!=='espera')return r;const e=quitarEst(a),q=$('bQuitarAt');if(q&&e)q.closest('div').remove();if(ME&&ME.rol==='enf')$('bBorrarAt').classList.add('hide');else if(ME&&ME.rol==='med'&&!e)$('bBorrarAt').classList.add('hide');return r}}
+abrirQuitar=function(a){const e=quitarEst(a);if(e==='anular'){abrirAnular(a);return}
+  if(e==='medico'){dlg(`<h3>Quitar de la sala de espera</h3><div class="msg w" style="display:block">El médico ya empezó esta atención. Si hay que sacarla, avísele: la anula él.</div><div class="acts442"><button class="btn p" type="button" data-dlgx>Cerrar</button></div>`);return}
+  const sv=Object.keys(a.sv||{}).some(k=>k!=='imc'&&a.sv[k]);
+  const o=dlg(`<h3>Quitar de la sala de espera</h3><p class="hint"><b>${esc(a.nom)}</b> todavía no fue atendido. ${sv?'Los signos vitales cargados quedan en el registro. ':''}Se guarda quién lo quitó y por qué.</p>
+   <div class="rad442"><label><input type="radio" name="qMot" value="Cargado por error"> Cargado por error</label><label><input type="radio" name="qMot" value="Se retiró sin atenderse"> Se retiró sin atenderse</label></div><div id="qaMsg"></div>
+   <div class="acts442"><button class="btn" type="button" data-dlgx>Cancelar</button><button class="btn d" type="button" id="bQaOk" data-anim="Quitando">Quitar</button></div>`);
+  o.querySelector('#bQaOk').onclick=async ev=>{const m=o.querySelector('input[name=qMot]:checked');if(!m){flash('qaMsg','e','Elija el motivo.');return}
+    const card=document.querySelector(`#waits [data-go="${CSS.escape(a.id)}"]`)?.closest('.w');
+    const ok=await btnTrabajo(ev.currentTarget,async()=>{let r;if(PRAC.on)r={...a,estado:'quitada',quit:{f:ahoraSeg(),por:ME.nom,mot:m.value}};else r=await gs('quitarEspera',TK,a.id,m.value);S.at.set(a.id,r)},'qaMsg');
+    if(ok){dlgCerrar();closeAt();if(card){card.classList.add('quitando');setTimeout(renderAll,520)}else renderAll()}}};
+/* paso final del chofer: «Anterior» va debajo del botón de enviar, sin taparlo */
+{const _w=choWiz;choWiz=function(){const r=_w.apply(this,arguments);if(CH.step===3){const c=$('choBody').querySelector('.chacts.fija');if(c)c.classList.remove('fija')}return r}}
+{const _s=chO.s5;chO.s5=function(){const r=_s.apply(this,arguments),s=$('chRec');if(s&&s.options.length<2)s.insertAdjacentHTML('afterend','<div class="msg w" style="margin-top:8px">No hay otro chofer cargado. Avise al administrador o, en el paso 1, elija «Entrega del móvil en la base».</div>');return r}}
+
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
 </script>
@@ -6622,6 +6647,9 @@ body.r-cho.ent442 #ovCho,body.r-cho.prac442 #ovCho{top:30px}body.r-cho.ent442.pr
 .ho465{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px}.ho465.on{border-color:var(--pri);background:var(--pri-s,rgba(11,107,96,.06))}.ho465.nw{border-style:dashed;margin-bottom:0}.ho465 .ht{display:flex;justify-content:space-between;align-items:center;gap:10px}.ho465 .ht>:first-child{min-width:0;overflow-wrap:anywhere}.ho465 .ht .btn{min-height:40px;padding:4px 12px;flex:none}.ho465 small{color:var(--mute)}.ho465 .hx{background:none;border:0;color:#b0122f;font:inherit;font-size:14px;padding:8px 0 8px 10px;cursor:pointer;flex:none}.ho465 .hr{display:grid;grid-template-columns:46px 64px 46px minmax(0,1fr);gap:6px;margin-top:8px}.ho465 .hr .btn{padding:0;font-size:20px;min-height:44px}.ho465 .hr input{text-align:center;padding:4px}.hh{font-size:16px;margin:16px 0 8px}.ho465c{display:grid;gap:16px}.ho465g .card{margin:0!important}.ho465g{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}@media(max-width:900px){.ho465g{grid-template-columns:1fr}}.ho465t{width:100%;border-collapse:collapse}.ho465t th{background:var(--pri);color:#fff;text-align:left;padding:8px 10px}.ho465t td{border-bottom:1px solid var(--line);padding:8px 10px;overflow-wrap:anywhere}.ho465b{display:grid;gap:8px;margin-top:12px}
 .av467{border:1.5px solid #e6b45a;background:light-dark(#fdf0d5,#3a2c10);color:light-dark(#5a3d00,#ffdf9e);border-radius:12px;padding:10px 13px;margin:0 0 12px;font-size:15px}.av467 small{display:block;font-size:13px;margin-top:1px}
 .avr467{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0 0}.av467>b+.avr467~.avr467{border-top:1px solid #e6b45a;margin-top:8px}.av467.ini .avr467{padding:0}.avr467>div:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.avb467{display:flex;gap:8px}.avb467 .btn{width:auto;flex:0 0 auto;min-width:max-content;white-space:nowrap}.st448 .ro467,.st448 .av467{margin:12px 0 0}
+.med469{align-self:center;color:var(--mute);flex:1}
+@media(max-width:760px){.gyRes{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}.gyRes>div:nth-child(n+3){grid-column:1/-1;flex-wrap:wrap}.gyRes input{width:100%}}
+body.r-med #waits [data-del]{display:inline-flex}
 
 </style>
 <style id="disenoC">
