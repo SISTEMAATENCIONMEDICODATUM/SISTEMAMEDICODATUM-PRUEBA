@@ -11,20 +11,23 @@ setTimeout(function(){if(window.__DATUM_OK)return;show('<b>El sistema no termin�
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SiGUS · Sistema de Gestión de Unidades Sanitarias</title>
+<title>SiGUS PRUEBA · versión para desarrollar</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SiGUS">
-<meta name="theme-color" content="#0b6b62">
+<meta name="apple-mobile-web-app-title" content="SiGUS PRUEBA">
+<meta name="theme-color" content="#2b3035">
 <script src="config.js"></script>
 <script>/* cada copia publicada en GitHub (oficial o PRUEBA) guarda su sesión aparte, aunque compartan el mismo sitio */(function(){try{var seg=(location.pathname.split('/')[1]||'');if(!seg||/^SISTEMAMEDICODATUM$/i.test(seg))return;var P=seg+':',S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,this===window.localStorage?P+k:k)};S.setItem=function(k,v){return st.call(this,this===window.localStorage?P+k:k,v)};S.removeItem=function(k){return r.call(this,this===window.localStorage?P+k:k)}}catch(e){}})();</script>
+<script>/* PRUEBA · solo 30/12/2026: dentro del marco de celular la sesión va aparte, para no mezclarse con la de la compu */
+(function(){try{if(window.name!=='sigusCel')return;var S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem,k0=function(t,k){return t===window.localStorage?'cel:'+k:k};S.getItem=function(k){return g.call(this,k0(this,k))};S.setItem=function(k,v){return st.call(this,k0(this,k),v)};S.removeItem=function(k){return r.call(this,k0(this,k))}}catch(e){}})();</script>
+
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SiGUS · Sistema de Gestión de Unidades Sanitarias</title>
+<title>SiGUS PRUEBA · versión para desarrollar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
@@ -1173,7 +1176,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.42</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.73</p>
   </div></div>
 </div>
 <style>
@@ -1339,7 +1342,7 @@ $('pEmpSel').onchange=()=>{const v=$('pEmpSel').value;if(v===OTRA){$('pEmpresa')
 fillEmpSel();
 $('pArt').addEventListener('change',()=>{artAuto=false});$('pArtO').addEventListener('input',()=>{artAuto=false});
 let DEST=[],FIRMAS={},GRUPOS=[],PLANT={};let WIN=null,ARCH=null;
-const USOS=[['vehiculos','Inspección vehicular (choferes)'],['pedido','Pedido YPF (medicación e insumos)'],['interno','Pedido interno (DATUM)'],['hospedaje','Insumos hospedaje (sin grupo: van a los de Pedido interno)'],['inc_emp','Incidente · no salud (PDF sin datos médicos)'],['inc_sal','Incidente · salud (PDF con datos médicos)'],['incidente','Atención: Incidente (los cargados antes de la 4.42)'],['inculpable','Atención: Enfermedad inculpable'],['emp','EMP · PDF total'],['gym','Autorizaciones uso gimnasio · PDF total'],['stock','Planillas de stock'],['registro','Atención médica · PDF total del día (con diagnósticos)'],['otro','Otro (se elige a mano)']];
+const USOS=[['vehiculos','Inspección vehicular (choferes)'],['pedido','Pedido YPF (medicación e insumos)'],['interno','Pedido interno (DATUM)'],['hospedaje','Insumos hospedaje (sin grupo: van a los de Pedido interno)'],['inc_emp','Incidente · no salud (PDF sin datos médicos)'],['inc_sal','Incidente · salud (PDF con datos médicos)'],['incidente','Atención: Incidente (los cargados antes de la 4.44)'],['inculpable','Atención: Enfermedad inculpable'],['emp','EMP · PDF total'],['gym','Autorizaciones uso gimnasio · PDF total'],['stock','Planillas de stock'],['registro','Atención médica · PDF total del día (con diagnósticos)'],['otro','Otro (se elige a mano)']];
 /* Select de grupo: elige solo el grupo según lo que se envía y completa Para y CC */
 /* el primer uso que tenga un grupo cargado */
 const usoHay=(...u)=>u.find(k=>GRUPOS.some(x=>x.uso===k))||u[0];
@@ -1445,7 +1448,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.42';
+const VER_CLI='4.73';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -6844,5 +6847,20 @@ table th{background:#f6f9f9}
 #colaToast.off{border-left-color:#b55300}#colaToast.err{border-left-color:#c8163c}#colaToast.ok{border-left-color:#1f7a3d}
 @media(max-width:900px){#colaToast{bottom:78px;right:10px;left:10px}.top .st.cola:not(.hide){display:inline-flex!important;order:4}}
 </style>
+
+<style id="celHoyCss">#celHoy{position:fixed;inset:0;z-index:2147483000;background:#1b242a;display:flex;align-items:center;justify-content:center;gap:26px;padding:12px}#celHoy .mk{width:410px;height:min(864px,calc(100vh - 24px));background:#0b0f12;border-radius:44px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);flex:none}#celHoy iframe{width:390px;height:100%;border:0;border-radius:34px;background:#fff;display:block}#celHoy .cx{color:#fff;font:500 15px/1.45 "DM Sans",Arial,sans-serif;width:200px}#celHoy .cx b{display:block;font-size:18px;margin-bottom:6px}#celHoy .cx button{margin-top:16px;font:700 15px "DM Sans",Arial,sans-serif;padding:11px 18px;border-radius:10px;border:0;background:#fff;color:#10282b;cursor:pointer}</style>
+<script>/* PRUEBA · solo 30/12/2026 · chofer en la compu con formato de celular */
+(function(){
+  var DIA='2026-12-30',hoyAr=function(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Salta'}).format(new Date())};
+  var vale=function(){return !!(window.ENT&&window.ENT.prueba&&window.DATUM_API&&hoyAr()===DIA)};
+  if(window.name==='sigusCel'){
+    var st=document.createElement('style');st.textContent='::-webkit-scrollbar{display:none}html{scrollbar-width:none}#ovLogin .rolb:not([data-rol=cho]){display:none!important}';document.head.appendChild(st);
+    var n=0,t=setInterval(function(){if(++n>60){clearInterval(t);return}if(!vale())return;var b=document.querySelector('#ovLogin .rolb[data-rol=cho]'),tk=null;try{tk=localStorage.getItem('datum-tk')}catch(e){}if(tk){clearInterval(t);return}if(b&&b.offsetParent){clearInterval(t);b.click()}},250);
+    return}
+  function abrir(){if(document.getElementById('celHoy'))return;var d=document.createElement('div');d.id='celHoy';
+    d.innerHTML='<div class="mk"><iframe name="sigusCel" title="SiGUS chofer, formato celular" allow="camera"></iframe></div><div class="cx"><b>Vista de celular</b>Así lo ve el chofer en su teléfono.<br>Habilitado solo por hoy, en PRUEBA.<br><button type="button">Cerrar</button></div>';
+    document.body.appendChild(d);d.querySelector('iframe').src=location.href.split('#')[0].split('?')[0]+'?cel=1';d.querySelector('button').onclick=function(){d.remove()}}
+  window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rolb[data-rol=cho]');if(!b||!vale())return;try{if(window.esTactil())return}catch(x){}e.preventDefault();e.stopImmediatePropagation();abrir()},true);
+})();</script>
 </body>
 </html>
