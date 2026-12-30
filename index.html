@@ -1176,7 +1176,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.71</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.72</p>
   </div></div>
 </div>
 <style>
@@ -1448,7 +1448,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.71';
+const VER_CLI='4.72';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, mails, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -1852,7 +1852,7 @@ function renderInsSel(){
 }
 $('insList').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null&&insSel[+t.dataset.i])insSel[+t.dataset.i].cant=t.value});
 $('insList').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){insSel.splice(+b.dataset.rm,1);renderInsSel()}};
-document.querySelectorAll('input[name=uins]').forEach(r=>r.addEventListener('change',()=>{$('iPick').classList.toggle('hide',radio('uins')!=='Sí');if(radio('uins')==='Sí')$('qIns').focus()}));
+document.querySelectorAll('input[name=uins]').forEach(r=>r.addEventListener('change',()=>{const si=radio('uins')==='Sí';if(!si&&esTactil()&&document.activeElement===$('qIns'))$('qIns').blur();pliega($('iPick'),si);if(si&&!esTactil())$('qIns').focus()}));
 (()=>{let k=-1,res=[];const inp=$('qIns'),ul=$('sIns');
   const show=()=>{const q=norm(inp.value.trim());k=-1;const SL=stkItems('Insumo');res=(SL||meds().filter(m=>m.disp!==false)).filter(m=>!q||norm(m.n+' '+(m.p||'')).includes(q)).map(m=>[m,!q?0:norm(m.n).startsWith(q)?0:norm(m.n).includes(' '+q)?1:norm(m.n).includes(q)?2:3]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]).slice(0,14);
     const extra=q&&!res.some(m=>norm(m.n)===q)?`<li data-x="1"><small>Agregar «${esc(inp.value.trim())}» (${SL?'no está en el stock de la unidad: no se descuenta':'no está en la lista'})</small></li>`:'';
@@ -1867,9 +1867,9 @@ function openIns(id){const a=S.at.get(id);if(!a)return;insId=id;insSel=(a.insumo
   const g=guardia();$('iEnf').value=a.insEnf||g.enom||a.enom||'';$('iEMat').value=a.insMat||g.emat||a.emat||'';$('iMsg2').innerHTML='';
   $('iSum').innerHTML=`<div style="display:grid;gap:4px"><b style="font-size:18px">${esc(a.nom)}</b><small>DNI ${esc(a.dni)} · ${esc(a.empresa||'')} · ${esc(a.unidad)} · ${esc(a.lugar||'')}</small><div><b>${esc(regLbl(a))}:</b> ${esc(dxPlan(a))}</div>${a.trat?`<small>${esc(a.trat)}</small>`:''}</div>`;
   chkSel=(a.meds||[]).map(m=>({chk:!!m.chk,entr:m.entr!==undefined&&m.entr!==''?String(m.entr):String(m.cant||'')}));renderChk(a);
-  $('iForm').classList.remove('hide');renderInsumos();$('iForm').scrollIntoView({behavior:'smooth'})}
+  {const f=$('iForm');f.getAnimations().forEach(x=>x.cancel());f.classList.remove('hide');if(f.animate&&!reduceMov())f.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'})}renderInsumos();$('iForm').scrollIntoView({behavior:'smooth'})}
 $('iList').onclick=e=>{const b=e.target.closest('[data-ins]');if(b)openIns(b.dataset.ins)};
-$('bICancel').onclick=()=>{insId=null;$('iForm').classList.add('hide');renderInsumos()};
+$('bICancel').onclick=()=>{insId=null;pliega($('iForm'),false);renderInsumos()};
 $('iUni').onchange=()=>{$('iUni').dataset.t='1';renderInsumos()};
 $('bIFin').onclick=async()=>{
   const a=S.at.get(insId);if(!a){flash('iMsg2','e','La atención ya no está disponible.');return}
@@ -1882,8 +1882,8 @@ $('bIFin').onclick=async()=>{
   const meds2=(a.meds||[]).map((m,i)=>{const c=chkSel[i]||{},o={...m,chk:!!c.chk};delete o.entr;if(c.entr!==undefined&&c.entr!==''&&String(c.entr)!==String(m.cant||''))o.entr=String(c.entr);return o});
   const b={...a,meds:meds2,usoIns:u,insumos:u==='Sí'?insSel.map(x=>({n:x.n,p:x.p||'',cant:String(x.cant).trim()})):[],insEnf:en,insMat:em,estado:'finalizada',finPor:uid||'local',tsFin:Date.now(),horaFin:ahora()};
   if(!b.enom){b.enom=en;b.emat=em}
-  try{await put('at',b);insId=null;$('iForm').classList.add('hide');
-    $('iMsg').innerHTML=`<div class="msg s" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span>${esc(REGL[regOf(b)])} de ${esc(b.nom)} finalizada.</span><button class="btn p" type="button" id="bPdfIns">Ver PDF</button></div><div id="iMsg3"></div>`;$('bPdfIns').onclick=()=>pdfUna(b,'iMsg3');window.scrollTo({top:0})}
+  try{await put('at',b);insId=null;pliega($('iForm'),false);
+    $('iMsg').innerHTML=`<div class="msg s" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span>${esc(REGL[regOf(b)])} de ${esc(b.nom)} finalizada.</span><button class="btn p" type="button" id="bPdfIns">Ver PDF</button></div><div id="iMsg3"></div>`;$('bPdfIns').onclick=()=>pdfUna(b,'iMsg3');window.scrollTo({top:0,behavior:reduceMov()?'auto':'smooth'})}
   catch(x){flash('iMsg2','e','No se pudo guardar. Intente de nuevo.')}
 };
 
@@ -2101,7 +2101,8 @@ function pdfDoc(){
   const doc=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});const M=12,W=210-2*M;let y=0;
   const ink=()=>doc.setTextColor(16,40,43),teal=()=>doc.setTextColor(0,105,95);
   let ht='',hs='';
-  const drawHead=()=>{if(!ht)return;doc.setFont('helvetica','bold');doc.setFontSize(13);ink();const dosR=/^(.*) ((?:SIN|CON) BAJA LABORAL)$/.exec(ht);if(dosR){doc.text(dosR[1],105,12.6,{align:'center'});doc.text(dosR[2],105,17.9,{align:'center'})}else doc.text(ht,105,15.5,{align:'center'});if(hs){doc.setFontSize(10);teal();doc.text(hs,105,dosR?22.7:21.2,{align:'center'})}};
+  const entra=(t,z)=>{doc.setFontSize(z);while(z>7&&doc.getTextWidth(t)>100)doc.setFontSize(z-=.25)};
+  const drawHead=()=>{if(!ht)return;doc.setFont('helvetica','bold');doc.setFontSize(13);ink();const dosR=/^(.*) ((?:SIN|CON) BAJA LABORAL)$/.exec(ht);if(dosR){doc.text(dosR[1],105,12.6,{align:'center'});doc.text(dosR[2],105,17.9,{align:'center'})}else{entra(ht,13);doc.text(ht,105,15.5,{align:'center'})}if(hs){entra(hs,10);teal();doc.text(hs,105,dosR?22.7:21.2,{align:'center'})}};
   const header=()=>{const dw=40,yw=24;{const [w,h]=fitL('datum',dw,16);doc.addImage(PDF_DATUM,'PNG',M,8.5,w,h)}if(PDF_YPF&&!PDF_SINYPF){const [w,h]=fitL('ypf',yw,10);doc.addImage(PDF_YPF,'PNG',210-M-w,11,w,h)}drawHead();doc.setDrawColor(0,105,95);doc.setLineWidth(0.6);doc.line(M,25.5,210-M,25.5);y=ht?30:35};
   const need=h=>{if(y+h>283){doc.addPage();header()}};
   const P={doc,M,W,header,need,setHead(t,sub){if(ht){doc.setFillColor(255,255,255);doc.rect(56,8,98,16,'F')}ht=t;hs=sub||'';drawHead();if(y<=35)y=30},
@@ -2302,7 +2303,7 @@ function pdfHistorial(dni,msg){
       fc(C.teal);d.roundedRect(M,P.y,W,7.5,1.6,1.6,'F');font('bold',10);d.setTextColor(255,255,255);d.text(`${dn.charAt(0).toUpperCase()+dn.slice(1)} ${fmtF(f)}`,M+3,P.y+5.2);font('normal',8.5);d.text(`${A.length} ${A.length>1?'atenciones':'atención'}`,M+W-3,P.y+5.2,{align:'right'});P.y+=10;
       A.forEach(a=>{const g=prep(a),{eqL,dxL,trL,rsL,h,lw}=g;P.need(h+3);const y0=P.y;
         box(M,y0,W,h);fc(C.tile);d.roundedRect(M+0.15,y0+0.15,W-0.3,6.6,2,2,'F');d.rect(M+0.15,y0+4,W-0.3,2.8,'F');
-        font('bold',9.5);tc(C.teal);d.text(vv(a.hora),M+3,y0+4.7);const hw2=d.getTextWidth(vv(a.hora)+'  ');font('bold',9);tc(C.ink);d.text(regT(a),M+3+hw2,y0+4.7);font('normal',8.5);tc(C.mute);d.text([a.unidad,a.lugar,a.motivo&&'Motivo: '+a.motivo].filter(Boolean).join(' · ').slice(0,95),M+W-3,y0+4.7,{align:'right'});
+        font('bold',9.5);tc(C.teal);d.text(vv(a.hora),M+3,y0+4.7);const hw2=d.getTextWidth(vv(a.hora)+'  ');font('bold',9);tc(C.ink);d.text(regT(a),M+3+hw2,y0+4.7);font('normal',8.5);tc(C.mute);{let mt=[a.unidad,a.lugar,a.motivo&&'Motivo: '+a.motivo].filter(Boolean).join(' · ');font('bold',9);const lb=W-10-hw2-d.getTextWidth(regT(a));font('normal',8.5);if(d.getTextWidth(mt)>lb){while(mt.length>4&&d.getTextWidth(mt+'…')>lb)mt=mt.slice(0,-1);mt=mt.trimEnd()+'...'}d.text(mt,M+W-3,y0+4.7,{align:'right'})}
         let yy=y0+7.5+3.4;const row=(lbl,Ls,bold,col)=>{font('bold',7.5);tc(C.mute);d.text(lbl.toUpperCase(),M+3,yy,{charSpace:0.2});font(bold?'bold':'normal',9);tc(col||C.ink);d.text(Ls,M+3+lw,yy);yy+=Ls.length*4.1+1.6};
         row('Equipo',eqL);row('Diagnóstico',dxL,true);row('Tratamiento',trL);row('Resolución',rsL,false,a.baja&&a.baja!=='No'?C.oT:C.ink);
         P.y=y0+h+3});
@@ -3978,7 +3979,7 @@ async function pdfGraficos(o){await loadPdf();const d=new jspdf.jsPDF({unit:'mm'
     if(full||col===0){if(rowH){rowY+=rowH+5;rowH=0}}
     if(rowY+h>PH-14){foot();d.addPage();pg++;head();rowY=y;rowH=0;col=0}
     const x=full||col===0?M:M+colW+6;d.setDrawColor(201,217,214);d.roundedRect(x,rowY,w,h,1.5,1.5);d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(11,79,74);d.text(c.t,x+3,rowY+6);
-    const mx=Math.max(1,...rows.map(r=>r[1])),lw=full?28:34,bw=w-lw-14;d.setFont('helvetica','normal');d.setFontSize(7.5);
+    const mx=Math.max(1,...rows.map(r=>r[1])),lw=(d.setFont('helvetica','normal'),d.setFontSize(7.5),Math.min(full?72:34,Math.max(full?28:34,...rows.map(r=>d.getTextWidth(String(r[0]))+6)))),bw=w-lw-14;
     rows.forEach(([k,v],i)=>{const yy=rowY+11+i*5.2;d.setTextColor(23,50,54);d.text(d.splitTextToSize(String(k),lw-2)[0],x+3,yy+2.6);const col_=c.color||[0,105,95];d.setFillColor(238,243,242);d.rect(x+lw,yy,bw,3.4,'F');if(v){d.setFillColor(...col_);d.rect(x+lw,yy,Math.max(.6,bw*v/mx),3.4,'F')}d.setFont('helvetica','bold');d.text(String(v),x+w-3,yy+2.7,{align:'right'});d.setFont('helvetica','normal')});
     if(full){rowH=h;col=0}else if(col===0){rowH=h;col=1}else{rowH=Math.max(rowH,h);col=0}};
   o.charts.forEach(c=>chart(c,c.full));foot();
@@ -4383,11 +4384,11 @@ $('adjInCam').onchange=e=>adjArchivo(e.target.files[0]);$('adjInFile').onchange=
 function pdfAnexo(P,L,tit){L=(L||[]).filter(Boolean);if(!L.length)return;const d=P.doc,img=L.filter(x=>adjImg(x)&&ADJC[x.id]),otr=L.filter(x=>!(adjImg(x)&&ADJC[x.id]));d.addPage();P.header();P.y=Math.max(P.y,34);
   d.setFont('helvetica','bold');d.setFontSize(11);d.setTextColor(0,105,95);d.text(tit||'ANEXO · ADJUNTOS',P.M,P.y);P.y+=6;
   const cw=(P.W-6)/2,bh=96;let col=0,y0=P.y;
-  img.forEach(x=>{const dm=ADJD[x.id]||{w:4,h:3};let w=cw,h=w*dm.h/dm.w;if(h>bh-14){h=bh-14;w=h*dm.w/dm.h}
+  img.forEach(x=>{const dm=ADJD[x.id]||{w:4,h:3};let w=cw,h=w*dm.h/dm.w;if(h>bh-20){h=bh-20;w=h*dm.w/dm.h}
     if(col===0&&y0+bh>283){d.addPage();P.header();y0=Math.max(P.y,34)}
     const x0=P.M+col*(cw+6);try{d.addImage(ADJC[x.id],'JPEG',x0+(cw-w)/2,y0,w,h)}catch(e){}
-    d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(16,40,43);d.text(d.splitTextToSize(String(x.tipo||'')+(x.desc?' · '+x.desc:''),cw)[0],x0,y0+h+4.5);
-    d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(95,115,118);d.text(`${x.por||''}${x.f?' · '+fmtF(x.f):''}${x.h?' '+x.h:''}`,x0,y0+h+8.5);
+    d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(16,40,43);const ep=d.splitTextToSize(String(x.tipo||'')+(x.desc?' · '+x.desc:''),cw).slice(0,3),ex=(ep.length-1)*3.8;d.text(ep,x0,y0+h+4.5);
+    d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(95,115,118);d.text(`${x.por||''}${x.f?' · '+fmtF(x.f):''}${x.h?' '+x.h:''}`,x0,y0+h+8.5+ex);
     col++;if(col===2){col=0;y0+=bh}});
   if(col)y0+=bh;P.y=y0;
   if(otr.length){P.need(10);d.setFont('helvetica','bold');d.setFontSize(9.5);d.setTextColor(16,40,43);d.text('Archivos adjuntos (se envían aparte):',P.M,P.y);P.y+=5;d.setFont('helvetica','normal');d.setFontSize(9);
@@ -5332,20 +5333,31 @@ let ADMPDF=null;const admFirmaTxt=()=>(ME&&(ME.firma||ME.nom))||'Administrador';
   pdfFirma(d,M+lw+2,y+1.5,fw-4,'Administrador',admFirmaTxt(),`${fmtF(hoy())} ${ahora()}`);return y+rh}}
 {const _vp=verPdfAt;verPdfAt=async function(id,from){const p=_vp.apply(this,arguments);const fix=()=>{if(esAdmR()){const a=S.at.get(id);if(a)$('pvSub').textContent=`${pdfName(a)} · con la firma electrónica del administrador`}};fix();try{await p}finally{fix()}}}
 
+/* 4.72: abrir y cerrar sin saltos: el alto cambia de a poco y la pantalla acompaña */
+function pliega(el,abrir,fin){if(!el)return;el.getAnimations().filter(a=>a.id==='pl472').forEach(a=>a.cancel());const cerrado=el.classList.contains('hide');el.style.pointerEvents='';
+  if(abrir)el.classList.remove('hide');else if(cerrado){fin&&fin();return}
+  if(reduceMov()||!el.animate||(abrir&&!cerrado)){if(!abrir)el.classList.add('hide');fin&&fin();return}
+  const cs=getComputedStyle(el),h=el.offsetHeight,A={height:'0px',opacity:0,marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',minHeight:'0px',overflow:'hidden'},B={height:h+'px',opacity:1,marginTop:cs.marginTop,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,minHeight:'0px',overflow:'hidden'};
+  if(!abrir)el.style.pointerEvents='none';/* mientras se cierra no recibe toques */const an=el.animate(abrir?[A,B]:[B,A],{duration:Math.min(320,180+h/6),easing:'cubic-bezier(.3,.1,.2,1)'});an.id='pl472';an.oncancel=()=>{el.style.pointerEvents=''};an.onfinish=()=>{el.style.pointerEvents='';if(!abrir)el.classList.add('hide');fin&&fin()}}
+/* el campo se acomoda una sola vez, cuando el teclado terminó de abrirse, y con su título a la vista */
+function acomoda472(inp){const vv=window.visualViewport;let t=0,ya=false;const va=()=>{if(ya)return;ya=true;vv&&vv.removeEventListener('resize',esp);if(document.activeElement!==inp)return;const y=inp.getBoundingClientRect().top-(vv?vv.offsetTop:0),alto=vv?vv.height:innerHeight;if(y>=64&&y<alto*.3)return;window.scrollBy({top:y-84,behavior:reduceMov()?'auto':'smooth'})},esp=()=>{clearTimeout(t);t=setTimeout(va,140)};
+  vv&&vv.addEventListener('resize',esp);t=setTimeout(va,520)}
 /* listas de sugerencias (insumos, medicación) en el celular: un toque elige, deslizar no elige, y la lista no se cierra al bajar el teclado */
 function tapLista(inpId,ulId){const inp=$(inpId),ul=$(ulId);if(!inp||!ul||ul.dataset.tap)return;ul.dataset.tap='1';let sy=0,sx=0,mv=false,tT=0;
   const orig=ul.onmousedown;ul.onmousedown=e=>{if(Date.now()-tT<800){e.preventDefault();return}orig&&orig.call(ul,e)};
   ul.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mv=false});
   ul.addEventListener('pointermove',e=>{if(Math.abs(e.clientY-sy)>8||Math.abs(e.clientX-sx)>8)mv=true});
   ul.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||mv)return;const li=e.target.closest('li');if(!li||!(li.dataset.i||li.dataset.x))return;tT=Date.now();e.preventDefault();orig&&orig.call(ul,{target:li,preventDefault(){}})});
+  ul.addEventListener('touchend',e=>{if(Date.now()-tT<400&&e.cancelable)e.preventDefault()},{passive:false}); /* 4.72: el toque que elige no llega a lo que queda debajo */
   if(esTactil()){inp.onblur=null;/* 4.71: deslizar la pantalla no cierra la lista (solo un toque afuera), y se vuelve a abrir al tocar el campo o seguir escribiendo */
     let ox=0,oy=0,om=false,of=false;const abre=()=>{if(document.activeElement===inp&&ul.classList.contains('hide')&&inp.onfocus)inp.onfocus()};
     document.addEventListener('pointerdown',e=>{ox=e.clientX;oy=e.clientY;om=false;of=!e.target.closest('.sug')},true);
     document.addEventListener('pointermove',e=>{if(Math.abs(e.clientY-oy)>8||Math.abs(e.clientX-ox)>8)om=true},true);
     document.addEventListener('pointercancel',()=>{om=true},true);
-    document.addEventListener('pointerup',()=>{if(of&&!om)ul.classList.add('hide')},true);
+    document.addEventListener('pointerup',()=>{if(of&&!om&&!ul.classList.contains('hide'))pliega(ul,false)},true);
+    ['focus','input','click'].forEach(k=>inp.addEventListener(k,()=>ul.getAnimations().forEach(a=>a.id==='pl472'&&a.cancel())));
     inp.addEventListener('click',abre);inp.addEventListener('keyup',e=>{if(e.key!=='Enter'&&e.key!=='Escape')abre()});
-    inp.addEventListener('focus',()=>setTimeout(()=>{try{inp.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},250))}}
+    inp.addEventListener('focus',()=>{try{acomoda472(inp)}catch(x){}})}}
 tapLista('qIns','sIns');tapLista('qMed','sMed');
 /* lector propio de código de barras: no acepta lecturas cortas (las barras del costado del código del DNI daban «2930»),
    y con la cámara en vivo pide leer el mismo número dos veces seguidas antes de aceptarlo */
@@ -6662,6 +6674,22 @@ body.r-cho.ent442 #ovCho,body.r-cho.prac442 #ovCho{top:30px}body.r-cho.ent442.pr
 body.r-med #waits [data-del]{display:inline-flex}
 /* 4.70: los avisos del Inicio ocupan todo el ancho; en el celular ninguna tarjeta crea una segunda columna */
 .ini-cols>.msg,.ini-cols>.ab442,.ini-cols>.sv442,.ini-cols>.int442,.ini-cols>.dv442{grid-column:1/-1;margin-bottom:0}@media(max-width:760px){.ini-cols>*{grid-column:1/-1!important;min-width:0}}
+/* 4.71: acomodo del administrador en la compu */
+@media (min-width:761px){#v-vehic .sec>.row,#v-vest .sec>.row{display:flex;flex-wrap:wrap;max-width:100%}}
+#v-config .grid2:has(>.col>#cardArch),#v-config *:has(>.col>#cardArch){grid-template-columns:minmax(0,1fr)}
+#v-config *:has(>.col>#cardArch)>.col:not(:has(#cardArch)){display:none}
+.vhed td:has(>input[type=checkbox]){text-align:left}.vhed td>input[type=checkbox]{justify-self:start;min-width:0;width:18px;margin:0}
+@media (max-width:400px){.estc .btn{flex:none;max-width:100%}.estc{flex-wrap:wrap}}
+
+/* 4.72: medicación a chequear, compacta en el celular (mismos datos) */
+@media (max-width:760px){table.chkT.apil tr{grid-template-columns:44px auto auto minmax(0,1fr);align-items:center;column-gap:16px;row-gap:4px;padding:10px 8px;border-radius:8px}
+  table.chkT.apil td{padding:0!important}table.chkT.apil td::before{float:none;display:block;margin:0;width:auto;font-size:12px;font-weight:400;line-height:1.3}
+  table.chkT.apil td:nth-child(1){grid-area:1/1/3/2;align-self:start}table.chkT.apil td:nth-child(2){grid-area:1/2/2/5}table.chkT.apil td:nth-child(3){grid-area:2/2/3/5}
+  table.chkT.apil td:nth-child(4){grid-area:3/2;text-align:left;font-size:17px;line-height:36px}table.chkT.apil td:nth-child(6){grid-area:3/3;line-height:36px}table.chkT.apil td:nth-child(5){grid-area:3/4}
+  table.chkT.apil td:nth-child(-n+3)::before{display:none}table.chkT.apil td:nth-child(1) input{width:26px;height:26px;margin:0}table.chkT.apil td:nth-child(5) input{width:72px!important}}
+#iChk .hint+.f,#iChk+.f{margin-top:18px}
+#qIns,#qMed{scroll-margin-top:84px}
+@media (max-width:760px){#iForm{transition:padding-bottom .28s ease}#iForm:has(#qIns:focus){padding-bottom:45vh}} /* mientras se escribe, la pantalla no se corre aunque la lista se achique */
 
 </style>
 <style id="disenoC">
